@@ -40,7 +40,7 @@
   <div class="stack" style="gap:8px">
     <span class="tag">Free demo · no download</span>
     <h1>Play Xed in your browser</h1>
-    <p class="lead">A taste of World 1, Sprout Meadow: explore, talk to villagers and clear a Rune Trial. The demo ends after about 8 minutes. Best on a laptop or desktop with a keyboard and mouse.</p>
+    <p class="lead">A taste of World 1, Sprout Meadow: explore, talk to villagers and clear a Rune Trial. The demo lasts up to 8 minutes. Best on a laptop or desktop with a keyboard and mouse.</p>
   </div>
   <div class="stage" id="stage">
     <canvas id="unity" tabindex="-1" aria-label="Xed game"></canvas>
@@ -59,14 +59,18 @@
   </div>
 </main>
 <script src="app.js"></script>
+<script>window.MP_DEMO = {"game": "xed", "name": "Xed", "full": "6 worlds, boss battles and 288 maths skills, from Class 1 to 6", "signin": false};</script>
+<script src="demo-coach.js"></script>
 <script>
 topBar('<a href="xed.html" class="hide-sm">About Xed</a><a href="signup.html?from=play">Sign up</a><a href="account.html">Log in</a>');
 const BUILD = API + '/play/Build/';
+// Changes with every new build so browsers never reuse an old copy of the game files.
+const V = '?v=202611301930';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if (mobile) $('#covertext').textContent = 'Xed is made for computers. On a phone the demo may be slow or need a keyboard. For the best adventure, open this page on a laptop or desktop.';
 
 // The game reports demo_start / demo_end / clicks here (Plugins/WebGL/XedWeb.jslib).
-window.xedEvent = (type, detail) => track(type, detail);
+// demo-coach.js listens (window.xedEvent / window.mpGame), logs the funnel and asks the prompts.
 
 let instance;
 $('#start').addEventListener('click', () => {
@@ -74,20 +78,20 @@ $('#start').addEventListener('click', () => {
   $('#meter').hidden = false;
   $('#covertext').textContent = 'Loading Sprout Meadow… (about 95 MB the first time, then it’s saved)';
   const s = document.createElement('script');
-  s.src = BUILD + 'xed.loader.js';
+  s.src = BUILD + 'xed.loader.js' + V;
   s.onerror = () => { $('#err').textContent = 'The demo couldn’t load. Check your connection and refresh the page.'; };
   s.onload = () => createUnityInstance($('#unity'), {
-    dataUrl: BUILD + 'xed.data.br',
-    frameworkUrl: BUILD + 'xed.framework.js.br',
-    codeUrl: BUILD + 'xed.wasm.br',
+    dataUrl: BUILD + 'xed.data.br' + V,
+    frameworkUrl: BUILD + 'xed.framework.js.br' + V,
+    codeUrl: BUILD + 'xed.wasm.br' + V,
     streamingAssetsUrl: API + '/play/StreamingAssets',
     companyName: 'MindsPlay Studios', productName: 'Xed Quest', productVersion: '1.0',
   }, p => { $('#meter i').style.width = Math.round(p * 100) + '%'; })
-    .then(u => { instance = u; $('#cover').hidden = true; $('#fs').hidden = false; $('#unity').focus(); })
+    .then(u => { instance = u; MPDemo.attach(u); $('#cover').hidden = true; $('#fs').hidden = false; $('#unity').focus(); })
     .catch(e => { $('#err').textContent = 'The demo couldn’t start on this device: ' + e; });
   document.body.append(s);
 });
-$('#fs').addEventListener('click', () => instance && instance.SetFullscreen(1));
+$('#fs').addEventListener('click', () => MPDemo.fullscreen());
 </script>
 </body>
 </html>

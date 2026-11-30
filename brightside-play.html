@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Play the free demo · Brightside</title>
-<meta name="description" content="Play Brightside in your browser. Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One mission of your choice is free for everyone; sign in inside the game with your MindsPlay class code for all three.">
+<meta name="description" content="Play Brightside in your browser. Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One shorter mission of your choice is free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code for all three.">
 <link rel="icon" href="img/icons/brightside.svg">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;600&family=Silkscreen&display=swap">
 <link rel="stylesheet" href="app.css">
@@ -26,7 +26,7 @@
 <meta property="og:site_name" content="MindsPlay Studios">
 <meta property="og:url" content="https://mindsplaystudiogh.com/brightside-play.html">
 <meta property="og:title" content="Play the free demo · Brightside">
-<meta property="og:description" content="Play Brightside in your browser. Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One mission of your choice is free for everyone; sign in inside the game with your MindsPlay class code for all three.">
+<meta property="og:description" content="Play Brightside in your browser. Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One shorter mission of your choice is free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code for all three.">
 <meta property="og:image" content="https://mindsplaystudiogh.com/img/og-brightside.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,7 +34,7 @@
 <meta property="og:locale" content="en_GH">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Play the free demo · Brightside">
-<meta name="twitter:description" content="Play Brightside in your browser. Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One mission of your choice is free for everyone; sign in inside the game with your MindsPlay class code for all three.">
+<meta name="twitter:description" content="Play Brightside in your browser. Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One shorter mission of your choice is free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code for all three.">
 <meta name="twitter:image" content="https://mindsplaystudiogh.com/img/og-brightside.jpg">
 </head>
 <body>
@@ -42,7 +42,7 @@
   <div class="stack" style="gap:8px">
     <span class="tag">Free demo · no download</span>
     <h1>Play Brightside in your browser</h1>
-    <p class="lead">Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One mission of your choice is free for everyone; sign in inside the game with your MindsPlay class code for all three. Best on a laptop or desktop with a keyboard and mouse.</p>
+    <p class="lead">Three friends explore a riverside town and fix real community problems the way engineers do: a footbridge, solar lights for the basketball court and rain harvesting for the garden. Three missions and a block-party finale, about 30 to 45 minutes. One shorter mission of your choice is free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code for all three. Best on a laptop or desktop with a keyboard and mouse.</p>
   </div>
   <div class="stage" id="stage">
     <canvas id="unity" tabindex="-1" aria-label="Brightside game"></canvas>
@@ -63,17 +63,20 @@
     <li><b>Pause</b>Esc (P after full screen)</li>
   </ul>
   <div class="grid2">
-    <a class="card" href="brightside.html" style="text-decoration:none;color:inherit"><h3>Download Brightside</h3><p class="muted">Windows and Mac downloads are on the way. Until then, play it right here in your browser.</p></a>
+    <a class="card" href="signup.html?from=brightside-play" style="text-decoration:none;color:inherit"><h3>Unlock the full game</h3><p class="muted">Ask a grown-up to sign you up: all three missions and the block-party finale. Every game is free from 14 December to 4 January; after that the first week is free.</p></a>
+    <a class="card" href="brightside-download.html?from=play" style="text-decoration:none;color:inherit"><h3>Download Brightside</h3><p class="muted">Windows and Mac downloads are on the way. Until then, play it right here in your browser.</p></a>
     <a class="card" href="brightside.html" style="text-decoration:none;color:inherit"><h3>About Brightside</h3><p class="muted">What it is, who it is for and what it teaches.</p></a>
   </div>
   <p class="small muted">This is an early demo and we are still building. Tell us what you think: <a href="mailto:hello@mindsplaystudiogh.com?subject=Brightside">hello@mindsplaystudiogh.com</a></p>
 </main>
 <script src="app.js"></script>
+<script>window.MP_DEMO = {"game": "brightside", "name": "Brightside", "full": "all three missions and the block-party finale", "signin": true};</script>
+<script src="demo-coach.js"></script>
 <script>
-topBar('<a href="brightside.html" class="hide-sm">About Brightside</a><a href="brightside.html">Download</a><a href="index.html#games">All games</a>', 'Brightside');
+topBar('<a href="brightside.html" class="hide-sm">About Brightside</a><a href="brightside-download.html?from=play">Download</a><a href="index.html#games">All games</a>', 'Brightside');
 const BUILD = API + '/play/brightside/Build/';
 // Changes with every new build so browsers never reuse an old copy of the game files.
-const V = '?v=202611270506';
+const V = '?v=202611301930';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if (mobile) $('#covertext').textContent = 'Brightside is made for computers. On a phone the demo may be slow and needs a keyboard. For the best time, open this page on a laptop or desktop.';
 
@@ -91,11 +94,11 @@ $('#start').addEventListener('click', () => {
     codeUrl: BUILD + 'brightside.wasm.br' + V,
     companyName: 'MindsPlay Studios', productName: 'Brightside', productVersion: '0.1',
   }, p => { $('#meter i').style.width = Math.round(p * 100) + '%'; })
-    .then(u => { instance = u; $('#cover').hidden = true; $('#fs').hidden = false; $('#unity').focus(); })
+    .then(u => { instance = u; MPDemo.attach(u); $('#cover').hidden = true; $('#fs').hidden = false; $('#unity').focus(); })
     .catch(e => { $('#err').textContent = 'The demo couldn’t start on this device: ' + e; });
   document.body.append(s);
 });
-$('#fs').addEventListener('click', () => instance && instance.SetFullscreen(1));
+$('#fs').addEventListener('click', () => MPDemo.fullscreen());
 </script>
 </body>
 </html>
