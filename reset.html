@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Choose a new password · MindsPlay</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="img/mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
+<link rel="stylesheet" href="app.css">
+</head>
+<body class="studio">
+<main class="wrap stack">
+  <section class="stack narrow">
+    <h1>Choose a new password</h1>
+    <p class="muted" id="checking">Checking your link…</p>
+
+    <form id="resetform" class="card" novalidate hidden>
+      <p id="who"></p>
+      <label>New password <span class="hint">At least 8 characters.</span><input name="password" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label>Type it again <input name="again" type="password" autocomplete="new-password" minlength="8" required></label>
+      <label class="check"><input type="checkbox" id="showpw"><span>Show password</span></label>
+      <p class="err" id="re" role="alert"></p>
+      <button class="btn" type="submit">Save new password</button>
+      <p class="small muted">This signs you out on every other phone or computer.</p>
+    </form>
+
+    <div class="card stack" id="bad" hidden>
+      <h3>This link doesn’t work any more</h3>
+      <p>Reset links work once, and only for a short time. Ask for a new one and use the newest email.</p>
+      <a class="btn" href="account.html#forgot" style="justify-self:start">Get a new link</a>
+      <p class="small muted">Stuck? WhatsApp us on <a href="https://wa.me/233544198026">054 419 8026</a>.</p>
+    </div>
+  </section>
+</main>
+<script src="app.js"></script>
+<script>
+topBar('<a href="account.html">Log in</a>', true);
+// The link's secret is in the #fragment, so it never reaches a server. Take it out of the address bar straight away.
+const secret = new URLSearchParams(location.hash.slice(1)).get('t') || '';
+history.replaceState(null, '', location.pathname);
+
+(async () => {
+  let r = { valid: false };
+  if (secret) { try { r = await api('/v1/auth/reset/check', { method: 'POST', body: { token: secret } }); } catch {} }
+  $('#checking').hidden = true;
+  if (!r.valid) { $('#bad').hidden = false; return; }
+  $('#who').innerHTML = `Hi ${esc(r.name)}. Choose a new password for <b>${esc(r.email)}</b>.`;
+  $('#resetform').hidden = false;
+  $('#resetform [name=password]').focus();
+})();
+
+$('#showpw').addEventListener('change', e => $$('#resetform input[type=password], #resetform input[data-pw]').forEach(i => { i.dataset.pw = 1; i.type = e.target.checked ? 'text' : 'password'; }));
+
+$('#resetform').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target), pw = String(f.get('password') || '');
+  if (pw.length < 8) { $('#re').textContent = 'Use a password of at least 8 characters.'; return; }
+  if (pw !== f.get('again')) { $('#re').textContent = 'The two passwords don’t match.'; return; }
+  busy(e.submitter, $('#re'), async () => {
+    try {
+      const r = await api('/v1/auth/reset', { method: 'POST', body: { token: secret, password: pw } });
+      auth.token = r.token;
+      location.href = 'account.html?reset=1';
+    } catch (err) {
+      if (/expired|already used/.test(err.message)) { $('#resetform').hidden = true; $('#bad').hidden = false; return; }
+      throw err;
+    }
+  });
+});
+</script>
+</body>
+</html>

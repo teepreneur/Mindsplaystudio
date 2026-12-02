@@ -61,6 +61,15 @@
       <div class="card"><h3>Where parents came from</h3><div class="scroll"><table><tbody id="sources"></tbody></table></div></div>
     </div>
     <div class="grid2">
+      <form class="card" id="resetform"><h3>Password reset link</h3>
+        <p class="small muted">For a parent who forgot their password and didn’t get the email. The link works once, for 24 hours. Send it only to the parent who owns the account.</p>
+        <label>Parent’s email <input name="email" type="email" autocomplete="off" required></label>
+        <p class="err" id="rle"></p><button class="btn small" type="submit" style="justify-self:start">Make reset link</button>
+        <div id="resetout" class="stack" style="gap:8px" hidden></div>
+      </form>
+      <div></div>
+    </div>
+    <div class="grid2">
       <form class="card" id="schoolform"><h3>Add or update a school</h3>
         <p class="small muted">Pilot schools play free until the date. Partner schools earn 5% of their parents’ payments.</p>
         <label>School ID <span class="hint">Leave empty to add a new school. Find IDs in the schools CSV.</span><input name="id"></label>
@@ -167,6 +176,23 @@ $('#schoolform').addEventListener('submit', e => {
   busy(e.submitter, $('#se'), async () => {
     await api('/v1/admin/schools', { method: 'POST', admin: token, body: { id: f.get('id') || undefined, name: f.get('name'), town: f.get('town'), region: f.get('region'), partner: !!f.get('partner'), pilot_until: f.get('pilot_until') ? new Date(f.get('pilot_until') + 'T23:59:59Z').toISOString() : null } });
     toast('School saved.'); e.target.reset(); load();
+  });
+});
+$('#resetform').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = String(new FormData(e.target).get('email') || '').trim();
+  busy(e.submitter, $('#rle'), async () => {
+    const r = await api('/v1/admin/reset-link', { method: 'POST', admin: token, body: { email } });
+    const first = r.name.split(/\s+/)[0];
+    const msg = `Hi ${first}, this is MindsPlay. Here is your link to choose a new password for your MindsPlay account. It works once, until ${new Date(r.expires_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}:\n${r.url}`;
+    const phone = (r.phone || '').replace(/^\+/, '').replace(/^0/, '233').replace(/\D/g, '');
+    const out = $('#resetout');
+    out.hidden = false;
+    out.innerHTML = `<p class="small">Link for <b>${esc(r.name)}</b> (${esc(r.email)}${r.phone ? ', ' + esc(r.phone) : ''}):</p>
+      <input readonly value="${esc(r.url)}" onclick="this.select()">
+      <div class="row">${phone ? `<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}">WhatsApp ${esc(first)}</a>` : ''}<button class="btn small ghost" type="button" id="copyreset">Copy message</button></div>
+      ${phone ? '' : '<p class="small muted">No phone number on this account. Copy the message and send it to the number they messaged you from.</p>'}`;
+    $('#copyreset').addEventListener('click', () => navigator.clipboard.writeText(msg).then(() => toast('Message copied.'), () => alert(msg)));
   });
 });
 if (token) load().catch(() => { sessionStorage.removeItem('xed.admin'); token = null; });
