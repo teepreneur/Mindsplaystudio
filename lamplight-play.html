@@ -77,7 +77,7 @@
 topBar('<a href="lamplight.html" class="hide-sm">About Lamplight</a><a href="lamplight-download.html?from=play">Download</a><a href="index.html#games">All games</a>', 'Lamplight');
 const BUILD = API + '/play/lamplight/Build/';
 // Changes with every new build so browsers never reuse an old copy of the game files.
-const V = '?v=202612031440';
+const V = '?v=202612031555';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if (mobile) $('#covertext').textContent = 'Lamplight is made for computers. On a phone the demo may be slow and needs a keyboard. For the best time, open this page on a laptop or desktop.';
 
@@ -100,6 +100,8 @@ $('#start').addEventListener('click', () => {
   document.body.append(s);
 });
 $('#fs').addEventListener('click', () => MPDemo.fullscreen());
+// Tab is a game key (swap). Without this the browser would move the focus out of the game instead.
+$('#unity').addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); });
 </script>
 </body>
 </html>
