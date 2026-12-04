@@ -115,29 +115,36 @@ button.signin { border:none; cursor:pointer }
 .vp h3 { font-size:21px; font-weight:700; line-height:1.15 }
 .vp p { color:var(--graphite); font-size:16px }
 
-/* Growth path */
-.grow { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); gap:32px; align-items:start }
+/* What they learn: subject picker and game scenes */
+.grow { display:grid; grid-template-columns:minmax(0,300px) minmax(0,1fr); gap:28px; align-items:start }
 @media (max-width:900px) { .grow { grid-template-columns:1fr } }
-.ages { display:grid; gap:10px }
-.age { display:grid; grid-template-columns:auto 1fr auto; gap:16px; align-items:center; text-align:left; width:100%; padding:18px 20px; background:var(--night2); border:1px solid var(--line); border-radius:16px; color:var(--text); cursor:pointer; font:inherit; transition:border-color .15s, transform .15s }
+.ages { display:grid; gap:8px }
+@media (max-width:900px) { .ages { display:flex; overflow-x:auto; padding-bottom:6px; scroll-snap-type:x proximity } .ages .age { flex:none; width:auto; scroll-snap-align:start } .ages .age .nm span, .ages .age .tri { display:none } }
+.age { display:grid; grid-template-columns:1fr auto; gap:12px; align-items:center; text-align:left; width:100%; padding:14px 18px; background:var(--night2); border:1px solid var(--line); border-radius:14px; color:var(--text); cursor:pointer; font:inherit; transition:border-color .15s, transform .15s }
 .age:hover { transform:translateX(4px) }
 .age[aria-pressed="true"] { border-color:var(--pulse); background:#1B1220 }
-.age .rng { font:800 22px/1 var(--display); min-width:72px }
-.age .nm b { display:block; font:700 18px/1.2 var(--display) } .age .nm span { color:var(--dim); font-size:14px }
+.age .nm b { display:block; font:700 17px/1.2 var(--display) } .age .nm span { color:var(--dim); font-size:13px }
 .age .tri { width:12px; height:14px; background:var(--graphite); clip-path:polygon(0 0,100% 50%,0 100%) }
 .age[aria-pressed="true"] .tri { background:var(--pulse) }
-.sheet { background:var(--night2); border:1px solid var(--line); border-radius:20px; padding:26px; display:grid; gap:20px; min-width:0 }
-.sheet .top { display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; align-items:baseline }
-.sheet h3 { font-size:30px; font-weight:800 }
-.sheet .cls { color:var(--pulse) }
-.stats { display:grid; gap:12px }
-.stat { display:grid; grid-template-columns:110px minmax(0,1fr) 34px; gap:12px; align-items:center; font-size:14px }
-.stat .track { height:12px; background:var(--night); border:1px solid var(--line); border-radius:999px; overflow:hidden }
-.stat .track i { display:block; height:100%; background:linear-gradient(90deg,#B3155E,var(--pulse)); border-radius:999px; transition:width .6s cubic-bezier(.2,.8,.2,1) }
-.stat b { font:500 13px var(--mono); text-align:right; font-variant-numeric:tabular-nums }
-.sheet .life { display:flex; flex-wrap:wrap; gap:8px }
-.sheet .life span { font-size:13px; border:1px solid var(--line); border-radius:999px; padding:4px 12px; color:#D2D2DE }
-.sheet .games { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px; color:var(--dim) }
+.scenes { display:grid; gap:16px; min-width:0 }
+.scene { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); background:var(--night2); border:1px solid var(--line); border-radius:20px; overflow:hidden; min-width:0 }
+@media (max-width:640px) { .scene { grid-template-columns:1fr } }
+.scene .shot { align-self:center; min-width:0; max-width:100%; overflow:hidden }
+.scene .shot .media { position:relative; background:#000; overflow:hidden } .scene .shot .media::before { content:""; display:block; padding-top:56.25% }
+.scene .shot video, .scene .shot img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover }
+.scene .shot figcaption { padding:10px 14px 12px; font-size:13px; line-height:1.4; color:#D2D2DE; background:#111118; border-top:1px solid var(--line) }
+.scene figure { margin:0 } .scene .info { position:relative; z-index:1 }
+.scene .info { padding:20px 22px; display:grid; gap:12px; align-content:center; min-width:0 }
+.scene .pct { display:flex; align-items:baseline; gap:12px; flex-wrap:wrap }
+.scene .pct b { font:800 clamp(40px,6vw,58px)/.9 var(--display); color:var(--pulse); font-variant-numeric:tabular-nums }
+.scene .pct span { font-size:15px; color:#D2D2DE }
+.scene .why { font-size:14px; line-height:1.5; color:var(--dim) }
+.mixbar { display:flex; height:12px; border-radius:999px; overflow:hidden; background:var(--night); border:1px solid var(--line) }
+.mixbar i { display:block; height:100%; background:#3A3A4A; border-right:2px solid var(--night2) } .mixbar i:last-child { border-right:0 }
+.mixbar i.on { background:linear-gradient(90deg,#B3155E,var(--pulse)) }
+.scene .rest { font-size:13px; color:var(--dim) } .scene .rest b { color:#D2D2DE; font-weight:500 }
+.scene .go { font-size:14px; color:var(--text); text-decoration:none; justify-self:start; border-bottom:1px solid var(--pulse) }
+.grownote { font-size:13px; color:var(--dim); margin-top:18px; max-width:72ch }
 .gtag { font:700 12px/1 var(--display); padding:7px 10px; border-radius:8px }
 
 /* Games */
@@ -272,7 +279,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#FFFFFF"/><path d="M46.84 41.96 A28 28 0 0 1 78.08 60.00 A28 28 0 0 1 46.84 78.04 A28 28 0 0 1 46.84 41.96Z" fill="#FF2E88"/><g fill="none" stroke="#0B0B10" stroke-width="5.5"><circle cx="68.25" cy="60.00" r="28"/><circle cx="51.75" cy="69.53" r="28"/><circle cx="51.75" cy="50.47" r="28"/></g></svg>
       <span><b>MINDSPLAY</b><small>STUDIOS</small></span>
     </a>
-    <nav aria-label="Main"><a href="#why">Why MindsPlay</a><a href="#grow">Grow</a><a href="#games">Games</a><a href="#team">Team</a><a href="play.html">Play Xed</a></nav>
+    <nav aria-label="Main"><a href="#why">Why MindsPlay</a><a href="#grow">What they learn</a><a href="#games">Games</a><a href="#team">Team</a><a href="#games">Play free</a></nav>
     <div class="xp">
       <span class="lv" id="lv">LV 1</span>
       <span class="bar" title="Your XP on this site"><i id="xpbar"></i></span>
@@ -305,7 +312,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     <div class="stage" aria-hidden="true">
       <div class="cut"></div>
       <div class="art reel" id="reel"><img class="on" src="img/xed-key.jpg" alt="" style="object-position:78% 50%"><img src="img/art-graned.jpg" alt="" style="object-position:72% 60%"><img src="img/art-inkbound.jpg" alt="" style="object-position:100% 72%"><img src="img/art-sworld.jpg" alt="" style="object-position:66% 60%"><img src="img/art-brightside.jpg" alt="" style="object-position:62% 60%"><img src="img/art-lamplight.jpg" alt="" style="object-position:82% 60%"></div>
-      <div class="float f1"><span>Free 14 Dec – 4 Jan</span><b>Xed</b></div>
+      <div class="float f1"><span>Ages 6–12 · Play now</span><b>Xed</b></div>
       <div class="float f2"><span>Ages 6–14 · Play now</span><b>GranED Prix</b></div>
       <div class="float f3"><span>Ages 13–17 · Play now</span><b>Brightside</b></div>
     </div>
@@ -320,7 +327,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <p>Most learning apps are worksheets in a costume. We start the other way round: we build a game worth playing, then put a real skill at the heart of how you win.</p>
     </div>
     <div class="vp">
-      <article><span class="n">01<i>.</i></span><h3>Real skills, not busywork</h3><p>Every game is built around skills you use at school and in life. In Xed, every quest is a real maths question from the curriculum.</p></article>
+      <article><span class="n">01<i>.</i></span><h3>Real skills, not busywork</h3><p>Every game is built around skills you use at school and in life. A race is won on mental maths, a river is crossed with the right verb, and a slime is beaten with the right chemistry.</p></article>
       <article><span class="n">02<i>.</i></span><h3>Grows with you, 6 to 17</h3><p>Our games line up into a path: start with counting at six, finish engineering real fixes for your town at seventeen. Each game adapts to how you play.</p></article>
       <article><span class="n">03<i>.</i></span><h3>Made for here</h3><p>African heroes, places, voices and money. Built in Accra by people who grew up here, for players across the continent.</p></article>
       <article><span class="n">04<i>.</i></span><h3>Safe by design</h3><p>No ads. No loot boxes. No chat with strangers. Gear is earned by playing, never bought with real money.</p></article>
@@ -333,20 +340,15 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
 <section class="band" id="grow">
   <div class="wrap">
     <div class="head">
-      <span class="mono eyebrow">Level up with MindsPlay</span>
-      <h2>Your character sheet, age 6 to 17.</h2>
-      <p>Pick an age to see what MindsPlay games build at that stage. Stats show where our games focus, not a score of the player.</p>
+      <span class="mono eyebrow">What they learn</span>
+      <h2>See the learning inside each game.</h2>
+      <p>Pick a subject or a skill. You’ll see a scene from every game that builds it, and how much of that game’s play goes into it.</p>
     </div>
     <div class="grow">
-      <div class="ages" id="ages" role="group" aria-label="Choose an age stage"></div>
-      <div class="sheet" aria-live="polite">
-        <div class="top"><h3 id="sname"></h3><span class="mono cls" id="sclass"></span></div>
-        <p id="sdesc" style="color:var(--dim)"></p>
-        <div class="stats" id="sstats"></div>
-        <div><span class="mono" style="color:var(--dim)">Life skills</span><div class="life" id="slife" style="margin-top:10px"></div></div>
-        <div class="games" id="sgames"></div>
-      </div>
+      <div class="ages" id="ages" role="group" aria-label="Choose a subject or skill"></div>
+      <div class="scenes" id="scenes" aria-live="polite"></div>
     </div>
+    <p class="grownote">The percentages are our own rough estimate of how a game’s play time divides between subjects and skills, based on what the player does to win. Each game adds up to 100%. They describe the game, not a score of the player.</p>
   </div>
 </section>
 
@@ -355,17 +357,17 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     <div class="head">
       <span class="mono eyebrow">Game library</span>
       <h2>Six games to play now.</h2>
-      <p>Xed is out, and five more have early versions you can play today in your browser. Every one is free to play from 14 December to 4 January. Hype the one you want first.</p>
+      <p>Maths, English, science, engineering and Bible stories. Play any of them today in your browser, and every one is free from 14 December to 4 January. Hype the one you want most.</p>
     </div>
     <div class="lineup" id="lineup">
-      <article class="gcard feature">
-        <div class="gart"><img src="img/xed-key.jpg" alt="Illustration of two Xed heroes and Sage Libra the owl above a valley" style="object-position:75% 50%"><span class="ph">Illustration</span></div>
+      <article class="gcard half">
+        <div class="gart"><img src="img/xed-key.jpg" alt="Illustration of two Xed heroes and Sage Libra the owl above a valley" style="object-position:75% 50%"></div>
         <div class="gbody">
           <div class="meta"><span class="live">Out now</span><span>Ages 6–12</span><span>Maths</span><span>Windows · Mac · Browser demo</span></div>
           <h3>Xed</h3>
           <p>A maths adventure across six worlds. Pick a hero, help villagers, find Star Shards and beat bosses. Every quest is real maths, and every question is read aloud.</p>
           <p class="skills">Builds: counting, place value, times tables, fractions, decimals, algebra, problem solving.</p>
-          <div class="row"><a class="btn pink" href="play.html"><span class="tri"></span>Play free in your browser</a><a class="btn line" href="xed.html" id="xedmore">Know more about Xed</a></div>
+          <div class="row"><a class="btn pink" href="play.html"><span class="tri"></span>Play free in your browser</a><a class="more" href="xed.html">Know more <span aria-hidden="true">→</span></a><button class="hype" type="button" data-game="xed" aria-pressed="false">Hype it</button></div>
         </div>
       </article>
       <article class="gcard half">
@@ -381,7 +383,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <article class="gcard half">
         <div class="gart"><img src="img/g-inkbound.jpg" alt="Inkbound: a young scribe holds a giant quill on the pages of an open book. Early version out now." loading="lazy"></div>
         <div class="gbody">
-          <div class="meta"><span class="live">Early version</span><span>Ages 7–11</span><span>Storybook adventure</span><span>Windows · Mac · Browser</span></div>
+          <div class="meta"><span class="live">Early version</span><span>Ages 7–11</span><span>Storybook adventure</span><span>Windows · Mac · Desktop browser</span></div>
           <h3>Inkbound</h3>
           <p>The Eraser is rubbing out the book you live in. Catch golden words and write them onto the world: freeze a river to cross it, or grow a seed into a bridge.</p>
           <p class="skills">Builds: adjectives, verbs, past, present and future tense, reading for meaning.</p>
@@ -393,8 +395,8 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
         <div class="gbody">
           <div class="meta"><span class="live">Free demo</span><span>Ages 11–16</span><span>Action roguelike</span><span>Windows · Mac · Browser</span></div>
           <h3>Sworld</h3>
-          <p>Science is the combat system. Coat your blade in alkali to neutralise acid slimes and use a more reactive metal to break a shield, as you restore the lost laws of nature.</p>
-          <p class="skills">Builds: secondary chemistry first, then physics and biology, plus strategy and persistence.</p>
+          <p>Science is the combat system. Coat your blade in alkali to neutralise acid slimes and dissolve metal shells with acid. Pick a team of three scientists and fight through three worlds.</p>
+          <p class="skills">Builds: acids, alkalis and pH, neutralisation, the reactivity series, salts, plus strategy and persistence.</p>
           <div class="row"><a class="btn pink" href="sworld-play.html"><span class="tri"></span>Play free in your browser</a><a class="more" href="sworld.html">Know more <span aria-hidden="true">→</span></a><button class="hype" type="button" data-game="sworld" aria-pressed="false">Hype it</button></div>
         </div>
       </article>
@@ -408,13 +410,13 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
           <div class="row"><a class="btn pink" href="brightside-play.html"><span class="tri"></span>Play free in your browser</a><a class="more" href="brightside.html">Know more <span aria-hidden="true">→</span></a><button class="hype" type="button" data-game="brightside" aria-pressed="false">Hype it</button></div>
         </div>
       </article>
-      <article class="gcard half wide">
+      <article class="gcard half">
         <div class="gart"><img src="img/g-lamplight.jpg" alt="Lamplight: two young explorers and a little glowing lamp look out over Noah's ark, a rainbow and a lake. Out now, 15 Bible stories." loading="lazy"></div>
         <div class="gbody">
           <div class="meta"><span class="live">Out now</span><span>Ages 6–12</span><span>Open-world adventure</span><span>Windows · Mac · Browser</span></div>
           <h3>Lamplight</h3>
           <p>Step into the world of the Bible. Meet its people, help them with the tasks from each story and earn a sticker and a memory verse at the end. Lumi, a little lamp, guides you, and every line is read aloud.</p>
-          <p class="skills">Fifteen stories, from Noah’s Ark and David and Goliath to The First Christmas and The Good Samaritan. Noah’s Ark is free for everyone.</p>
+          <p class="skills">Fifteen stories, from Noah’s Ark and David and Goliath to The First Christmas and The Good Samaritan. Noah’s Ark is free for everyone, for up to 8 minutes.</p>
           <div class="row"><a class="btn pink" href="lamplight-play.html"><span class="tri"></span>Play free in your browser</a><a class="more" href="lamplight-download.html">Download <span aria-hidden="true">→</span></a><a class="more" href="lamplight.html">Know more <span aria-hidden="true">→</span></a><button class="hype" type="button" data-game="lamplight" aria-pressed="false">Hype it</button></div>
         </div>
       </article>
@@ -431,7 +433,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     </div>
     <ol class="steps">
       <li><h3>Fun has to work alone</h3><p>If the game isn’t fun without the learning, we don’t ship it. Players test it first.</p></li>
-      <li><h3>The skill is the mechanic</h3><p>You win by using the skill. In Xed, a bridge plank only fits if it makes 10.</p></li>
+      <li><h3>The skill is the mechanic</h3><p>You win by using the skill. A bridge plank only fits if it makes 10. A blade only cuts acid if it carries alkali.</p></li>
       <li><h3>It adapts to you</h3><p>Too easy gets harder, too hard gets a lesson. No one gets stuck or bored for long.</p></li>
       <li><h3>Growth is visible</h3><p>Players see stats and badges. Parents and teachers see which skills are mastered.</p></li>
     </ol>
@@ -447,7 +449,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     </div>
     <div class="who">
       <article class="hot"><span class="mono" style="color:var(--pulse)">Kids and teens</span><h3>Join the playtest crew</h3><ul><li>Play our games before anyone else</li><li>Vote on features and names</li><li>Get credited in the game</li><li>Parent permission needed under 18</li></ul><a href="player.html">Make my player account →</a><a href="player.html" style="color:var(--dim)">Already a player? Sign in →</a><a href="#join" style="color:var(--dim)">Join the playtest crew →</a></article>
-      <article><span class="mono" style="color:var(--dim)">Parents</span><h3>Games you can say yes to</h3><ul><li>Try Xed free in your browser</li><li>Free first week, then from GHS 49 a month</li><li>See every skill your child masters</li></ul><a href="signup.html?from=studio">Start a free week →</a><a href="account.html" style="color:var(--dim)">Already signed up? Log in to your family account →</a></article>
+      <article><span class="mono" style="color:var(--dim)">Parents</span><h3>Games you can say yes to</h3><ul><li>Try every game free in your browser</li><li>Free first week, then from GHS 49 a month</li><li>See every skill your child masters</li></ul><a href="signup.html?from=studio">Start a free week →</a><a href="account.html" style="color:var(--dim)">Already signed up? Log in to your family account →</a></article>
       <article><span class="mono" style="color:var(--dim)">Schools</span><h3>Become a partner school</h3><ul><li>All our games free on school computers for 1 year</li><li>A partner listing in our games and on our website</li><li>Partner schools earn 5% of parent subscriptions</li></ul><a href="#join">Become a partner school →</a></article>
       <article><span class="mono" style="color:var(--dim)">Partners and investors</span><h3>Build with us</h3><ul><li>A studio, not a single app</li><li>A path of games from 6 to 17</li><li>Built in Ghana, ready for Africa</li></ul><a href="#join">Talk to us →</a></article>
     </div>
@@ -459,12 +461,12 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     <div style="display:grid;gap:18px">
       <span class="mono eyebrow">The studio</span>
       <p class="big">A games studio in Accra on a mission to make <em>play</em> the way Africa’s kids and teens grow.</p>
-      <p class="dim" style="max-width:56ch">We’re a small team of engineers, artists and educators. We started with maths because it’s where most children get stuck. We won’t stop there.</p>
+      <p class="dim" style="max-width:56ch">We’re a small team of engineers, artists and educators. We started with maths because it’s where most children get stuck. Now our games cover English, science, engineering and Bible stories too.</p>
     </div>
     <div class="nums">
-      <div><b>1</b><span>game out now, Xed</span></div>
-      <div><b>5</b><span>more in development</span></div>
-      <div><b>288</b><span>maths skills inside Xed</span></div>
+      <div><b>6</b><span>games you can play now</span></div>
+      <div><b>6–17</b><span>ages, one path of games</span></div>
+      <div><b>333</b><span>skills tracked across the games</span></div>
       <div><b>0</b><span>ads, ever</span></div>
     </div>
   </div>
@@ -505,7 +507,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <label for="nm">First name<input id="nm" autocomplete="given-name" placeholder="Kwame" required></label>
       <label for="age">Age or school (optional)<input id="age" placeholder="e.g. 14, or the name of your school"></label>
       <label for="pick">The game I want first
-        <select id="pick"><option value="Xed">Xed</option><option value="GranED Prix">GranED Prix</option><option value="Inkbound">Inkbound</option><option value="Sworld">Sworld</option><option value="Brightside">Brightside</option><option value="Lamplight">Lamplight</option></select>
+        <select id="pick"><option value="">Any of them</option><option value="Xed">Xed</option><option value="GranED Prix">GranED Prix</option><option value="Inkbound">Inkbound</option><option value="Sworld">Sworld</option><option value="Brightside">Brightside</option><option value="Lamplight">Lamplight</option></select>
       </label>
       <button class="btn pink" type="submit" style="justify-content:center">Write my message</button>
       <div class="out" id="out" hidden>
@@ -521,7 +523,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
   <div class="wrap">
     <a class="logo" href="#top"><svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#FFFFFF"/><path d="M46.84 41.96 A28 28 0 0 1 78.08 60.00 A28 28 0 0 1 46.84 78.04 A28 28 0 0 1 46.84 41.96Z" fill="#FF2E88"/><g fill="none" stroke="#0B0B10" stroke-width="5.5"><circle cx="68.25" cy="60.00" r="28"/><circle cx="51.75" cy="69.53" r="28"/><circle cx="51.75" cy="50.47" r="28"/></g></svg><span><b>MINDSPLAY</b><small>STUDIOS</small></span></a>
     <span>Win the game. Keep the skills. · Accra, Ghana · © 2026</span>
-    <span style="display:flex;gap:10px;align-items:center"><a href="account.html">Parents</a><a href="player.html">Players</a><a href="xed.html">Xed</a><button class="spark" id="spark" type="button" aria-label="A hidden spark"></button></span>
+    <span style="display:flex;gap:10px;align-items:center"><a href="account.html">Parents</a><a href="player.html">Players</a><a href="#games">Games</a><button class="spark" id="spark" type="button" aria-label="A hidden spark"></button></span>
   </div>
 </footer>
 
@@ -537,14 +539,14 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 /* Quests and XP */
 const QUESTS = [
   { id:"start", name:"Press start", xp:50 },
-  { id:"grow",  name:"Check all four stages", xp:150 },
-  { id:"hype",  name:"Hype an upcoming game", xp:100 },
-  { id:"xed",   name:"Open the Xed page", xp:100 },
+  { id:"grow",  name:"Explore four subjects", xp:150 },
+  { id:"hype",  name:"Hype a game", xp:100 },
+  { id:"xed",   name:"Open a game’s page", xp:100 },
   { id:"join",  name:"Write your message", xp:150 },
   { id:"spark", name:"Find the hidden spark", xp:250 },
 ];
 const done = new Set(store.get("quests2", []));
-const seen = new Set(store.get("stages", []));
+const seen = new Set(store.get("subjects", []));
 const LV = [0, 100, 250, 450, 800];
 function xp() { return QUESTS.filter(q => done.has(q.id)).reduce((s, q) => s + q.xp, 0); }
 function renderHud() {
@@ -553,7 +555,7 @@ function renderHud() {
   $("lv").textContent = max ? "LV MAX" : "LV " + lv;
   $("xpbar").style.width = (max ? 100 : (x - lo) / (hi - lo) * 100) + "%";
   $("qcount").textContent = done.size + "/" + QUESTS.length;
-  $("quests").innerHTML = QUESTS.map(q => `<li class="${done.has(q.id) ? "done" : ""}"><span class="ck"></span><span>${q.name}${q.id === "grow" && !done.has("grow") ? ` (${seen.size}/4)` : ""}</span><span class="xpv">+${q.xp}</span></li>`).join("");
+  $("quests").innerHTML = QUESTS.map(q => `<li class="${done.has(q.id) ? "done" : ""}"><span class="ck"></span><span>${q.name}${q.id === "grow" && !done.has("grow") ? ` (${Math.min(seen.size, 4)}/4)` : ""}</span><span class="xpv">+${q.xp}</span></li>`).join("");
 }
 function toast(title, sub, right) {
   const t = document.createElement("div"); t.className = "toast";
@@ -577,7 +579,7 @@ $("signin").addEventListener("click", () => {
 $("qbtn").addEventListener("click", () => { $("loginmenu").hidden = true; $("signin").setAttribute("aria-expanded", "false"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && !$("loginmenu").hidden) { $("loginmenu").hidden = true; $("signin").setAttribute("aria-expanded", "false"); $("signin").focus(); } });
 $("start").addEventListener("click", () => complete("start"));
-$("xedmore").addEventListener("click", () => complete("xed"));
+document.querySelectorAll("#lineup a.more").forEach(a => a.addEventListener("click", () => complete("xed")));
 $("spark").addEventListener("click", e => { complete("spark"); const r = e.currentTarget.getBoundingClientRect(); burst(r.left + 8, r.top, 40); });
 
 /* Confetti in brand colours */
@@ -598,31 +600,109 @@ function tick() {
   raf = parts.length ? requestAnimationFrame(tick) : 0;
 }
 
-/* Growth path */
-const GAMECOL = { "Xed":["#2E9E57","#fff"], "Inkbound":["#F5C24B","#231446"], "GranED Prix":["#FFD400","#0A1E5A"], "Sworld":["#46E0FF","#04161F"], "Brightside":["#FF7A1A","#2A1200"], "Lamplight":["#FFC93C","#2B2D5B"] };
-const STAGES = [
-  { r:"6–8", n:"Explorer", c:"Class 1–3", d:"Big curiosity, short attention. Games read everything aloud and reward every try.",
-    s:{ Numbers:70, Words:75, Logic:35, Engineering:15, Science:20, Teamwork:30 }, life:["Patience", "Following steps", "Trying again"], g:["Xed", "Inkbound", "Lamplight"] },
-  { r:"9–12", n:"Builder", c:"Class 4–6", d:"Ready for bigger problems. Fractions, grammar and puzzles with more than one answer.",
-    s:{ Numbers:90, Words:55, Logic:65, Engineering:35, Science:40, Teamwork:45 }, life:["Problem solving", "Persistence", "Planning ahead"], g:["Xed", "GranED Prix", "Lamplight"] },
-  { r:"13–15", n:"Creator", c:"JHS 1–3", d:"Making things, not just solving them. Test real science, design fixes, work in a team.",
-    s:{ Numbers:60, Words:45, Logic:90, Engineering:60, Science:85, Teamwork:80 }, life:["Creativity", "Debugging mistakes", "Communication"], g:["Sworld", "Brightside"] },
-  { r:"16–17", n:"Leader", c:"SHS 1–3", d:"Decisions with consequences. Engineer real fixes, manage a budget, lead others.",
-    s:{ Numbers:75, Words:50, Logic:70, Engineering:95, Science:40, Teamwork:85 }, life:["Decision making", "Negotiation", "Leadership"], g:["Brightside", "Sworld"] },
+/* What they learn: each game's play split across eight headings (adds up to 100), with a scene per heading. */
+const SUBJECTS = [["maths","Maths"],["english","English","Reading and language"],["science","Science"],["engineering","Engineering","Design and making"],["logic","Problem solving","Logic and strategy"],["communication","Communication"],["teamwork","Teamwork"],["character","Character","Values and persistence"]];
+const LEARN = [
+/*LEARN-DATA*/
+  { id:"graned", name:"GranED Prix", ages:"6–14", page:"graned.html", col:["#FFD400","#0A1E5A"], img:"img/graned/race.jpg",
+    mix:{ maths:80, logic:12, character:8 },
+    why:{ maths:"Every Answer Gate, three a lap, is a maths question at the player’s own grade, from number bonds and times tables to fractions, percentages and equations.",
+      logic:"Players rule out wrong answers built from common mistakes while driving, and decide when to risk Double-or-Nothing for a bigger item.",
+      character:"A wrong answer only slows you for a moment and comes back a few gates later, so trying again pays off." },
+    clips:[{ f:"graned-2", k:"maths", cap:"9.8 + 0.6 = ? The answers sit in coloured lanes at the top. The kart lines up in pink 10.4 and boosts through the gate." },
+      { f:"graned-1", k:"logic", cap:"334 − 223 = ? The racer steers into the yellow 111 lane and fires off on a Spark Boost." },
+      { f:"graned-3", k:"character", cap:"Two players, one screen, two grades: one solves 47 + 115, the other (−24) + (−19)." }] },
+  { id:"lamplight", name:"Lamplight", ages:"6–12", page:"lamplight.html", col:["#FFC93C","#2B2D5B"], img:"img/lamplight/noah-rainbow.jpg",
+    mix:{ character:40, english:35, logic:12, maths:8, communication:5 },
+    why:{ character:"Every task is an act of helping taken from the story, such as tending the hurt man or paying back neighbours. Each story ends on a named value sticker and a memory verse.",
+      english:"Every line is shown as text and read aloud, and the child answers two comprehension questions after each of the fifteen stories.",
+      logic:"Search tasks with a goal and a count: find six logs, follow tufts of wool to the lost lamb, find the coin by lighting lamps and sweeping.",
+      maths:"Counting only: 100 sheep in twenties, animals two by two, five stones and twelve baskets, with a running count on screen.",
+      communication:"The child carries messages between characters, such as fetching the baby’s mother for the princess." },
+    clips:[{ f:"lamplight-2", k:"character", cap:"Share the boy’s five loaves and two fish with the crowd on the hillside." },
+      { f:"lamplight-3", k:"english", cap:"After the Good Samaritan, Lumi asks who stopped to help and what Jesus told us to do." },
+      { f:"lamplight-1", k:"maths", cap:"Count the shepherd’s hundred sheep, flock by flock: 20, 40, 60..." },
+      { f:"lamplight-1", k:"logic", cap:"Find and count every flock until all hundred sheep are in." },
+      { f:"lamplight-2", k:"communication", cap:"Carry the boy’s lunch to Jesus, then share it with the crowd." }] },
+  { id:"inkbound", name:"Inkbound", ages:"7–11", page:"inkbound.html", col:["#F5C24B","#231446"], img:"img/inkbound/choose-word.jpg",
+    mix:{ english:75, logic:20, character:5 },
+    why:{ english:"Every puzzle is solved by reading and choosing words: an adjective to change a river, the right verb for each obstacle, then its tense, including irregular forms like stood and ran.",
+      logic:"Players match a word’s meaning to an obstacle and test it. A wrong word still does something, and they reason from what happened to the word that will work.",
+      character:"A wrong word never costs a life or a restart. The story shows what happened and the child tries again." },
+    clips:[{ f:"inkbound-1", k:"english", cap:"The Scribe writes “frozen” on the ink river, and it freezes solid enough to walk across." },
+      { f:"inkbound-2", k:"logic", cap:"Write “will grow” on a seed and it grows into a tree that bridges the tear in the page." },
+      { f:"inkbound-3", k:"character", cap:"Write “stood” on the fallen books and they stand back up as stairs to the clock." }] },
+  { id:"sworld", name:"Sworld", ages:"11–16", page:"sworld.html", col:["#46E0FF","#04161F"], img:"img/sworld/marsh-monsters.jpg",
+    mix:{ science:60, logic:22, maths:6, english:6, character:6 },
+    why:{ science:"Every hit is a chemistry decision: read the universal-indicator colour, choose acid or alkali to reach pH 7, dissolve reactive metal shells and spot copper, silver and gold as unreactive.",
+      logic:"Players count hits so they don’t overshoot pH 7, choose which monster to deal with first, pick one of three Formulas and decide when to swap scientist.",
+      maths:"The pH scale is a 0 to 14 number line: players judge how far a monster is from 7 and how many hits that takes.",
+      english:"Short instructions, Formula cards and field questions use science words like neutralise, alkali, reactivity and displacement.",
+      character:"Defeat sends you back to the start of the world to try again with what you learned. Wrong choices cost health, not progress." },
+    clips:[{ f:"sworld-2", k:"science", cap:"Weak acids and weak alkalis close to pH 7: the scientist switches coating to bring each one to green without overshooting." },
+      { f:"sworld-1", k:"logic", cap:"A red strong-acid slime is hit with an alkali blade until its pH reaches 7 and it turns green." },
+      { f:"sworld-1", k:"maths", cap:"Counting hits along the pH scale until the slime reaches 7." },
+      { f:"sworld-3", k:"english", cap:"An aluminium shell dissolves under an acid blade, then the creature inside is neutralised with alkali." },
+      { f:"sworld-3", k:"character", cap:"An aluminium shell dissolves under an acid blade, then the creature inside is neutralised with alkali." }] },
+  { id:"brightside", name:"Brightside", ages:"13–17", page:"brightside.html", col:["#FF7A1A","#2A1200"], img:"img/brightside/bridge-3.jpg",
+    mix:{ engineering:30, maths:20, science:15, logic:15, english:10, character:5, teamwork:3, communication:2 },
+    why:{ engineering:"Three blueprint tables where the player designs the fix: a truss bridge, a solar and battery system and a rain-harvesting tank. Each has a budget, a test and a redesign until it works.",
+      maths:"The designs are numbers: 4 lamps × 50 W × 4 hours against what the panels make, litres per garden bed per day, and cost against budget.",
+      science:"The tests run on real physics: tension, compression and buckling in the bridge, series and parallel voltage, and water pressure from height.",
+      logic:"Test, read why it failed, change one thing and test again. Overloaded beams glow red and the battery chart shows when the lights cut out.",
+      english:"Everything is read: neighbours’ requests, field-clue notes, the engineer’s notebook and career cards.",
+      character:"Every mission helps a neighbour, and a failed test is treated as data, not defeat.",
+      teamwork:"Three friends with different specialities lead different missions. It is single-player, so teamwork is shown more than practised.",
+      communication:"Each mission starts by listening to a neighbour and gathering what they need: the span, the load, the schedule." },
+    clips:[{ f:"brightside-1", k:"engineering", cap:"Kofi’s crew builds a truss footbridge beam by beam, then tests it: every member lights up by the force it carries." },
+      { f:"brightside-2", k:"maths", cap:"Mei sizes a solar system for the court lights, then runs three days and watches the battery charge and drain." },
+      { f:"brightside-1", k:"science", cap:"The bridge test shows which members are pulled (tension) and which are squashed (compression)." },
+      { f:"brightside-3", k:"logic", cap:"Ravi raises the rain tank and picks a pipe, then simulates a month of rain to see if every bed stays watered." },
+      { f:"brightside-3", k:"character", cap:"Bringing water to Auntie Esi’s community garden." },
+      { f:"brightside-2", k:"english", cap:"The engineer’s notebook beside each blueprint is read, not spoken." }] },
+  { id:"xed", name:"Xed", ages:"6–12", page:"xed.html", col:["#2E9E57","#fff"], img:"img/xed-farm-count.jpg",
+    mix:{ maths:80, logic:10, english:5, character:3, science:2 },
+    why:{ maths:"All 288 skills are primary maths, Class 1 to 6: number, geometry and measure, statistics and probability. Every gate, trial and boss opens only on a correct answer.",
+      logic:"Multi-step puzzles sit on top of the sums: balance scales with two unknowns, code locks, and a Kraken whose tentacles must be struck in the right order.",
+      english:"Every question and story line is shown and read aloud, and word problems have to be understood before they can be solved.",
+      character:"Wrong answers get a kind hint, never a penalty, and gear is earned by helping villagers, never bought.",
+      science:"Some maths is set in science: thermometers below zero, weather tallies and forecasts, and chance experiments." },
+    clips:[{ f:"xed-1", k:"maths", cap:"Count the red flowers, then strike the hay bale with the right number." },
+      { f:"xed-2", k:"logic", cap:"Carry the 3-stone to the empty plate so both sides of the scale are equal." },
+      { f:"xed-3", k:"english", cap:"The question is shown and read aloud: count in twos to find the Muddle Mole’s molehill." },
+      { f:"xed-3", k:"character", cap:"Count in twos to stun the Muddle Mole, then land the hit." },
+      { f:"xed-2", k:"science", cap:"A balance scale levels when both sides are equal: 3 = 3." }] },
 ];
-$("ages").innerHTML = STAGES.map((s, i) => `<button class="age" type="button" aria-pressed="${i === 1}"><span class="rng">${s.r}</span><span class="nm"><b>${s.n}</b><span>${s.c}</span></span><span class="tri"></span></button>`).join("");
-$("sstats").innerHTML = Object.keys(STAGES[0].s).map(k => `<div class="stat"><span>${k}</span><span class="track"><i style="width:0"></i></span><b>0</b></div>`).join("");
-function showStage(i, user) {
-  const s = STAGES[i];
-  [...$("ages").children].forEach((b, j) => b.setAttribute("aria-pressed", String(j === i)));
-  $("sname").textContent = s.n + ", ages " + s.r; $("sclass").textContent = s.c; $("sdesc").textContent = s.d;
-  Object.values(s.s).forEach((v, j) => { const row = $("sstats").children[j]; row.querySelector("i").style.width = v + "%"; row.querySelector("b").textContent = v; });
-  $("slife").innerHTML = s.life.map(l => `<span>${l}</span>`).join("");
-  $("sgames").innerHTML = "Games: " + s.g.map(g => `<span class="gtag" style="background:${GAMECOL[g][0]};color:${GAMECOL[g][1]}">${g}${g === "Xed" ? "" : g === "Sworld" ? " · demo" : g === "Lamplight" || g === "GranED Prix" || g === "Inkbound" || g === "Brightside" ? "" : " · soon"}</span>`).join("");
-  if (user) { seen.add(i); store.set("stages", [...seen]); renderHud(); if (seen.size === 4) complete("grow"); }
+const SUBNAME = Object.fromEntries(SUBJECTS.map(x => [x[0], x[1]]));
+const gamesFor = k => LEARN.filter(g => g.mix[k]).sort((a, b) => b.mix[k] - a.mix[k]);
+$("ages").innerHTML = SUBJECTS.filter(x => gamesFor(x[0]).length).map(x => { const n = gamesFor(x[0]).length;
+  return `<button class="age" type="button" data-k="${x[0]}" aria-pressed="false"><span class="nm"><b>${x[1]}</b><span>${x[2] ? x[2] + " · " : ""}${n} game${n > 1 ? "s" : ""}</span></span><span class="tri"></span></button>`; }).join("");
+const playWhenSeen = new IntersectionObserver(es => es.forEach(e => { const v = e.target; if (e.isIntersecting) v.play().catch(() => {}); else v.pause(); }), { threshold:.35 });
+function showSubject(k, user) {
+  [...$("ages").children].forEach(b => b.setAttribute("aria-pressed", String(b.dataset.k === k)));
+  $("scenes").querySelectorAll("video").forEach(v => playWhenSeen.unobserve(v));
+  $("scenes").innerHTML = gamesFor(k).map(g => {
+    const clip = g.clips.find(c => c.k === k) || g.clips[0], pct = g.mix[k];
+    const order = Object.entries(g.mix).sort((a, b) => b[1] - a[1]);
+    const rest = order.filter(e => e[0] !== k).map(e => `${SUBNAME[e[0]]} ${e[1]}%`).join(" · ");
+    const media = clip && clip.f
+      ? `<video muted loop playsinline preload="none" poster="img/clips/${clip.f}.jpg" ${reduce ? "controls" : ""}><source src="img/clips/${clip.f}.mp4" type="video/mp4"></video>`
+      : `<img src="${g.img}" alt="" loading="lazy">`;
+    return `<article class="scene">
+      <figure class="shot"><div class="media">${media}</div>${clip && clip.cap ? `<figcaption>${clip.cap}</figcaption>` : ""}</figure>
+      <div class="info">
+        <span class="gtag" style="justify-self:start;background:${g.col[0]};color:${g.col[1]}">${g.name} · ages ${g.ages}</span>
+        <div class="pct"><b>${pct}%</b><span>of ${g.name} is ${k === "english" ? "English" : SUBNAME[k].toLowerCase()}</span></div>
+        <p class="why">${g.why[k] || ""}</p>
+        <div class="mixbar" role="img" aria-label="${g.name}: ${order.map(e => SUBNAME[e[0]] + " " + e[1] + "%").join(", ")}">${order.map(e => `<i class="${e[0] === k ? "on" : ""}" style="width:${e[1]}%" title="${SUBNAME[e[0]]} ${e[1]}%"></i>`).join("")}</div>
+        ${rest ? `<p class="rest">The rest: <b>${rest}</b></p>` : ""}
+        <a class="go" href="${g.page}">See ${g.name} →</a>
+      </div></article>`; }).join("");
+  if (!reduce) $("scenes").querySelectorAll("video").forEach(v => playWhenSeen.observe(v));
+  if (user) { seen.add(k); store.set("subjects", [...seen]); renderHud(); if (seen.size >= 4) complete("grow"); }
 }
-$("ages").addEventListener("click", e => { const b = e.target.closest(".age"); if (b) showStage([...$("ages").children].indexOf(b), true); });
-showStage(1, false);
+$("ages").addEventListener("click", e => { const b = e.target.closest(".age"); if (b) showSubject(b.dataset.k, true); });
+showSubject("maths", false);
 
 /* Hype buttons */
 const hyped = new Set(store.get("hyped", []));
@@ -655,7 +735,7 @@ $("joinform").addEventListener("submit", e => {
     school: `Hi MindsPlay! I'm ${nm}${age ? ` from ${age}` : ""}. We'd like to hear about becoming a MindsPlay partner school. Please get in touch to book a demo.`,
     partner: `Hi MindsPlay! I'm ${nm}${age ? ` (${age})` : ""}. I'd like to talk about partnering with or investing in MindsPlay Studios.`,
   };
-  $("outtext").textContent = lines[who] + `\nThe game I want first: ${pick}.`;
+  $("outtext").textContent = lines[who] + (pick ? `\nThe game I want first: ${pick}.` : "");
   $("out").hidden = false; complete("join");
 });
 $("copymsg").addEventListener("click", () => {

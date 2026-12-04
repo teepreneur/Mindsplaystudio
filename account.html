@@ -62,7 +62,7 @@
   <section id="dash" class="stack" hidden>
     <div class="row" style="justify-content:space-between">
       <div class="stack" style="gap:6px"><h1 id="hello">Hello</h1><div class="status" id="status"></div></div>
-      <div class="row"><a class="btn small" href="download.html">Download Xed</a><button class="btn ghost small" id="logout" type="button">Log out</button></div>
+      <div class="row"><a class="btn small" href="index.html#games">Play and download</a><button class="btn ghost small" id="logout" type="button">Log out</button></div>
     </div>
     <p class="ok" id="paidmsg" role="status" hidden></p>
 
@@ -70,7 +70,7 @@
     <div class="grid2" id="kids"></div>
     <details class="card" id="addkid">
       <summary style="cursor:pointer;font:700 18px var(--display)">+ Add a child</summary>
-      <p class="muted small">Each extra child costs less for Xed. Add them here and they get their class code straight away.</p>
+      <p class="muted small">Each extra child costs less. Add them here and they get their class code straight away.</p>
       <a class="btn small" href="signup.html" style="justify-self:start">Add a child</a>
       <form id="slipform" class="row" style="align-items:end;border-top:1px solid var(--edge);padding-top:16px" novalidate>
         <label style="flex:1;min-width:180px">Got a slip from school? <span class="hint">Enter the parent code, like K7P4-M2QX, to link your child.</span><input name="code" autocomplete="off" autocapitalize="characters" maxlength="12"></label>
@@ -79,7 +79,7 @@
       <p class="err" id="se" role="alert"></p>
     </details>
 
-    <h2 id="pay">Xed plan</h2>
+    <h2 id="pay">Your plan</h2>
     <div class="card" id="paycard">
       <p class="muted" id="paynote"></p>
       <div class="plans" id="plans" role="group" aria-label="Plans"></div>
@@ -106,7 +106,7 @@
 <script src="xed-skills.js"></script>
 <script src="game-skills.js"></script>
 <script>
-topBar('<a href="index.html#games" class="hide-sm">All games</a><a href="xed.html" class="hide-sm">About Xed</a><a href="play.html">Try the Xed demo</a>', true);
+topBar('<a href="index.html#games" class="hide-sm">All games</a><a href="player.html">Players</a>', true);
 let me = null, plan = 'year', channel = 'mobile_money';
 
 $('#loginform').addEventListener('submit', e => {
@@ -145,7 +145,7 @@ async function load() {
       const v = await api('/v1/pay/verify?reference=' + encodeURIComponent(ref));
       const m = $('#paidmsg');
       m.hidden = false;
-      m.textContent = v.status === 'success' ? `Thank you! Payment received. Xed is unlocked until ${day(v.period_end)}.` : v.status === 'failed' ? 'That payment didn’t go through. Please try again.' : 'Your payment is still processing. This page will update when it’s confirmed.';
+      m.textContent = v.status === 'success' ? `Thank you! Payment received. Your games are unlocked until ${day(v.period_end)}.` : v.status === 'failed' ? 'That payment didn’t go through. Please try again.' : 'Your payment is still processing. This page will update when it’s confirmed.';
       m.className = v.status === 'failed' ? 'err' : 'ok';
       history.replaceState(null, '', 'account.html');
     } catch (e) { /* shown below */ }
@@ -168,8 +168,8 @@ function render() {
   const pill = { paid: ['good', 'Paid'], school: ['good', 'Paid by school'], pilot: ['good', 'Free play'], trial: ['warn', 'Free week'], expired: ['bad', 'Ended'] }[a.status];
   const bySchool = me.children.length > 0 && me.pay_for === 0;
   $('#status').innerHTML = bySchool
-    ? `<span class="pill good">Paid by school</span><span class="muted">Your children’s school pays for Xed.</span>`
-    : `<span class="pill ${pill[0]}">${pill[1]}</span><span class="muted">${a.active ? 'Xed is unlocked until ' + day(a.until) : 'Access ended on ' + day(a.until) + '. Renew to keep playing.'}</span>`;
+    ? `<span class="pill good">Paid by school</span><span class="muted">Your children’s school pays for their games.</span>`
+    : `<span class="pill ${pill[0]}">${pill[1]}</span><span class="muted">${a.active ? 'Your games are unlocked until ' + day(a.until) : 'Access ended on ' + day(a.until) + '. Renew to keep playing.'}</span>`;
   // What the child is learning, in school terms: their class's maths skills by topic, what they've mastered,
   // and where they need help. "Mastered" means 3 right answers in a row without hints.
   const learning = k => {
@@ -255,7 +255,7 @@ function render() {
   }).join('');
   const schoolKids = me.children.filter(k => k.access.status === 'school').map(k => k.first_name);
   const pilot = me.children.find(k => k.access.status === 'pilot');
-  $('#paynote').textContent = (pilot && a.status === 'pilot' ? `${pilot.first_name}’s free play covers every game until ${day(pilot.access.until)}, so there’s no need to pay before then. ` : a.status === 'trial' ? `Your free week ends on ${day(p.trial_ends)}. Choose a plan to keep playing after that. If you pay now, your paid time starts when the free week ends, so you don’t lose any free days. ` : a.active ? 'Pay ahead: the new period starts when your current one ends. ' : 'Choose a plan to unlock Xed again. ')
+  $('#paynote').textContent = (pilot && a.status === 'pilot' ? `${pilot.first_name}’s free play covers every game until ${day(pilot.access.until)}, so there’s no need to pay before then. ` : a.status === 'trial' ? `Your free week ends on ${day(p.trial_ends)}. Choose a plan to keep playing after that. If you pay now, your paid time starts when the free week ends, so you don’t lose any free days. ` : a.active ? 'Pay ahead: the new period starts when your current one ends. ' : 'Choose a plan to unlock your games again. ')
     + (schoolKids.length ? `${schoolKids.join(' and ')}’s school pays for them, so the price below is for your other ${me.pay_for > 1 ? me.pay_for + ' children' : 'child'}.` : '');
   $('#autorenew').hidden = !p.card_saved;
   $('#autorenewon').checked = p.autorenew;

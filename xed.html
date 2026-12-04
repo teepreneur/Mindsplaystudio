@@ -311,7 +311,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     </div>
     <div class="game">
       <div>
-        <div class="screen"><img id="shot" src="img/m03-quest.jpg" alt="Xed gameplay: a hero carrying glow-berries to a jar"><span class="cap" id="shotcap">Quest · Pip’s glow-berries</span></div>
+        <div class="screen"><img id="shot" src="img/xed-farm-hen.jpg" alt="Xed gameplay: the hero carries a runaway hen back to the coop"><span class="cap" id="shotcap">World 1 · bring the hen home</span></div>
         <div class="thumbs" id="thumbs" role="group" aria-label="Screenshots"></div>
       </div>
       <aside class="card">
@@ -325,7 +325,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
           <div class="stat"><b>12</b><span>heroes to play as</span></div>
           <div class="stat"><b>6</b><span>weapons to unlock</span></div>
         </div>
-        <div class="chips"><span class="chip on">Windows</span><span class="chip on">Mac</span><span class="chip soon">Android · soon</span><span class="chip">Class 1–6</span><span class="chip">Voiced</span><span class="chip">No ads</span></div>
+        <div class="chips"><span class="chip on">Windows</span><span class="chip on">Mac</span><span class="chip on">Browser demo</span><span class="chip">Class 1–6</span><span class="chip">Voiced</span><span class="chip">No ads</span></div>
         <a class="btn primary" href="signup.html?from=xed-card" style="justify-content:center">Start a free week</a>
         <a class="btn ghost" href="download.html" style="justify-content:center">Download for Windows / Mac</a>
       </aside>
@@ -338,11 +338,11 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     <div class="level-head">
       <span class="lvtag">Level 2 · World map</span>
       <h2>Six worlds. One for every class.</h2>
-      <p>Start in Sprout Meadow and climb all the way to the Sky Citadel. Each world has its own villagers, secrets, tools and a boss at the top. Tap a world to scout it.</p>
+      <p>Start in Sprout Meadow and climb all the way to the Sky Citadel. Each world is its own adventure with its own move, from rafting to sailing by coordinates, a one-minute hands-on tutorial and a boss at the end. Tap a world to scout it.</p>
     </div>
     <div class="map" id="map" role="group" aria-label="Worlds"></div>
     <div class="worldinfo" aria-live="polite">
-      <div class="wfig"><img id="wimg" src="img/xw-1.jpg" alt=""><span class="arttag">Illustration</span><figure class="wreal"><img id="wreal" src="img/xr-1.jpg" alt=""><figcaption>In the game</figcaption></figure></div>
+      <div class="wfig"><img id="wimg" src="img/xw-1.jpg" alt=""><span class="arttag">Illustration</span><figure class="wreal"><img id="wreal" src="img/xed-farm-count.jpg" alt=""><figcaption>In the game</figcaption></figure></div>
       <div>
         <div class="meta" id="wmeta"></div>
         <h3 id="wname"></h3>
@@ -361,12 +361,15 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <p>Xed plays like a real adventure game. The maths is the gameplay.</p>
     </div>
     <div class="moves">
-      <article class="move"><img src="img/m03-quest.jpg" alt="Hero carrying glow-berries" loading="lazy"><div><span class="k">Quests</span><h3>Pick it up. Count it. Throw it.</h3><p>Carry berries, stack planks, fill jars. Villagers need help, and only the right number works.</p></div></article>
-      <article class="move"><img src="img/m05-boss.jpg" alt="Boss fight with estimate targets" loading="lazy"><div><span class="k">Boss fights</span><h3>Out-think the boss.</h3><p>Hit the right answer to land the blow. Every world ends with a boss who tests everything you learned.</p></div></article>
-      <article class="move"><img src="img/wheel.jpg" alt="Weapon wheel" loading="lazy"><div><span class="k">Weapon wheel</span><h3>Six weapons. Three powers.</h3><p>Sword, boomerang, slingshot and more. Dash, Shield and a Helper critter when things get tough.</p></div></article>
-      <article class="move"><img src="img/lesson.jpg" alt="Sage Libra's lesson scroll" loading="lazy"><div><span class="k">Lesson scrolls</span><h3>Stuck? Sage has you.</h3><p>Sage Libra the owl explains every new skill out loud before you need it. Replay any lesson, any time.</p></div></article>
+      <article class="move"><img src="img/xed-farm-hen.jpg" alt="The hero carries a runaway hen back to the coop" loading="lazy"><div><span class="k">Quests</span><h3>Pick it up. Count it. Throw it.</h3><p>Catch hens, carry berries, stack planks. Villagers need help, and only the right number works.</p></div></article>
+      <article class="move"><img src="img/xed-boss-mole.jpg" alt="Boss fight with the Muddle Mole: molehills marked with answers" loading="lazy"><div><span class="k">Boss fights</span><h3>Out-think the boss.</h3><p>Hit the right answer to land the blow. Every world ends with a boss who tests everything you learned.</p></div></article>
+      <article class="move"><img src="img/wheel.jpg" alt="Weapon wheel" loading="lazy"><div><span class="k">Weapon wheel</span><h3>Six weapons. Three powers.</h3><p>Sword, Bundle Boomerang, Balance Hammer, Frost Staff, Spyglass Bow and Star Blade. Dash, Shield and a Helper critter when things get tough.</p></div></article>
+      <article class="move"><img src="img/lesson.jpg" alt="Sage Libra's lesson scroll" loading="lazy"><div><span class="k">Lesson scrolls</span><h3>Stuck? Sage has you.</h3><p>Slip twice on a question and Sage Libra the owl opens a lesson scroll, explains it out loud with a fresh example, and you try again. Replay any lesson from your Journal.</p></div></article>
       <article class="move"><img src="img/m04-camp.jpg" alt="Hero wearing a crown at Home Camp" loading="lazy"><div><span class="k">Home Camp</span><h3>Earn the drip.</h3><p>Crowns, capes, pets and golden swords. All earned with coins from maths. Nothing is bought with real money.</p></div></article>
       <article class="move"><img src="img/journal.jpg" alt="Adventure Journal" loading="lazy"><div><span class="k">Adventure Journal</span><h3>See your stats.</h3><p>Stars, badges and every skill you’ve mastered, in one journal. Parents and teachers can check it too.</p></div></article>
+      <article class="move"><div><span class="k">Sign in anywhere</span><h3>Your progress follows you.</h3><p>Sign in with your class code and 4 secret pictures. Progress saves online and follows you between school and home, and the game plays offline after you sign in.</p></div></article>
+      <article class="move"><div><span class="k">Free demo</span><h3>Try World 1 in your browser.</h3><p>Up to 8 minutes of Sprout Meadow with no account. It starts with a hands-on tutorial: walk, jump, grab a hen and put it in the coop. From 14 December to 4 January the full game is free once a parent signs you up.</p></div></article>
+      <article class="move"><div><span class="k">Controls</span><h3>Keyboard or gamepad.</h3><p>WASD to move, Space to jump, E to grab or talk, left click or J to attack. R repeats the question and H asks for help. A gamepad works in every menu.</p></div></article>
     </div>
   </div>
 </section>
@@ -404,8 +407,8 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
   <div class="wrap">
     <div class="level-head">
       <span class="lvtag">Level 5 · More from the studio</span>
-      <h2>Xed is game one.</h2>
-      <p>MindsPlay Studios is building more games for kids and teens: Bible stories, racing with maths, reading and writing, science and engineering.</p>
+      <h2>Five more games to play.</h2>
+      <p>MindsPlay Studios makes six games for kids and teens. Alongside Xed there are Bible stories, racing with maths, reading and writing, science and engineering, all playable now.</p>
     </div>
     <div class="moregames"><a href="lamplight.html">Lamplight <small>Bible adventure · 6–12</small></a><a href="graned.html">GranED Prix <small>Kart racer · 6–14</small></a><a href="inkbound.html">Inkbound <small>Storybook adventure · 7–11</small></a><a href="sworld.html">Sworld <small>Action roguelike · 11–16</small></a><a href="brightside.html">Brightside <small>Open world · 13–17</small></a></div>
     <a class="btn primary" href="./#games">See all MindsPlay games</a>
@@ -540,8 +543,8 @@ function tick() {
 
 /* ---------- Screenshots ---------- */
 const SHOTS = [
-  ["m03-quest", "Quest · Pip’s glow-berries"], ["xr-2", "World 2 · the river raft"], ["m02-heroes", "12 heroes"],
-  ["m05-boss", "Boss fight · estimate it"], ["xr-4", "World 4 · the summit climb"], ["xr-5", "World 5 · sailing the isles"],
+  ["xed-farm-hen", "World 1 · bring the hen home"], ["xed-farm-count", "Count, then strike the right bale"], ["xed-heroes", "12 heroes"],
+  ["xed-boss-mole", "Boss fight · the Muddle Mole"], ["xed-river-raft", "World 2 · the river raft"], ["xed-islands", "World 5 · sailing the isles"],
 ];
 $("thumbs").innerHTML = SHOTS.map(([f, c], i) => `<button type="button" aria-pressed="${i === 0}" aria-label="${c}"><img src="img/${f}.jpg" alt="" loading="lazy"></button>`).join("");
 $("thumbs").addEventListener("click", e => {
@@ -552,12 +555,12 @@ $("thumbs").addEventListener("click", e => {
 
 /* ---------- World map ---------- */
 const WORLDS = [
-  { n:"Sprout Meadow", c:"Class 1", col:"#2E9E57", img:"xw-1", d:"Green fields, friendly villagers and your first quests. Count, compare and build your first number bonds.", s:["Numbers to 20", "Halves", "Shapes", "O’clock"] },
-  { n:"Hundred Hills", c:"Class 2", col:"#4CB7E8", img:"xw-2", d:"Rolling hills where numbers climb to 100. Your first taste of times tables and sharing.", s:["Numbers to 100", "First × and ÷", "Quarters", "Money"] },
-  { n:"Balance Highlands", c:"Class 3", col:"#F5B700", img:"xw-3", d:"High ridges where everything must balance. Fractions and money get real.", s:["Fractions", "Money", "Times tables", "Measuring"] },
-  { n:"Frostpeak Tundra", c:"Class 4", col:"#9FD8F2", img:"xw-4", d:"Ice and snow below zero. Go negative, think in thousands and read the map.", s:["Negative numbers", "Thousands", "Factors", "Percentages", "Coordinates"] },
-  { n:"Compass Isles", c:"Class 5", col:"#FF6F59", img:"xw-5", d:"Islands across the sea. Navigate with decimals, primes and ratio.", s:["Decimals", "Primes", "Order of operations", "Ratio", "Angles"] },
-  { n:"Sky Citadel", c:"Class 6", col:"#8E8CF0", img:"xw-6", d:"The final world, floating above the clouds. Master algebra and take on the last boss.", s:["Algebra", "Brackets", "Cubes", "Four quadrants", "Probability"] },
+  { n:"Sprout Meadow", c:"Class 1", col:"#2E9E57", img:"xw-1", d:"The Runaway Farm. The animals escaped overnight: catch, carry and herd them home, count the hens and mend the fence with planks that make 10. Boss: the Muddle Mole.", s:["Numbers to 20", "Halves", "Shapes", "O’clock"] },
+  { n:"Hundred Hills", c:"Class 2", col:"#4CB7E8", img:"xw-2", d:"The River Raft Race. Steer a raft dock by dock, open the lock gates and bundle logs into tens to build a bigger raft. Boss: the Hundred-Headed Hydra.", s:["Numbers to 100", "First × and ÷", "Quarters", "Money"] },
+  { n:"Balance Highlands", c:"Class 3", col:"#F5B700", img:"xw-3", d:"The Balance Temple. Carry stones to giant scales, solve mystery boxes, mine hundreds, tens and ones, and forge your times tables. Boss: the Lopsided King.", s:["Fractions", "Money", "Times tables", "Measuring"] },
+  { n:"Frostpeak Tundra", c:"Class 4", col:"#9FD8F2", img:"xw-4", d:"The Summit Climb. Climb from camp to camp before the blizzard, light each campfire, melt the ice walls and sled back down. Boss: the Glacier Warden.", s:["Negative numbers", "Thousands", "Factors", "Percentages", "Coordinates"] },
+  { n:"Compass Isles", c:"Class 5", col:"#FF6F59", img:"xw-5", d:"Island Hopping. Sail the open sea by map coordinates, and clear each island to lower the reef around the next. Boss: the Kraken of Operations.", s:["Decimals", "Primes", "Order of operations", "Ratio", "Angles"] },
+  { n:"Sky Citadel", c:"Class 6", col:"#8E8CF0", img:"xw-6", d:"The Citadel Heist. Sneak up a floating citadel level by level, crack code locks to start the lifts and reach the vault. Boss: The Unbalancer, who uses every world’s skills.", s:["Algebra", "Brackets", "Cubes", "Four quadrants", "Probability"] },
 ];
 $("map").innerHTML = WORLDS.map((w, i) => `<button class="node" type="button" aria-pressed="${i === 0}"><span class="orb" style="background:${w.col};color:#0E0D24">${i + 1}</span><span class="nm">${w.n}</span><span class="cl">${w.c}</span></button>`).join("");
 function showWorld(i, scout) {
@@ -565,7 +568,7 @@ function showWorld(i, scout) {
   [...$("map").children].forEach((x, j) => x.setAttribute("aria-pressed", String(j === i)));
   $("wmeta").textContent = `World ${i + 1} · ${w.c}`; $("wname").textContent = w.n; $("wdesc").textContent = w.d;
   const wi = $("wimg"); wi.src = `img/${w.img}.jpg`; wi.alt = `Illustration of ${w.n}`; wi.style.animation = "none"; void wi.offsetWidth; wi.style.animation = "";
-  document.querySelector(".wreal").classList.toggle("right", [0, 4, 5].includes(i)); $("wreal").src = `img/xr-${i + 1}.jpg`; $("wreal").alt = `Xed screenshot of ${w.n}`;
+  document.querySelector(".wreal").classList.toggle("right", [0, 4, 5].includes(i)); $("wreal").src = `img/${["xed-farm-count", "xed-river-raft", "xed-temple-scale", "xed-summit-camp", "xed-islands", "xed-citadel"][i]}.jpg`; $("wreal").alt = `Xed screenshot of ${w.n}`;
   $("wskills").innerHTML = w.s.map(s => `<span>${s}</span>`).join("");
   if (scout) { scouted.add(i); store.set("scouted", [...scouted]); renderHud(); if (scouted.size === 6) complete("worlds"); }
 }

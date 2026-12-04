@@ -196,7 +196,7 @@ $('#paidform').addEventListener('submit', e => {
 
 function inviteText(x) {
   const k = cur.class;
-  return `Hello! ${x.first_name}'s class (${k.class_label}, ${k.school}) is learning maths with Xed, an adventure game from MindsPlay Studios in Accra. `
+  return `Hello! ${x.first_name}'s class (${k.class_label}, ${k.school}) is learning with games from MindsPlay Studios in Accra. `
     + `Tap to link ${x.first_name} to your phone and see their progress: ${claimUrl(x.claim_code)} . Questions? Reply here.`;
 }
 $('#pupils').addEventListener('click', e => {
@@ -216,7 +216,7 @@ $('#pupils').addEventListener('click', e => {
 function coverLine(k) {
   const t = Date.now();
   if (k.paid_until && Date.parse(k.paid_until) > t) return `Paid for by your school until ${day(k.paid_until)}.`;
-  if (k.pilot_until && Date.parse(k.pilot_until) > t) return `Free while your school tries Xed, until ${day(k.pilot_until)}. After that, from GH₵49 a month (less for brothers and sisters).`;
+  if (k.pilot_until && Date.parse(k.pilot_until) > t) return `Free while your school tries MindsPlay, until ${day(k.pilot_until)}. After that, from GH₵49 a month (less for brothers and sisters).`;
   return 'The first week is free. After that, from GH₵49 a month (less for brothers and sisters).';
 }
 

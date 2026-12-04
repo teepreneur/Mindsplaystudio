@@ -52,6 +52,7 @@ p { margin:0 }
 @media (max-width:420px) { .top .cta { padding:9px 12px; font-size:13px } .logo .word { display:none } }
 
 /* Hero */
+html { scroll-padding-top:76px }
 .hero { position:relative; isolation:isolate; overflow:hidden; color:#fff; background:#3A1A05 }
 .hero > img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:70% 50%; z-index:-2 }
 .hero::before { content:""; position:absolute; inset:0; z-index:-1; background:linear-gradient(90deg, rgba(42,18,0,.92) 0%, rgba(42,18,0,.72) 40%, rgba(42,18,0,0) 72%), linear-gradient(0deg, rgba(42,18,0,.6), transparent 35%) }
@@ -237,12 +238,12 @@ footer a { text-decoration:none } footer a:hover { text-decoration:underline }
     <p class="lead">Three friends roam a sunny riverside town, spot real problems and fix them the way engineers do. Design a bridge, power the court lights, bring water to a garden, then watch the town change.</p>
     <span class="status" id="status" role="status" hidden></span>
     <div class="ctas">
-      <a class="btn primary" href="brightside-play.html">Play free in your browser</a>
+      <a class="btn primary" href="brightside-play.html">Play the free demo</a>
       <a class="btn ghost" href="brightside-download.html">Download for Windows / Mac</a>
       <a class="btn ghost" href="player.html#new">Make my player account</a>
       <a class="btn ghost" href="account.html">Add it to your child's games</a>
     </div>
-    <div class="facts"><span><b>13–17</b>ages</span><span><b>3</b>friends to play as</span><span><b>3</b>missions and a finale</span><span><b>0</b>quiz pop-ups</span></div>
+    <div class="facts"><span><b>13–17</b>ages</span><span><b>3</b>friends to play as</span><span><b>3</b>missions and a finale</span><span><b>0</b>quiz pop-ups</span><span><b>Free</b>for students 14 Dec – 4 Jan</span></div>
   </div>
 </section>
 
@@ -310,9 +311,13 @@ footer a { text-decoration:none } footer a:hover { text-decoration:underline }
       <article class="move"><figure><img src="img/brightside/bridge-clues.jpg" alt="Kofi reads out the field clues by the broken footbridge" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Field clues</span><h3>Measure before you design.</h3><p>Twelve metres to cross, thirty students and a bread cart. You collect the facts on site before you touch the blueprint.</p></div></article>
       <article class="move"><figure><img src="img/brightside/bridge-3.jpg" alt="The bridge blueprint after a test, with every beam coloured by its force" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Real physics</span><h3>A failed test is data.</h3><p>A truss solver works out the force in every beam. Overloaded parts glow red and the game tells you why they failed.</p></div></article>
       <article class="move"><figure><img src="img/brightside/hub-crew.jpg" alt="Kofi, Mei and Ravi at The Hub makerspace" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">The crew</span><h3>Three friends, three specialities.</h3><p>Switch between Kofi, Mei and Ravi at any time. The other two follow you, cheer and chip in with ideas.</p></div></article>
-      <article class="move"><figure><img src="img/brightside/plaza.jpg" alt="The town plaza full of neighbours after the fixes" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Community Vibe</span><h3>The town changes.</h3><p>Every fix raises the Community Vibe meter. More neighbours come out, and the plaza gets livelier.</p></div></article>
+      <article class="move"><figure><img src="img/brightside/plaza-vibe.jpg" alt="The plaza crowded with neighbours after all three fixes, with Community Vibe at 100%" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Community Vibe</span><h3>The town changes.</h3><p>Every fix raises the Community Vibe meter. More neighbours come out, and the plaza gets livelier.</p></div></article>
       <article class="move"><figure><img src="img/brightside/career-card.jpg" alt="A career card: Renewable Energy Engineer, what they do and how to get there" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Career cards</span><h3>Meet the real job.</h3><p>Each mission ends with a career card: what the engineer does, a real project somewhere in the world, and the subjects that lead there.</p></div></article>
       <article class="move"><figure><img src="img/brightside/main-street.jpg" alt="Mei walks down Main Street under coloured bunting" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Open world</span><h3>Explore at your own pace.</h3><p>Roam the streets, chat to neighbours and hunt for 20 hidden Idea Sparks, each one a short engineering fact.</p></div></article>
+      <article class="move"><figure><img src="img/brightside/signin.jpg" alt="The class-code sign-in card over the Brightside title screen" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Free demo</span><h3>One mission, 8 minutes, no account.</h3><p>Pick any one of the three missions and play it free in your browser or the download. In the demo it needs two of its three field clues. Sign in with your class code, your name and your 4 secret pictures to open all three missions and the finale. From 14 December to 4 January the full game is free once a parent signs you up.</p></div></article>
+      <article class="move"><figure><img src="img/brightside/tutorial.jpg" alt="The first-play tutorial on the street, with a WASD Walk key card" loading="lazy"><span class="tag real tl">Real gameplay</span></figure><div><span class="k">Learn by doing</span><h3>A tutorial you play.</h3><p>Your first minutes teach you to walk, run, talk, inspect a clue and switch friend. Your first blueprint adds three steps: change the design, press Test It, improve until it passes. Replay it any time from the pause menu.</p></div></article>
+      <article class="move"><div><span class="k">For parents and teachers</span><h3>Eight ideas, tracked.</h3><p>Brightside reports play time and eight ideas to the family or class dashboard: triangles in structures, tension and compression, buckling, energy budgets, series and parallel circuits, rain harvesting, water pressure and the design process. An idea counts as mastered after three passing tests in a row.</p></div></article>
+      <article class="move"><div><span class="k">Controls and sound</span><h3>Keyboard, mouse or gamepad.</h3><p>WASD to move, Shift to run, E to talk or inspect, Tab or 1 to 3 to switch friend. G dances and F waves. An original soundtrack runs from Afro-pop in town to a block-party finale.</p></div></article>
     </div>
   </div>
 </section>
@@ -375,7 +380,7 @@ footer a { text-decoration:none } footer a:hover { text-decoration:underline }
     <div class="classes">
       <article class="cls"><span class="role" style="background:var(--teal)">Player</span><h3>Your own account</h3><ul><li>Make your player account in a minute</li><li>Ask a parent to add Brightside to your games</li><li>Your progress, Sparks and career cards stay with you</li></ul><div class="links"><a class="btn primary" href="player.html#new">Make my player account</a><a class="btn ghost" href="player.html#signin">Already a player? Sign in</a></div></article>
       <article class="cls"><span class="role" style="background:var(--yellow)">Parent</span><h3>Home access</h3><div class="price">GHS 49 <small>/ month</small></div><ul><li>First week free</li><li>Or GHS 490 a year, less for each extra child</li><li>Pay by Mobile Money or card</li><li>No ads, no loot boxes, no chat with strangers</li></ul><a class="btn primary" href="account.html">Add it to your child's games</a></article>
-      <article class="cls"><span class="role" style="background:var(--purple);color:#fff">School</span><h3>Licences and pilots</h3><ul><li>School licences for JHS and SHS</li><li>Pilots for science, technology and careers classes</li><li>Class reports for every student</li></ul><div class="links"><a class="btn primary" href="mailto:hello@mindsplaystudiogh.com?subject=Brightside%20for%20our%20school">Talk to us</a><a class="btn ghost" href="https://wa.me/233544198026" target="_blank" rel="noopener">WhatsApp +233 54 419 8026</a></div></article>
+      <article class="cls"><span class="role" style="background:var(--purple);color:#fff">School</span><h3>Licences and pilots</h3><ul><li>School licences for JHS and SHS</li><li>Pilots for science, technology and careers classes</li><li>Reports for every student on 8 ideas, from triangles in structures to water pressure</li></ul><div class="links"><a class="btn primary" href="mailto:hello@mindsplaystudiogh.com?subject=Brightside%20for%20our%20school">Talk to us</a><a class="btn ghost" href="https://wa.me/233544198026" target="_blank" rel="noopener">WhatsApp +233 54 419 8026</a></div></article>
     </div>
   </div>
 </section>
@@ -385,7 +390,7 @@ footer a { text-decoration:none } footer a:hover { text-decoration:underline }
     <div class="join">
       <h2>Ready to fix your town?</h2>
       <p>Make your player account, or add Brightside to your child's games from your family account.</p>
-      <div class="ctas"><a class="btn light" href="brightside-play.html">Play free in your browser</a><a class="btn ghost" href="brightside-download.html">Download</a><a class="btn ghost" href="player.html#new">Make my player account</a><a class="btn ghost" href="account.html">Add it to your child's games</a></div>
+      <div class="ctas"><a class="btn light" href="brightside-play.html">Play the free demo</a><a class="btn ghost" href="brightside-download.html">Download</a><a class="btn ghost" href="player.html#new">Make my player account</a><a class="btn ghost" href="account.html">Add it to your child's games</a></div>
     </div>
   </div>
 </section>
