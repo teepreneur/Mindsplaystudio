@@ -432,9 +432,9 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
 <section class="level" id="join" data-quest="join">
   <div class="wrap join">
     <div class="level-head" style="margin:0">
-      <span class="lvtag">Final level · Join the party</span>
-      <h2>Get in early.</h2>
-      <p>Tell us who you are and we’ll write the message for you. Send it to us on WhatsApp or by email and we’ll reply within two days.</p>
+      <span class="lvtag">Final level · Talk to us</span>
+      <h2>Questions? We’re here.</h2>
+      <p>Ready to play? <a href="signup.html?from=xed-join" style="color:var(--gold)">Sign up free</a> and start today. For anything else, tell us who you are and we’ll write the message for you. Send it on WhatsApp or by email and we’ll reply within two days.</p>
       <div class="contact">
         <p>WhatsApp: <b><a href="https://wa.me/233544198026" target="_blank" rel="noopener">+233 54 419 8026</a></b></p>
         <p>Email: <b>hello@mindsplaystudiogh.com</b></p>
@@ -657,9 +657,9 @@ $("joinform").addEventListener("submit", e => {
   if (!nm) { $("nm").focus(); $("nm").setCustomValidity("Add your first name"); $("nm").reportValidity(); return; }
   $("nm").setCustomValidity("");
   const lines = {
-    parent: `Hi MindsPlay! I'm ${nm}, a parent${sch ? ` at ${sch}` : ""}. Please add me to the Xed early-access list.`,
+    parent: `Hi MindsPlay! I'm ${nm}, a parent${sch ? ` at ${sch}` : ""}. I have a question about Xed for my child.`,
     school: `Hi MindsPlay! I'm ${nm}${sch ? ` from ${sch}` : ""}. We'd like to hear about becoming a Xed partner school. Please get in touch to book a demo.`,
-    player: `Hi MindsPlay! I'm ${nm}${sch ? ` from ${sch}` : ""}. I want to play Xed! Please let me know when it's ready.`,
+    player: `Hi MindsPlay! I'm ${nm}${sch ? ` from ${sch}` : ""}. I play Xed and I have an idea for it.`,
     partner: `Hi MindsPlay! I'm ${nm}${sch ? ` (${sch})` : ""}. I'd like to talk about partnering with MindsPlay Studios.`,
   };
   $("outtext").textContent = lines[who] + (idea ? `\nIdea for your next game: ${idea}` : "");

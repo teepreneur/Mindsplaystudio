@@ -448,7 +448,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <h2>Player, parent, school or partner?</h2>
     </div>
     <div class="who">
-      <article class="hot"><span class="mono" style="color:var(--pulse)">Kids and teens</span><h3>Join the playtest crew</h3><ul><li>Play our games before anyone else</li><li>Vote on features and names</li><li>Get credited in the game</li><li>Parent permission needed under 18</li></ul><a href="player.html">Make my player account →</a><a href="player.html" style="color:var(--dim)">Already a player? Sign in →</a><a href="#join" style="color:var(--dim)">Join the playtest crew →</a></article>
+      <article class="hot"><span class="mono" style="color:var(--pulse)">Kids and teens</span><h3>Join the playtest crew</h3><ul><li>Try new games and updates before anyone else</li><li>Vote on features and names</li><li>Get credited in the game</li><li>Parent permission needed under 18</li></ul><a href="player.html">Make my player account →</a><a href="player.html" style="color:var(--dim)">Already a player? Sign in →</a><a href="#join" style="color:var(--dim)">Join the playtest crew →</a></article>
       <article><span class="mono" style="color:var(--dim)">Parents</span><h3>Games you can say yes to</h3><ul><li>Try every game free in your browser</li><li>Free first week, then from GHS 49 a month</li><li>See every skill your child masters</li></ul><a href="signup.html?from=studio">Start a free week →</a><a href="account.html" style="color:var(--dim)">Already signed up? Log in to your family account →</a></article>
       <article><span class="mono" style="color:var(--dim)">Schools</span><h3>Become a partner school</h3><ul><li>All our games free on school computers for 1 year</li><li>A partner listing in our games and on our website</li><li>Partner schools earn 5% of parent subscriptions</li></ul><a href="#join">Become a partner school →</a></article>
       <article><span class="mono" style="color:var(--dim)">Partners and investors</span><h3>Build with us</h3><ul><li>A studio, not a single app</li><li>A path of games from 6 to 17</li><li>Built in Ghana, ready for Africa</li></ul><a href="#join">Talk to us →</a></article>
@@ -490,9 +490,9 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
   <div class="wrap join">
     <div>
       <div class="head" style="margin:0">
-        <span class="mono eyebrow">Join</span>
-        <h2>Get in early.</h2>
-        <p>Tell us who you are and which game you want first. We’ll write the message, you send it to us on WhatsApp or by email, and we reply within two days.</p>
+        <span class="mono eyebrow">Talk to us</span>
+        <h2>Questions? We’re here.</h2>
+        <p>Ready to play? <a href="signup.html?from=join" style="color:var(--pulse)">Sign up free</a> and start today. Want to playtest, bring MindsPlay to your school or partner with us? Tell us who you are, we’ll write the message, and you send it on WhatsApp or by email. We reply within two days.</p>
       </div>
       <div class="contact">
         <p>WhatsApp: <b><a href="https://wa.me/233544198026" target="_blank" rel="noopener">+233 54 419 8026</a></b></p>
@@ -506,7 +506,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       </label>
       <label for="nm">First name<input id="nm" autocomplete="given-name" placeholder="Kwame" required></label>
       <label for="age">Age or school (optional)<input id="age" placeholder="e.g. 14, or the name of your school"></label>
-      <label for="pick">The game I want first
+      <label for="pick">The game I’m most interested in
         <select id="pick"><option value="">Any of them</option><option value="Xed">Xed</option><option value="GranED Prix">GranED Prix</option><option value="Inkbound">Inkbound</option><option value="Sworld">Sworld</option><option value="Brightside">Brightside</option><option value="Lamplight">Lamplight</option></select>
       </label>
       <button class="btn pink" type="submit" style="justify-content:center">Write my message</button>
@@ -731,11 +731,11 @@ $("joinform").addEventListener("submit", e => {
   $("nm").setCustomValidity("");
   const lines = {
     crew: `Hi MindsPlay! I'm ${nm}${age ? ` (${age})` : ""} and I want to join the playtest crew. My parent or guardian is happy for me to sign up.`,
-    parent: `Hi MindsPlay! I'm ${nm}, a parent${age ? ` (${age})` : ""}. Please add me to your early-access list.`,
+    parent: `Hi MindsPlay! I'm ${nm}, a parent${age ? ` (${age})` : ""}. I have a question about MindsPlay for my child.`,
     school: `Hi MindsPlay! I'm ${nm}${age ? ` from ${age}` : ""}. We'd like to hear about becoming a MindsPlay partner school. Please get in touch to book a demo.`,
     partner: `Hi MindsPlay! I'm ${nm}${age ? ` (${age})` : ""}. I'd like to talk about partnering with or investing in MindsPlay Studios.`,
   };
-  $("outtext").textContent = lines[who] + (pick ? `\nThe game I want first: ${pick}.` : "");
+  $("outtext").textContent = lines[who] + (pick ? `\nThe game I’m most interested in: ${pick}.` : "");
   $("out").hidden = false; complete("join");
 });
 $("copymsg").addEventListener("click", () => {
