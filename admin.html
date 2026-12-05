@@ -82,8 +82,8 @@ h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spac
 
     <h2 class="sec">Full games</h2>
     <div class="card"><h3>Games</h3>
-      <p class="small muted">Children who have each game, families waiting for coming-soon games, play in the chosen period and website “Hype it” taps. Choose a game at the top to see the whole board for it.</p>
-      <div class="scroll"><table><thead><tr><th>Game</th><th>Status</th><th>Price</th><th class="num">Children</th><th class="num">Families</th><th class="num">Played this week</th><th class="num">Minutes</th><th class="num">Avg session</th><th class="num">Right</th><th class="num">Revenue</th><th class="num">Hype</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
+      <p class="small muted">Children who have each game, families waiting for coming-soon games, paying families whose children have it, and website “Hype it” taps. One family payment unlocks every paid game. Choose a game at the top to see the whole board for it.</p>
+      <div class="scroll"><table><thead><tr><th>Game</th><th>Status</th><th>Price</th><th class="num">Children</th><th class="num">Families</th><th class="num">Paying families</th><th class="num">Played this week</th><th class="num">Hype</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
       <form id="gameform" class="stack" hidden style="border-top:1px solid var(--edge);padding-top:16px">
         <h3 id="gftitle">Edit game</h3>
         <p class="small muted">Setting a coming-soon game to live or beta tells every family that added it (by email when set up, otherwise in “Reminders to send”).</p>
@@ -94,6 +94,14 @@ h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spac
         <div class="row"><button class="btn small" type="submit">Save game</button><button class="btn ghost small" type="button" id="gfcancel">Cancel</button></div>
       </form>
     </div>
+    <div class="card"><h3>Signed-in play by game</h3>
+      <p class="small muted">Children signed in to the full game in the period. “Came back” counts children who first played in the period: on another day (of those who started a day or more ago), and 7 or more days after their first go (of those who started a week or more ago).</p>
+      <div class="scroll"><table><thead><tr><th>Game</th><th class="num">Players</th><th class="num">Minutes each</th><th class="num">Days each</th><th class="num">Avg session</th><th class="num">Right answers</th><th class="num">New players</th><th class="num">Came back another day</th><th class="num">Still playing after a week</th></tr></thead><tbody id="gameplay"></tbody></table></div>
+    </div>
+    <div class="card"><h3>How far players get</h3>
+      <p class="small muted">Each world, level, quest, trial and boss the full games report, with how many of the game’s signed-in players reached it in the period. The point where the numbers drop is where players stop.</p>
+      <div id="progress" class="grid2"></div>
+    </div>
     <div class="grid2">
       <div class="card"><h3>Signed-in players each day</h3><div class="bars" id="dailybars"></div><p class="small muted" id="dailynote"></p><p class="small muted" id="platforms"></p></div>
       <div class="card"><h3>Learning</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="learning"></div><p class="small muted">Hardest skills (lowest % right, 10+ answers)</p><div class="scroll"><table><tbody id="hardest"></tbody></table></div></div>
@@ -101,7 +109,7 @@ h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spac
 
     <h2 class="sec">Families, money and schools</h2>
     <div class="grid2">
-      <div class="card"><h3>Money</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="money"></div><div class="scroll"><table><thead><tr><th>Plan</th><th>Method</th><th class="num">Payments</th><th class="num">Amount</th></tr></thead><tbody id="byplan"></tbody></table></div></div>
+      <div class="card"><h3>Money</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="money"></div><div class="scroll"><table><thead><tr><th>Plan</th><th>Method</th><th>Paid for</th><th class="num">Payments</th><th class="num">Amount</th></tr></thead><tbody id="byplan"></tbody></table></div></div>
       <div class="card"><h3>How parents heard about us</h3><p class="small muted">What the parent’s sign-up link said, for accounts made in the period.</p><div class="scroll"><table><tbody id="sources"></tbody></table></div></div>
     </div>
     <div class="card"><h3>Schools</h3><div class="scroll"><table><thead><tr><th>School</th><th>Town</th><th class="num">Children</th><th class="num">Active this week</th><th>Pilot until</th></tr></thead><tbody id="schools"></tbody></table></div></div>
@@ -215,9 +223,19 @@ async function load() {
 
   // ---------- Full games
   $('#games').innerHTML = gameRows.map(r => `<tr><td><span class="gname">${gameIcon(r, 28)}${esc(r.name)}</span></td><td><span class="st ${r.status}">${STATUS[r.status] || r.status}</span></td><td>${PRICE[r.price] || r.price}</td>
-    <td class="num">${n(r.children)}${r.waiting ? ` <span class="muted small">(${n(r.waiting)} waiting)</span>` : ''}</td><td class="num">${n(r.families)}</td><td class="num">${n(r.players_week)}</td><td class="num">${n(r.minutes)}</td>
-    <td class="num">${r.sessions ? r.avg_session_min + ' min' : '—'}</td><td class="num">${r.accuracy != null ? r.accuracy + '%' : '—'}</td><td class="num">${cedis(r.revenue_pesewas)}</td><td class="num">${n(r.hype)}</td>
+    <td class="num">${n(r.children)}${r.waiting ? ` <span class="muted small">(${n(r.waiting)} waiting)</span>` : ''}</td><td class="num">${n(r.families)}</td><td class="num">${n(r.paying_families)}</td><td class="num">${n(r.players_week)}</td><td class="num">${n(r.hype)}</td>
     <td><button class="btn ghost small" type="button" data-edit="${r.id}">Edit</button></td></tr>`).join('');
+  const share = (a, b) => b ? `${n(a)} <span class="muted small">of ${n(b)}</span>` : '—';
+  $('#gameplay').innerHTML = gameRows.filter(r => !g || r.id === g).map(r => `<tr><td>${gname(r.id)}</td><td class="num">${n(r.players)}</td><td class="num">${r.minutes_per_player ?? '—'}</td><td class="num">${r.days_per_player ?? '—'}</td>
+    <td class="num">${r.sessions ? r.avg_session_min + ' min' : '—'}</td><td class="num">${r.accuracy != null ? r.accuracy + '%' : '—'}</td><td class="num">${n(r.new_players)}</td><td class="num">${share(r.d1, r.d1_of)}</td><td class="num">${share(r.d7, r.d7_of)}</td></tr>`).join('');
+  const TYPE = { world: 'World', level: 'Level', quest: 'Quest', trial: 'Trial', boss: 'Boss', mastered: 'Skill' };
+  const label = r => /^room-/.test(r.code) ? 'Room ' + r.code.slice(5) : r.type === 'level' && /^level-/.test(r.code) ? 'Level ' + r.value : r.type === 'world' && r.value != null ? 'World ' + r.value : TYPE[r.type] + ' ' + String(r.code).replace(/^(world|quest)-/, '');
+  const silent = gameRows.filter(r => (!g || r.id === g) && r.players && !m.progress[r.id]);
+  $('#progress').innerHTML = Object.entries(m.progress).map(([id, p]) => `<div><h4 style="margin:0 0 6px">${gname(id)} <span class="muted small">${n(p.players)} players</span></h4>
+    ${p.only_skills ? '<p class="small muted">This game doesn’t report worlds, levels or quests yet, so these are the skills children mastered.</p>' : ''}
+    <div class="funnel">${p.milestones.map(r => `<div><span>${esc(label(r))}</span><span class="b" style="width:${p.players ? 100 * r.children / p.players : 0}%"></span><span class="num">${n(r.children)}</span></div>`).join('')}</div></div>`).join('')
+    + (silent.length ? `<p class="small muted" style="grid-column:1/-1">${silent.map(r => esc(r.name)).join(', ')} ${silent.length === 1 ? 'doesn’t' : 'don’t'} report progress yet.</p>` : '')
+    || '<p class="muted">No signed-in play in this period.</p>';
   const max = Math.max(1, ...m.daily.map(d => d.players));
   $('#dailybars').innerHTML = m.daily.map(d => `<i style="height:${100 * d.players / max}%" data-tip="${d.day}: ${d.players} players, ${d.minutes} min"></i>`).join('') || '<p class="muted">No signed-in play yet.</p>';
   $('#dailynote').textContent = `Today ${n(C.dau)} · this week ${n(C.wau)} · this month ${n(C.mau)} players. Average session ${m.play.avg_session_min} min.`;
@@ -227,15 +245,20 @@ async function load() {
 
   // ---------- Families, money and schools
   stats('#money', [[cedis(m.money.revenue_pesewas), 'revenue in period'], [n(m.money.payments), 'payments'], [n(P.autorenew), 'on card auto-renew'], [n(P.lapsed), 'lapsed families'], [n(m.money.failed), 'failed payments'], [n(m.money.pending), 'payments never finished']]);
-  $('#byplan').innerHTML = m.money.by_plan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.channel)}</td><td class="num">${n(r.n)}</td><td class="num">${cedis(r.amount)}</td></tr>`).join('') || '<tr><td class="muted">No payments yet.</td></tr>';
+  $('#byplan').innerHTML = m.money.by_plan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.channel)}</td><td>${r.game_id === 'all' ? 'All games' : esc(gameRows.find(x => x.id === r.game_id)?.name || r.game_id)}</td><td class="num">${n(r.n)}</td><td class="num">${cedis(r.amount)}</td></tr>`).join('') || '<tr><td class="muted">No payments yet.</td></tr>';
   $('#schools').innerHTML = m.top_schools.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.town)}</td><td class="num">${n(s.children)}</td><td class="num">${n(s.active_week)}</td><td>${day(s.pilot_until)}</td></tr>`).join('') || '<tr><td class="muted">No schools yet.</td></tr>';
   $('#sources').innerHTML = m.sources.map(s => `<tr><td>${esc(s.source)}</td><td class="num">${n(s.n)}</td></tr>`).join('') || empty(2, 'No new parents in this period.');
 
   const rem = await get('/v1/admin/reminders');
   const gameName = id => gameRows.find(x => x.id === id)?.name || id;
-  const text = r => r.kind === 'game_live' ? `Hi ${r.name.split(' ')[0]}, ${gameName(r.due_for)} is ready to play! You added it for your child while we were making it. See how to start: https://mindsplaystudiogh.com/account.html` : r.kind === 'school_ending' ? `Hi ${r.name.split(' ')[0]}, the free Xed time from your child's school ends on ${day(r.due_for)}. Keep their maths adventure going with Mobile Money: https://mindsplaystudiogh.com/account.html` : r.kind === 'trial_ending' ? `Hi ${r.name.split(' ')[0]}, your child's free week of Xed ends soon. Keep the adventure going: https://mindsplaystudiogh.com/account.html` : r.kind === 'expiring' ? `Hi ${r.name.split(' ')[0]}, your child's Xed access ends on ${day(r.due_for)}. Renew with Mobile Money in a minute: https://mindsplaystudiogh.com/account.html` : `Hi ${r.name.split(' ')[0]}, your child's Xed access has ended. Renew here: https://mindsplaystudiogh.com/account.html`;
+  const link = 'https://mindsplaystudiogh.com/account.html';
+  const text = r => { const hi = `Hi ${r.name.split(' ')[0]}, this is MindsPlay.`; return r.kind === 'game_live' ? `${hi} ${gameName(r.due_for)} is ready to play! You added it for your child while we were making it. See how to start: ${link}`
+    : r.kind === 'school_ending' ? `${hi} The free MindsPlay games from your child's school end on ${day(r.due_for)}. One payment keeps every game going, with their progress kept. Pay with Mobile Money here: ${link}`
+    : r.kind === 'trial_ending' ? `${hi} Your child's free week of MindsPlay games ends soon. One payment keeps every game going, with their progress kept: ${link}`
+    : r.kind === 'expiring' ? `${hi} Your child's MindsPlay games end on ${day(r.due_for)}. Renew with Mobile Money in a minute to keep every game going: ${link}`
+    : `${hi} Your child's MindsPlay games have ended. Renew here to pick up where they left off: ${link}`; };
   const wa = p => (p || '').replace(/^0/, '233').replace(/\D/g, '');
-  $('#reminders').innerHTML = rem.reminders.map(r => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:8px"><span>${esc(r.name)} <span class="muted small">· ${esc(r.kind.replace('_', ' '))} · ${r.kind === 'game_live' ? esc(gameName(r.due_for)) : day(r.due_for)}</span></span><span class="row">${r.phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(text(r))}">WhatsApp</a>` : `<a class="btn small ghost" href="mailto:${esc(r.email)}?subject=Xed&body=${encodeURIComponent(text(r))}">Email</a>`}<button class="btn small" data-done="${r.id}" type="button">Sent</button></span></div>`).join('') || '<p class="muted">Nothing to send.</p>';
+  $('#reminders').innerHTML = rem.reminders.map(r => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:8px"><span>${esc(r.name)} <span class="muted small">· ${esc(r.kind.replace('_', ' '))} · ${r.kind === 'game_live' ? esc(gameName(r.due_for)) : day(r.due_for)}</span></span><span class="row">${r.phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(text(r))}">WhatsApp</a>` : `<a class="btn small ghost" href="mailto:${esc(r.email)}?subject=MindsPlay&body=${encodeURIComponent(text(r))}">Email</a>`}<button class="btn small" data-done="${r.id}" type="button">Sent</button></span></div>`).join('') || '<p class="muted">Nothing to send.</p>';
 
   const sh = await get('/v1/admin/school-shares');
   $('#shares').innerHTML = sh.schools.map(s => `<tr><td>${esc(s.name)}, ${esc(s.town)}</td><td class="num">${cedis(s.amount)}</td><td class="num">${cedis(s.share)}</td></tr>`).join('') || '<tr><td class="muted">No partner payments in the last month.</td></tr>';
