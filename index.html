@@ -203,6 +203,19 @@ button.signin { border:none; cursor:pointer }
 .who article.hot { border-color:var(--pulse) }
 .who h3 { font-size:20px; font-weight:700 }
 .who ul { margin:0; padding-left:18px; color:var(--dim); font-size:15px; display:grid; gap:4px }
+/* Pricing: three packages for the whole family */
+.prices { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px }
+@media (max-width:900px) { .prices { grid-template-columns:1fr } }
+.prices article { border:1.5px solid #DADAE3; border-radius:18px; padding:26px; display:grid; gap:14px; align-content:start; background:var(--paper) }
+.prices article.best { border-color:var(--pulse); box-shadow:0 0 0 3px rgba(255,46,136,.14) }
+.prices .tag { justify-self:start; font:500 11px var(--pixel, monospace); letter-spacing:.12em; text-transform:uppercase; color:#D10A68 }
+.prices h3 { font-size:22px; font-weight:800 }
+.prices .amt { font:800 clamp(30px,3.6vw,42px)/1 var(--display); letter-spacing:-1px; white-space:nowrap }
+.prices .amt small { display:block; margin-top:8px; font:600 15px var(--body); color:var(--graphite); letter-spacing:0; white-space:normal }
+.prices .alt { color:var(--graphite); font-size:15px }
+.prices ul { margin:0; padding-left:18px; color:var(--graphite); font-size:15px; display:grid; gap:5px }
+.prices a { justify-self:start; font:700 14px var(--display); color:#D10A68; text-decoration:none } .prices a:hover { text-decoration:underline }
+.pricenote { margin-top:22px; color:var(--graphite); font-size:15px; max-width:70ch }
 .who a { justify-self:start; font:700 13px var(--display); color:var(--pulse); text-decoration:none } .who a:hover { text-decoration:underline }
 
 /* Studio */
@@ -486,7 +499,7 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
     </div>
     <div class="who">
       <article class="hot"><span class="mono" style="color:var(--pulse)">Kids and teens</span><h3>Join the playtest crew</h3><ul><li>Try new games and updates before anyone else</li><li>Vote on features and names</li><li>Get credited in the game</li><li>Parent permission needed under 18</li></ul><a href="player.html">Make my player account →</a><a href="player.html" style="color:var(--dim)">Already a player? Sign in →</a><a href="#join" style="color:var(--dim)">Join the playtest crew →</a></article>
-      <article><span class="mono" style="color:var(--dim)">Parents</span><h3>Games you can say yes to</h3><ul><li>Try every game free in your browser</li><li>Free first week, then from GHS 49 a month</li><li>See every skill your child masters</li></ul><a href="signup.html?from=studio">Start a free week →</a><a href="account.html" style="color:var(--dim)">Already signed up? Log in to your family account →</a></article>
+      <article><span class="mono" style="color:var(--dim)">Parents</span><h3>Games you can say yes to</h3><ul><li>Try every game free in your browser</li><li>Free first week, then from GHS 30 a month</li><li>See every skill your child masters</li></ul><a href="signup.html?from=studio">Start a free week →</a><a href="account.html" style="color:var(--dim)">Already signed up? Log in to your family account →</a></article>
       <article><span class="mono" style="color:var(--dim)">Schools</span><h3>Become a partner school</h3><ul><li>All our games free on school computers for 1 year</li><li>A partner listing in our games and on our website</li><li>Partner schools earn 5% of parent subscriptions</li></ul><a href="#join">Become a partner school →</a></article>
       <article><span class="mono" style="color:var(--dim)">Partners and investors</span><h3>Build with us</h3><ul><li>A studio, not a single app</li><li>A path of games from 6 to 17</li><li>Built in Ghana, ready for Africa</li></ul><a href="#join">Talk to us →</a></article>
     </div>
@@ -520,6 +533,22 @@ canvas#fx { position:fixed; inset:0; pointer-events:none; z-index:40 }
       <article><img src="img/team-felix-quaye.jpg" alt="Felix Quaye" loading="lazy"><h3>Felix Quaye</h3><span class="mono role">Co-founder · Game designer</span><p>Engineer turned graphic designer, illustrator and animator. Shapes our worlds, characters and play.</p><a href="https://www.linkedin.com/in/felix-quaye/" target="_blank" rel="noopener">LinkedIn →</a></article>
       <article><img src="img/team-nora-sosu.jpg" alt="Nora Sosu" loading="lazy"><h3>Nora Sosu</h3><span class="mono role">School partnerships</span><p>Teaching specialist in Accra. Brings the classroom view and works with our partner schools.</p><a href="https://www.linkedin.com/in/nora-sosu98/" target="_blank" rel="noopener">LinkedIn →</a></article>
     </div>
+  </div>
+</section>
+
+<section class="band paper" id="pricing">
+  <div class="wrap">
+    <div class="head">
+      <span class="mono eyebrow">Pricing</span>
+      <h2>Pay for the games they play.</h2>
+      <p>Every package covers the whole family, however many children you have. Every game is free from 14 December to 4 January, and every new account starts with a free week.</p>
+    </div>
+    <div class="prices">
+      <article><span class="tag">Pick your games</span><h3>Just the games you want</h3><div class="amt">GHS 30 <small>a game a month</small></div><p class="alt">or GHS 300 a game a year (2 months free)</p><ul><li>Choose one game or a few</li><li>Add more games any time</li><li>Pay by Mobile Money or card</li></ul><a href="signup.html?from=pricing-games">Start a free week →</a></article>
+      <article class="best"><span class="tag">All Access · best value</span><h3>Every game</h3><div class="amt">GHS 120 <small>a month</small></div><p class="alt">or GHS 1,200 a year (2 months free)</p><ul><li>All six games, ages 6 to 17</li><li>Every new game we make, included</li><li>Costs less than 5 or more games picked one by one</li></ul><a href="signup.html?from=pricing-all">Start a free week →</a></article>
+      <article><span class="tag">Lifetime</span><h3>Pay once, play for good</h3><div class="amt">GHS 3,800 <small>once</small></div><p class="alt">no renewals, ever</p><ul><li>Every game we have and will make</li><li>For your whole family</li><li>Brothers and sisters can pass it on</li></ul><a href="signup.html?from=pricing-lifetime">Start a free week →</a></article>
+    </div>
+    <p class="pricenote">No ads and nothing to buy inside the games. Schools: ask about class packages on <a href="https://wa.me/233248932204" style="color:#D10A68">024 893 2204</a>.</p>
   </div>
 </section>
 

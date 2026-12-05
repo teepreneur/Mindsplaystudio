@@ -71,7 +71,7 @@
     <div class="grid2" id="kids"></div>
     <details class="card" id="addkid">
       <summary style="cursor:pointer;font:700 18px var(--display)">+ Add a child</summary>
-      <p class="muted small">Each extra child costs less. Add them here and they get their class code straight away.</p>
+      <p class="muted small">One package covers all your children. Add them here and they get their class code straight away.</p>
       <a class="btn small" href="signup.html" style="justify-self:start">Add a child</a>
       <form id="slipform" class="row" style="align-items:end;border-top:1px solid var(--edge);padding-top:16px" novalidate>
         <label style="flex:1;min-width:180px">Got a slip from school? <span class="hint">Enter the parent code, like K7P4-M2QX, to link your child.</span><input name="code" autocomplete="off" autocapitalize="characters" maxlength="12"></label>
@@ -83,10 +83,18 @@
     <h2 id="pay">Your plan</h2>
     <div class="card" id="paycard">
       <p class="muted" id="paynote"></p>
-      <div class="plans" id="plans" role="group" aria-label="Plans"></div>
+      <div class="plans three" id="plans" role="group" aria-label="Packages"></div>
+      <div class="row" id="periodrow">
+        <span class="muted small">Pay</span>
+        <div class="seg" id="period" role="group" aria-label="How often">
+          <button type="button" data-p="month" aria-pressed="true">Monthly</button>
+          <button type="button" data-p="year" aria-pressed="false">Yearly (2 months free)</button>
+        </div>
+      </div>
+      <fieldset class="pickgames" id="pickgames"><legend class="small muted">Games to pay for</legend><div id="gamechecks"></div><p class="small muted" id="pickhint"></p></fieldset>
       <div class="row">
         <span class="muted small">Pay with</span>
-        <div class="seg" role="group" aria-label="Payment method">
+        <div class="seg" id="channel" role="group" aria-label="Payment method">
           <button type="button" data-ch="mobile_money" aria-pressed="true">Mobile Money</button>
           <button type="button" data-ch="card" aria-pressed="false">Card</button>
         </div>
@@ -94,8 +102,9 @@
       <label class="check" id="renewbox" hidden><input type="checkbox" id="renew" checked><span>Renew automatically with this card at the end of each period. You can switch this off any time.</span></label>
       <p class="err" id="pe" role="alert"></p>
       <button class="btn" id="paybtn" type="button" style="justify-self:start">Pay</button>
-      <p class="small muted">Payments are handled securely by Paystack. Mobile Money (MTN, Telecel, AirtelTigo) pays for the period you choose; we’ll remind you before it ends.</p>
+      <p class="small muted">Payments are handled securely by Paystack. Mobile Money (MTN, Telecel, AirtelTigo) pays for the period you choose; we’ll remind you before it ends. One payment covers the whole family, however many children you have.</p>
     </div>
+    <div class="card" id="lifetimecard" hidden><p><b>You have Lifetime access.</b> Every MindsPlay game, now and every new one we make, for your whole family. There’s nothing more to pay.</p></div>
     <label class="check card" id="autorenew" hidden><input type="checkbox" id="autorenewon"><span><b>Automatic renewal</b><br><span class="muted small">Charge my saved card when my plan ends.</span></span></label>
 
     <h2>Payments</h2>
@@ -108,7 +117,9 @@
 <script src="game-skills.js"></script>
 <script>
 topBar('<a href="index.html#games" class="hide-sm">All games</a><a href="player.html">Players</a>', true);
-let me = null, plan = 'year', channel = 'mobile_money';
+let me = null, pkg = 'all', period = 'month', channel = 'mobile_money', picked = null;
+const planKey = () => pkg === 'lifetime' ? 'lifetime' : (pkg === 'games' ? 'game_' : 'all_') + period;
+const OLD_NAMES = { month: '1 month (old price)', year: '1 year (old price)', term: 'Term (old price)' };
 
 $('#loginform').addEventListener('submit', e => {
   e.preventDefault();
@@ -249,24 +260,26 @@ function render() {
       <div data-pinedit hidden class="stack"><div data-pad></div><p class="err" role="alert"></p><button class="btn small" data-act="savepin" type="button" style="justify-self:start">Save PIN</button></div>
     </article>`).join('') : `<div class="card"><p>No children yet. <a href="signup.html">Add your child</a> to get their class code.</p></div>`;
 
-  // Prices for the children the family pays for (not those whose school pays).
-  $('#pay').hidden = $('#paycard').hidden = bySchool;
-  const n = Math.max(1, me.pay_for);
-  const monthly = me.prices.month.total;
-  const names = { month: '1 month', year: '1 year' };
-  $('#plans').innerHTML = ['month', 'year'].map(k => {
-    const pr = me.prices[k], perMonth = pr.total / pr.months, save = Math.round(100 * (1 - perMonth / monthly));
-    return `<button type="button" class="plan" data-plan="${k}" aria-pressed="${k === plan}"><span class="muted small">${names[k]}</span><b>${cedis(pr.total)}</b><span class="small muted">${cedis(Math.round(perMonth))} a month${n > 1 ? ` · ${n} children` : ''}</span>${save > 0 ? `<span class="save">Save ${save}%</span>` : ''}</button>`;
-  }).join('');
+  // Packages: the same price for the whole family (children whose school pays don't need one).
+  $('#pay').hidden = $('#paycard').hidden = bySchool || p.lifetime;
+  $('#lifetimecard').hidden = !p.lifetime || bySchool;
+  if (picked === null) picked = new Set(me.payable_games.filter(g => g.listed).map(g => g.id));
+  const P = me.plans;
+  $('#plans').innerHTML = `
+    <button type="button" class="plan" data-pkg="games"><span class="muted small">Pick your games</span><b>${cedis(P.game_month.each)}</b><span class="small muted">a game a month, or ${cedis(P.game_year.each)} a year. Pay only for the games your children play.</span></button>
+    <button type="button" class="plan" data-pkg="all"><span class="muted small">All Access</span><b>${cedis(P.all_month.price)}</b><span class="small muted">a month, or ${cedis(P.all_year.price)} a year. Every game, and every new one we make.</span><span class="save">Best value for 4+ games</span></button>
+    <button type="button" class="plan" data-pkg="lifetime"><span class="muted small">Lifetime</span><b>${cedis(P.lifetime.price)}</b><span class="small muted">once. Every game, now and later, for good. No renewals.</span></button>`;
+  $('#gamechecks').innerHTML = me.payable_games.map(g => `<label class="check"><input type="checkbox" value="${g.id}" ${picked.has(g.id) ? 'checked' : ''}><span>${esc(g.name)}${g.paid_until && Date.parse(g.paid_until) > Date.now() ? ` <span class="small muted">· paid until ${day(g.paid_until)}</span>` : ''}</span></label>`).join('');
   const schoolKids = me.children.filter(k => k.access.status === 'school').map(k => k.first_name);
   const pilot = me.children.find(k => k.access.status === 'pilot');
-  $('#paynote').textContent = (pilot && a.status === 'pilot' ? `${pilot.first_name}’s free play covers every game until ${day(pilot.access.until)}, so there’s no need to pay before then. ` : a.status === 'trial' ? `Your free week ends on ${day(p.trial_ends)}. Choose a plan to keep playing after that. If you pay now, your paid time starts when the free week ends, so you don’t lose any free days. ` : a.active ? 'Pay ahead: the new period starts when your current one ends. ' : 'Choose a plan to unlock your games again. ')
-    + (schoolKids.length ? `${schoolKids.join(' and ')}’s school pays for them, so the price below is for your other ${me.pay_for > 1 ? me.pay_for + ' children' : 'child'}.` : '');
+  $('#paynote').textContent = (pilot && a.status === 'pilot' ? `${pilot.first_name}’s free play covers every game until ${day(pilot.access.until)}, so there’s no need to pay before then. ` : a.status === 'trial' ? `Your free week ends on ${day(p.trial_ends)}. Choose a package to keep playing after that. If you pay now, your paid time starts when the free week ends, so you don’t lose any free days. ` : a.active ? 'Pay ahead: the new period starts when your current one ends. ' : 'Choose a package to unlock your games again. ')
+    + (p.plan_label && p.paid_until && Date.parse(p.paid_until) > Date.now() ? `Your current package: ${p.plan_label}, until ${day(p.paid_until)}. ` : '')
+    + (schoolKids.length ? `${schoolKids.join(' and ')}’s school pays for them.` : '');
   $('#autorenew').hidden = !p.card_saved;
   $('#autorenewon').checked = p.autorenew;
   drawPay();
 
-  $('#pays').innerHTML = me.payments.length ? me.payments.map(x => `<tr><td>${day(x.paid_at || x.created_at)}</td><td>${esc(x.plan)}${x.children > 1 ? ' × ' + x.children : ''}</td><td>${x.channel === 'card' ? 'Card' : 'Mobile Money'}</td><td class="num">${cedis(x.amount)}</td><td>${esc(x.status)}</td><td>${day(x.period_end)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">No payments yet.</td></tr>';
+  $('#pays').innerHTML = me.payments.length ? me.payments.map(x => `<tr><td>${day(x.paid_at || x.created_at)}</td><td>${esc(me.plans[x.plan]?.label || OLD_NAMES[x.plan] || x.plan)}</td><td>${x.channel === 'card' ? 'Card' : 'Mobile Money'}</td><td class="num">${cedis(x.amount)}</td><td>${esc(x.status)}</td><td>${day(x.period_end)}</td></tr>`).join('') : '<tr><td colspan="6" class="muted">No payments yet.</td></tr>';
 }
 
 /** What the child is learning in every game other than Xed: each idea they have practised, how often they got it right
@@ -307,16 +320,27 @@ function gameRow(k, row) {
 }
 
 function drawPay() {
-  $$('#plans .plan').forEach(b => b.setAttribute('aria-pressed', b.dataset.plan === plan));
-  $$('.seg button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ch === channel));
-  $('#renewbox').hidden = channel !== 'card';
-  $('#paybtn').textContent = `Pay ${cedis(me.prices[plan].total)} with ${channel === 'card' ? 'card' : 'Mobile Money'}`;
+  const key = planKey(), P = me.plans[key];
+  $$('#plans .plan').forEach(b => b.setAttribute('aria-pressed', b.dataset.pkg === pkg));
+  $$('#period button').forEach(b => b.setAttribute('aria-pressed', b.dataset.p === period));
+  $$('#channel button').forEach(b => b.setAttribute('aria-pressed', b.dataset.ch === channel));
+  $('#periodrow').hidden = pkg === 'lifetime';
+  $('#pickgames').hidden = pkg !== 'games';
+  $('#renewbox').hidden = channel !== 'card' || pkg === 'lifetime';
+  const n = picked.size, total = pkg === 'games' ? P.each * n : P.price;
+  const allSame = me.plans['all_' + period].price;
+  $('#pickhint').textContent = pkg !== 'games' ? '' : !n ? 'Tick at least one game.' : total >= allSame ? `All Access costs ${cedis(allSame)} for every game, the same or less than ${n} games here.` : `${n} game${n > 1 ? 's' : ''} × ${cedis(P.each)}.`;
+  $('#paybtn').disabled = pkg === 'games' && !n;
+  $('#paybtn').textContent = `Pay ${cedis(total)} with ${channel === 'card' ? 'card' : 'Mobile Money'}`;
 }
-$('#plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (b) { plan = b.dataset.plan; drawPay(); } });
-$('.seg').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { channel = b.dataset.ch; drawPay(); } });
+$('#plans').addEventListener('click', e => { const b = e.target.closest('.plan'); if (b) { pkg = b.dataset.pkg; drawPay(); } });
+$('#period').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { period = b.dataset.p; drawPay(); } });
+$('#channel').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { channel = b.dataset.ch; drawPay(); } });
+$('#gamechecks').addEventListener('change', e => { const v = e.target.value; if (!v) return; if (e.target.checked) picked.add(v); else picked.delete(v); drawPay(); });
 $('#paybtn').addEventListener('click', e => busy(e.currentTarget, $('#pe'), async () => {
+  const plan = planKey();
   track('pay_view', plan + ',' + channel);
-  const r = await api('/v1/pay/start', { method: 'POST', body: { plan, channel, autorenew: $('#renew').checked } });
+  const r = await api('/v1/pay/start', { method: 'POST', body: { plan, channel, autorenew: $('#renew').checked, games: pkg === 'games' ? [...picked] : undefined } });
   location.href = r.authorization_url;
 }));
 $('#autorenewon').addEventListener('change', e => api('/v1/pay/autorenew', { method: 'POST', body: { on: e.target.checked } }).then(() => toast(e.target.checked ? 'Automatic renewal is on.' : 'Automatic renewal is off.')).catch(err => { e.target.checked = !e.target.checked; alert(err.message); }));

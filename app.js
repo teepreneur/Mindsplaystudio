@@ -160,6 +160,6 @@ function pilotBanner() {
   if (!m || document.querySelector('.pilotnote')) return;
   const started = Date.now() >= Date.parse('2026-12-14T00:00:00Z');
   m.insertAdjacentHTML('afterbegin', `<div class="pilotnote" role="note"><b>${started ? 'Free play is on until 4 January' : 'Free play starts 14 December'}</b>
-    <span>Every MindsPlay game is free for students from 14 December to 4 January. Sign up now so your player is ready. After 4 January the first week is free, then plans start at GH₵49 a month.</span></div>`);
+    <span>Every MindsPlay game is free for students from 14 December to 4 January. Sign up now so your player is ready. After 4 January the first week is free, then from GH₵30 a game a month.</span></div>`);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pilotBanner); else pilotBanner();

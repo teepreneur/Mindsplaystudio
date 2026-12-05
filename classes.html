@@ -216,8 +216,8 @@ $('#pupils').addEventListener('click', e => {
 function coverLine(k) {
   const t = Date.now();
   if (k.paid_until && Date.parse(k.paid_until) > t) return `Paid for by your school until ${day(k.paid_until)}.`;
-  if (k.pilot_until && Date.parse(k.pilot_until) > t) return `Free while your school tries MindsPlay, until ${day(k.pilot_until)}. After that, from GH₵49 a month (less for brothers and sisters).`;
-  return 'The first week is free. After that, from GH₵49 a month (less for brothers and sisters).';
+  if (k.pilot_until && Date.parse(k.pilot_until) > t) return `Free while your school tries MindsPlay, until ${day(k.pilot_until)}. After that, from GH₵30 a game a month, or every game with All Access.`;
+  return 'The first week is free. After that, from GH₵30 a game a month, or every game with All Access.';
 }
 
 $('#printslips').addEventListener('click', () => {

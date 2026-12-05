@@ -97,7 +97,10 @@ input:focus, select:focus { border-color:var(--gold); outline:none }
 
 /* Plans */
 .plans { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
-@media (max-width:640px) { .plans { grid-template-columns:1fr } }
+.plans.three { grid-template-columns:repeat(3,minmax(0,1fr)) }
+@media (max-width:640px) { .plans, .plans.three { grid-template-columns:1fr } }
+.pickgames { border:1.5px solid var(--edge); border-radius:14px; padding:12px 16px; display:grid; gap:8px; margin:0 }
+.pickgames #gamechecks { display:grid; grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); gap:8px 16px }
 .plan { text-align:left; font:inherit; color:var(--text); background:var(--deep); border:2px solid var(--edge); border-radius:14px; padding:16px; cursor:pointer; display:grid; gap:4px }
 .plan[aria-pressed="true"] { border-color:var(--gold); box-shadow:0 0 0 3px rgba(245,183,0,.25) }
 .plan b { font:800 28px/1 var(--display); color:var(--gold) }
