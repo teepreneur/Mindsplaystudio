@@ -185,6 +185,8 @@ const player = {
   set token(v) { store.set('mp.player', v); },
 };
 const papi = (path, opts = {}) => api(path, { ...opts, token: player.token });
+// Calls that need no login: they never send the parent's login if a parent is signed in on this phone too.
+const pub = (path, opts = {}) => api(path, { ...opts, token: null });
 let me = null, games = [];
 
 function show(id) { for (const s of ['start', 'login', 'signup', 'dash']) $('#' + s).hidden = s !== id; window.scrollTo(0, 0); }
@@ -199,7 +201,7 @@ let cls = null, who = null, loginPin = [];
 $('#codeform').addEventListener('submit', e => {
   e.preventDefault();
   busy(e.submitter, $('#le1'), async () => {
-    const r = await api('/v1/game/class', { method: 'POST', body: { code: new FormData(e.target).get('code') } });
+    const r = await pub('/v1/game/class', { method: 'POST', body: { code: new FormData(e.target).get('code') } });
     cls = r.class; who = null;
     $('#names').innerHTML = r.pupils.map(p => `<button type="button" data-id="${p.id}" aria-pressed="false">${esc(p.first_name)}</button>`).join('') || '<p class="muted">No one in this class yet.</p>';
     $('#pickname').hidden = false; $('#pickpin').hidden = true;
@@ -212,14 +214,14 @@ $('#names').addEventListener('click', e => {
 });
 $('#pinlogin').addEventListener('click', e => busy(e.currentTarget, $('#le1'), async () => {
   if (loginPin.length !== 4) throw new Error('Tap 4 pictures.');
-  const r = await api('/v1/game/login?from=web', { method: 'POST', body: { code: cls.code, child_id: who, pin: loginPin } });
+  const r = await pub('/v1/game/login?from=web', { method: 'POST', body: { code: cls.code, child_id: who, pin: loginPin } });
   player.token = r.token; await load();
 }));
 $('#userlogin').addEventListener('submit', e => {
   e.preventDefault();
   const f = new FormData(e.target);
   busy(e.submitter, $('#le2'), async () => {
-    const r = await api('/v1/players/login', { method: 'POST', body: { username: f.get('username'), password: f.get('password') } });
+    const r = await pub('/v1/players/login', { method: 'POST', body: { username: f.get('username'), password: f.get('password') } });
     player.token = r.token; await load();
   });
 });
@@ -237,7 +239,7 @@ async function startSignup() {
   track('signup_view', 'player' + adFrom);
   sstep(1);
   pinPicker($('#pin'), p => pin = p);
-  if (!games.length) games = (await api('/v1/games')).games;
+  if (!games.length) games = (await pub('/v1/games')).games;
   $('#gamepick').innerHTML = games.map(g => `<label>${gameIcon(g, 36)}<input type="checkbox" name="games" value="${g.id}" ${g.id === 'xed' ? 'checked' : ''}><span><b>${esc(g.name)}</b><small>${esc(g.tagline || '')}${g.ages_min ? ` · ages ${g.ages_min}–${g.ages_max}` : ''}</small>${g.status === 'coming_soon' ? '<span class="soontag">Coming soon</span>' : ''}</span></label>`).join('');
 }
 $('#su').addEventListener('click', e => {
@@ -262,7 +264,7 @@ $('#schoolq').addEventListener('input', e => {
   const q = e.target.value.trim();
   timer = setTimeout(async () => {
     if (q.length < 2) { $('#schools').innerHTML = ''; $('#newschool').hidden = true; return; }
-    const r = await api('/v1/schools?q=' + encodeURIComponent(q)).catch(() => ({ schools: [] }));
+    const r = await pub('/v1/schools?q=' + encodeURIComponent(q)).catch(() => ({ schools: [] }));
     $('#schools').innerHTML = r.schools.map(s => `<button type="button" data-id="${s.id}" data-name="${esc(s.name)}">${esc(s.name)} <small>· ${esc(s.town)}</small></button>`).join('')
       + `<button type="button" data-new>+ My school isn’t listed: add “${esc(q)}”</button>`;
   }, 250);
@@ -278,7 +280,7 @@ $('#su').addEventListener('submit', e => {
   const f = new FormData(e.target);
   busy(e.submitter, $('#sue'), async () => {
     if (!f.get('parent_phone') && !f.get('parent_email')) throw new Error('Add your parent’s phone number or email.');
-    const r = await api('/v1/players/signup', { method: 'POST', body: {
+    const r = await pub('/v1/players/signup', { method: 'POST', body: {
       first_name: f.get('first_name'), grade: +f.get('grade'), arm: f.get('arm'),
       school_id: school?.id, new_school: school ? undefined : { name: $('#schoolq').value.trim(), town: $('#town').value, region: $('#region').value },
       pin, username: f.get('username') || undefined, password: f.get('password') || undefined, games: f.getAll('games'),
@@ -292,7 +294,11 @@ $('#su').addEventListener('submit', e => {
 });
 
 // ---------------------------------------------------------------- dashboard
-$('#logout').addEventListener('click', () => { player.token = null; me = null; show('start'); });
+$('#logout').addEventListener('click', () => {
+  // Ends the login on the server too, so a copy of it stops working.
+  if (player.token) fetch(API + '/v1/players/logout', { method: 'POST', headers: { authorization: 'Bearer ' + player.token }, keepalive: true }).catch(() => {});
+  player.token = null; me = null; show('start');
+});
 
 async function load() {
   // Links from the home page: player.html#signin opens the sign-in, #new the sign-up.

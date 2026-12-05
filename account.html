@@ -62,7 +62,7 @@
   <section id="dash" class="stack" hidden>
     <div class="row" style="justify-content:space-between">
       <div class="stack" style="gap:6px"><h1 id="hello">Hello</h1><div class="status" id="status"></div></div>
-      <div class="row"><a class="btn small" href="index.html#games">Play and download</a><button class="btn ghost small" id="logout" type="button">Log out</button></div>
+      <div class="row"><a class="btn small" href="index.html#games">Play and download</a><button class="btn ghost small" id="logout" type="button">Log out</button><button class="btn ghost small" id="logoutall" type="button" title="Also logs out every other phone or computer signed in to this account">Log out on all devices</button></div>
     </div>
     <p class="ok" id="paidmsg" role="status" hidden></p>
 
@@ -118,7 +118,10 @@ $('#loginform').addEventListener('submit', e => {
     load();
   });
 });
-$('#logout').addEventListener('click', () => auth.out());
+$('#logout').addEventListener('click', e => busy(e.currentTarget, null, () => auth.out()));
+$('#logoutall').addEventListener('click', e => {
+  if (confirm('Log out on every phone and computer signed in to this account, including this one?')) busy(e.currentTarget, null, () => auth.out(true));
+});
 
 const showForgot = on => {
   $('#forgot').hidden = !on; $('#login').hidden = on;

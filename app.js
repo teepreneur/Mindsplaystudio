@@ -11,7 +11,17 @@ const store = {
 const auth = {
   get token() { return store.get('xed.parent'); },
   set token(v) { store.set('xed.parent', v); },
-  out() { store.set('xed.parent', null); location.href = 'account.html'; },
+  /** Log out: ends the login on the server too (so a copied login stops working), then forgets it here.
+   *  everywhere: also ends every other login on the account (other phones, other browsers). */
+  async out(everywhere = false) {
+    const t = this.token;
+    if (t) {
+      const ended = await fetch(API + '/v1/auth/logout', { method: 'POST', headers: { authorization: 'Bearer ' + t, 'content-type': 'application/json' }, body: JSON.stringify({ everywhere }), keepalive: true })
+        .then(r => r.ok, () => false);
+      if (everywhere && !ended) { alert('We couldn’t reach MindsPlay to log out your other devices. Check your connection and try again.'); return; }
+    }
+    store.set('xed.parent', null); location.href = 'account.html';
+  },
 };
 
 async function api(path, { method = 'GET', body, token = auth.token, admin } = {}) {
@@ -29,7 +39,9 @@ async function api(path, { method = 'GET', body, token = auth.token, admin } = {
   if (!res.ok) {
     const e = new Error(data.error || 'Something went wrong. Please try again.');
     e.status = res.status;
-    if (res.status === 401 && !admin && token) auth.token = null;
+    // Only the parent's own login is forgotten when it's refused: a child's sign-in failing on the same phone
+    // (player.html) must never log the parent out.
+    if (res.status === 401 && !admin && token && token === auth.token) auth.token = null;
     throw e;
   }
   return data;
