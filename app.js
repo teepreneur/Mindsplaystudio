@@ -7,10 +7,20 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
+/** Kept only until this browser tab is closed. */
+const tabStore = {
+  get(k) { try { return sessionStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v == null ? sessionStorage.removeItem(k) : sessionStorage.setItem(k, v); } catch {} },
+};
 
 const auth = {
-  get token() { return store.get('xed.parent'); },
-  set token(v) { store.set('xed.parent', v); },
+  /** "This is a shared phone": the login is kept only until the tab closes (and the server ends it after a day). */
+  shared: false,
+  get token() { return store.get('xed.parent') || tabStore.get('xed.parent'); },
+  set token(v) {
+    store.set('xed.parent', v == null || this.shared ? null : v);
+    tabStore.set('xed.parent', v == null || !this.shared ? null : v);
+  },
   /** Log out: ends the login on the server too (so a copied login stops working), then forgets it here.
    *  everywhere: also ends every other login on the account (other phones, other browsers). */
   async out(everywhere = false) {
@@ -20,7 +30,7 @@ const auth = {
         .then(r => r.ok, () => false);
       if (everywhere && !ended) { alert('We couldn’t reach MindsPlay to log out your other devices. Check your connection and try again.'); return; }
     }
-    store.set('xed.parent', null); location.href = 'account.html';
+    this.token = null; location.href = 'account.html';
   },
 };
 
@@ -47,6 +57,24 @@ async function api(path, { method = 'GET', body, token = auth.token, admin } = {
   return data;
 }
 
+/** Shown in place of a page that couldn't load because MindsPlay couldn't be reached, with a button to try again.
+ *  (Without it the page stayed blank, which looked like being logged out.) */
+function cantLoad(e, retry) {
+  const m = document.querySelector('main');
+  if (!m) return alert(e.message);
+  m.querySelectorAll(':scope > section').forEach(s => s.hidden = true);
+  let box = document.querySelector('#cantload');
+  if (!box) {
+    m.insertAdjacentHTML('beforeend', `<section id="cantload" class="stack narrow" role="alert"><div class="card stack"><h2>We couldn’t load this page</h2>
+      <p class="muted" data-msg></p><p class="muted small">You are still logged in.</p>
+      <button class="btn" type="button" data-retry>Try again</button></div></section>`);
+    box = document.querySelector('#cantload');
+    box.querySelector('[data-retry]').addEventListener('click', () => { box.hidden = true; retry(); });
+  }
+  box.querySelector('[data-msg]').textContent = e.message;
+  box.hidden = false;
+}
+
 /** Anonymous visitor id for the website funnel (no personal data). */
 function anon() {
   let a = store.get('xed.anon');
@@ -54,7 +82,8 @@ function anon() {
   return a;
 }
 function track(type, detail) {
-  fetch(API + '/v1/funnel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, detail, anon: anon() }), keepalive: true }).catch(() => {});
+  if (window.MPT) return MPT.send(type, detail, null); // track.js adds where this browser came from
+  fetch(API + '/v1/funnel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, detail, anon: anon(), src: store.get('mp.src') }), keepalive: true }).catch(() => {});
 }
 
 const cedis = p => 'GH₵' + (p / 100).toLocaleString('en-GH', { minimumFractionDigits: p % 100 ? 2 : 0, maximumFractionDigits: 2 });

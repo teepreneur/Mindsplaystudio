@@ -20,6 +20,17 @@
 .st { white-space:nowrap; font:500 10px var(--pixel); letter-spacing:.1em; text-transform:uppercase; padding:3px 7px; border-radius:6px; background:rgba(255,255,255,.08) }
 .st.live, .st.beta { background:var(--paper, #fff); color:var(--night) } .st.coming_soon { background:var(--gold); color:var(--night) }
 #gameform[hidden] { display:none }
+h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spacing:.02em }
+.funnel div.step { grid-template-columns:200px 1fr 64px 52px }
+.funnel .pct { font-size:12px; color:var(--dim, #aaa); text-align:right }
+@media (max-width:560px) { .funnel div.step { grid-template-columns:120px 1fr 44px 40px } }
+.bars3 { display:flex; align-items:flex-end; gap:2px; height:130px }
+.bars3 > div { flex:1; display:flex; align-items:flex-end; gap:1px; height:100%; position:relative }
+.bars3 > div > i { flex:1; border-radius:2px 2px 0 0; min-height:1px }
+.bars3 > div:hover::after { content:attr(data-tip); position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:var(--deep); padding:3px 6px; border-radius:6px; font-size:12px; white-space:nowrap; z-index:2 }
+.legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px } .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px }
+.band { display:flex; height:12px; min-width:120px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.06) } .band i { display:block; height:100% }
+.ends { white-space:nowrap; font-size:13px }
 </style>
 </head>
 <body class="studio">
@@ -31,9 +42,45 @@
   <section id="board" class="stack" hidden>
     <div class="row" style="justify-content:space-between">
       <div class="row"><h1>MindsPlay numbers</h1><a class="btn ghost small" href="classes.html">School classes</a></div>
-      <div class="row"><select id="game" style="width:auto" aria-label="Game"><option value="">All games</option></select><select id="days" style="width:auto"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select><button class="btn ghost small" id="refresh" type="button">Refresh</button></div>
+      <div class="row"><select id="game" style="width:auto" aria-label="Game"><option value="">All games</option></select><select id="days" style="width:auto" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select><label class="check small" style="align-items:center"><input type="checkbox" id="withstaff"><span>Include our test accounts</span></label><button class="btn ghost small" id="refresh" type="button">Refresh</button></div>
     </div>
+    <p class="small muted" id="scope"></p>
     <div class="stats" id="top"></div>
+
+    <h2 class="sec">Website and free demos</h2>
+    <div class="grid2">
+      <div class="card"><h3>From visit to paying family</h3>
+        <p class="small muted">Different people (browsers) at each step in the period, and the share who went on from the step before. Page visits and demo loading are counted from 5 December 2026.</p>
+        <div class="funnel" id="journey"></div></div>
+      <div class="card"><h3>Each day</h3>
+        <div class="legend small"><span><i style="background:#4CB7E8"></i>Visitors</span><span><i style="background:#2E9E57"></i>Demo players</span><span><i style="background:#F5B700"></i>Sign-ups</span></div>
+        <div class="bars3" id="sitebars"></div><p class="small muted" id="sitenote"></p></div>
+    </div>
+    <div class="card"><h3>Demos by game</h3>
+      <p class="small muted">Minutes are each person’s total across all their runs. A demo ends at 8 minutes, at the end of the free part, when a free trial runs out, or when the player leaves the page. “Made an account” means a parent or player account was made later on the same browser.</p>
+      <div class="scroll"><table><thead><tr><th>Game</th><th class="num">Players</th><th class="num">Avg min</th><th>Time played <span class="muted small">&lt;1 · 1–3 · 3–5 · 5–8 · 8 min</span></th><th>How it ended</th><th class="num">Liked it</th><th class="num">Rating</th><th class="num">Unlock clicks</th><th class="num">Class code</th><th class="num">Made an account</th><th class="num">Paid</th></tr></thead><tbody id="demos"></tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card" style="grid-column:1/-1"><h3>Loading the demos</h3>
+        <p class="small muted">The games are 14 to 100 MB, so many players wait. “Gave up” means they left the page before it finished loading.</p>
+        <div class="scroll"><table><thead><tr><th>Game</th><th class="num">Page visitors</th><th class="num">Pressed Play</th><th class="num">On phones</th><th class="num">Loaded</th><th class="num">Avg wait</th><th class="num">Failed</th><th class="num">Gave up</th></tr></thead><tbody id="loads"></tbody></table></div>
+        <div id="loaderr"></div></div>
+      <div class="card"><h3>What demo players told us</h3><p class="small muted">Answers when they didn’t enjoy it or rated it 3 stars or less.</p><div class="scroll" style="max-height:340px"><table><tbody id="feedback"></tbody></table></div></div>
+    </div>
+    <div class="card"><h3>Where people came from</h3>
+      <p class="small muted">Each browser is counted under the first ad tag, campaign link or website that brought it (later ad links replace it). Counted from 5 December 2026.</p>
+      <div class="scroll"><table><thead><tr><th>Came from</th><th class="num">People</th><th class="num">Played a demo</th><th class="num">Opened sign-up</th><th class="num">Made an account</th><th class="num">Paid</th></tr></thead><tbody id="campaigns"></tbody></table></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Sign-up page by link tag</h3><p class="small muted">The <code>?from=</code> tag on the link people opened sign-up with, since October. Ads use tags like v01-parents.</p><div class="scroll"><table><thead><tr><th>Tag</th><th class="num">Opened</th><th class="num">Made an account</th></tr></thead><tbody id="tags"></tbody></table></div></div>
+      <div class="card"><h3>Pages people opened</h3><div class="scroll" style="max-height:420px"><table><thead><tr><th>Page</th><th class="num">People</th><th class="num">Views</th></tr></thead><tbody id="pages"></tbody></table></div></div>
+    </div>
+    <div class="grid2">
+      <div class="card"><h3>Children waiting for a parent</h3><p class="small muted">Children who sign up on their own can’t play until a parent says yes.</p><div class="stats" style="grid-template-columns:1fr 1fr" id="waiting"></div></div>
+      <div class="card"><h3>Downloads</h3><div class="scroll"><table><thead><tr><th>Game</th><th class="num">Windows</th><th class="num">Mac</th></tr></thead><tbody id="downloads"></tbody></table></div></div>
+    </div>
+
+    <h2 class="sec">Full games</h2>
     <div class="card"><h3>Games</h3>
       <p class="small muted">Children who have each game, families waiting for coming-soon games, play in the chosen period and website “Hype it” taps. Choose a game at the top to see the whole board for it.</p>
       <div class="scroll"><table><thead><tr><th>Game</th><th>Status</th><th>Price</th><th class="num">Children</th><th class="num">Families</th><th class="num">Played this week</th><th class="num">Minutes</th><th class="num">Avg session</th><th class="num">Right</th><th class="num">Revenue</th><th class="num">Hype</th><th></th></tr></thead><tbody id="games"></tbody></table></div>
@@ -48,17 +95,25 @@
       </form>
     </div>
     <div class="grid2">
-      <div class="card"><h3>Players each day</h3><div class="bars" id="dailybars"></div><p class="small muted" id="dailynote"></p></div>
-      <div class="card"><h3>Website funnel</h3><div class="funnel" id="funnel"></div></div>
+      <div class="card"><h3>Signed-in players each day</h3><div class="bars" id="dailybars"></div><p class="small muted" id="dailynote"></p><p class="small muted" id="platforms"></p></div>
+      <div class="card"><h3>Learning</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="learning"></div><p class="small muted">Hardest skills (lowest % right, 10+ answers)</p><div class="scroll"><table><tbody id="hardest"></tbody></table></div></div>
     </div>
+
+    <h2 class="sec">Families, money and schools</h2>
     <div class="grid2">
       <div class="card"><h3>Money</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="money"></div><div class="scroll"><table><thead><tr><th>Plan</th><th>Method</th><th class="num">Payments</th><th class="num">Amount</th></tr></thead><tbody id="byplan"></tbody></table></div></div>
-      <div class="card"><h3>Learning</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="learning"></div><p class="small muted">Hardest skills (lowest % right, 10+ answers)</p><div class="scroll"><table><tbody id="hardest"></tbody></table></div></div>
+      <div class="card"><h3>How parents heard about us</h3><p class="small muted">What the parent’s sign-up link said, for accounts made in the period.</p><div class="scroll"><table><tbody id="sources"></tbody></table></div></div>
     </div>
     <div class="card"><h3>Schools</h3><div class="scroll"><table><thead><tr><th>School</th><th>Town</th><th class="num">Children</th><th class="num">Active this week</th><th>Pilot until</th></tr></thead><tbody id="schools"></tbody></table></div></div>
     <div class="grid2">
       <div class="card"><h3>Reminders to send</h3><p class="small muted">Parents without email reminders. Tap to WhatsApp them, then mark sent.</p><div id="reminders" class="stack" style="gap:8px"></div></div>
-      <div class="card"><h3>Where parents came from</h3><div class="scroll"><table><tbody id="sources"></tbody></table></div></div>
+      <div class="card" id="staffcard"><h3>Our test accounts</h3>
+        <p class="small muted">Accounts and browsers marked here are left out of every number above unless “Include our test accounts” is ticked. Mark each phone or laptop you test on.</p>
+        <div class="row"><button class="btn small" type="button" id="markme">Mark this browser as ours</button><span class="small muted" id="meid"></span></div>
+        <form id="staffform" class="row" style="align-items:end"><label style="flex:1">Parent account email <input name="email" type="email" autocomplete="off" required></label><button class="btn ghost small" type="submit">Mark as test</button></form>
+        <p class="err" id="sfe"></p>
+        <div id="stafflist" class="stack" style="gap:6px"></div>
+      </div>
     </div>
     <div class="grid2">
       <form class="card" id="resetform"><h3>Password reset link</h3>
@@ -67,9 +122,6 @@
         <p class="err" id="rle"></p><button class="btn small" type="submit" style="justify-self:start">Make reset link</button>
         <div id="resetout" class="stack" style="gap:8px" hidden></div>
       </form>
-      <div></div>
-    </div>
-    <div class="grid2">
       <form class="card" id="schoolform"><h3>Add or update a school</h3>
         <p class="small muted">Pilot schools play free until the date. Partner schools earn 5% of their parents’ payments.</p>
         <label>School ID <span class="hint">Leave empty to add a new school. Find IDs in the schools CSV.</span><input name="id"></label>
@@ -78,9 +130,9 @@
         <label class="check"><input type="checkbox" name="partner"><span>Partner school (5% share)</span></label>
         <p class="err" id="se"></p><button class="btn small" type="submit" style="justify-self:start">Save school</button>
       </form>
-      <div class="card"><h3>Partner school shares</h3><div class="scroll"><table><thead><tr><th>School</th><th class="num">Paid in</th><th class="num">5% share</th></tr></thead><tbody id="shares"></tbody></table></div>
-        <h3>Download CSV</h3><div class="row" id="csv"></div></div>
     </div>
+    <div class="card"><h3>Partner school shares</h3><div class="scroll"><table><thead><tr><th>School</th><th class="num">Paid in</th><th class="num">5% share</th></tr></thead><tbody id="shares"></tbody></table></div>
+      <h3>Download CSV</h3><div class="row" id="csv"></div></div>
   </section>
 </main>
 <script src="app.js"></script>
@@ -89,48 +141,95 @@ topBar('<a href="classes.html">School classes</a><a href="account.html">Parent v
 let token = sessionStorage.getItem('xed.admin');
 const get = p => api(p, { admin: token });
 const n = v => (v ?? 0).toLocaleString('en-GH');
+const pct = (a, b) => b && a <= b ? Math.round(100 * a / b) + '%' : '—';
 
 $('#gateform').addEventListener('submit', e => {
   e.preventDefault();
   token = new FormData(e.target).get('t');
   busy(e.submitter, $('#ge'), async () => { await load(); sessionStorage.setItem('xed.admin', token); });
 });
+for (const id of ['#days', '#game', '#withstaff']) $(id).addEventListener('change', () => load());
 $('#refresh').addEventListener('click', () => load());
-$('#days').addEventListener('change', () => load());
-$('#game').addEventListener('change', () => load());
 let gameRows = [], editing = null;
 const STATUS = { live: 'Live', beta: 'Beta', coming_soon: 'Coming soon', retired: 'Retired' }, PRICE = { paid: 'Paid', free: 'Free', tbd: 'Not decided' };
+const gname = id => { const g = gameRows.find(x => x.id === id); return g ? `<span class="gname">${gameIcon(g, 22)}${esc(g.name)}</span>` : esc(id || '—'); };
+const stats = (el, rows) => { $(el).innerHTML = rows.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join(''); };
+const empty = (cols, text) => `<tr><td class="muted" colspan="${cols}">${text}</td></tr>`;
+const BANDS = ['#5b6b8c', '#4CB7E8', '#2E9E57', '#F5B700', '#FF6F59'];
+const PAGE = { 'index.html': 'Home', 'signup.html': 'Sign-up', 'player.html': 'Players’ page', 'terms.html': 'Terms', 'play.html': 'Xed demo', 'download.html': 'Xed download' };
+const pageName = p => PAGE[p] || p.replace(/\.html$/, '').replace(/-play$/, ' demo').replace(/-download$/, ' download').replace(/-skills$/, ' skills').replace(/^\w/, c => c.toUpperCase());
+const FEEL = { too_hard: 'Too hard', too_easy: 'Too easy', boring: 'Boring', confusing: 'Confusing' };
 
 async function load() {
-  const g = $('#game').value;
-  const [m, gs] = await Promise.all([get('/v1/admin/metrics?days=' + $('#days').value + (g ? '&game=' + g : '')), get('/v1/admin/games?days=' + $('#days').value)]);
+  const g = $('#game').value, q = 'days=' + $('#days').value + ($('#withstaff').checked ? '&staff=1' : '');
+  const [m, gs] = await Promise.all([get('/v1/admin/metrics?' + q + (g ? '&game=' + g : '')), get('/v1/admin/games?' + q)]);
   $('#gate').hidden = true; $('#board').hidden = false;
   gameRows = gs.games;
   if ($('#game').options.length === 1) $('#game').insertAdjacentHTML('beforeend', gameRows.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join(''));
+  const P = m.parents, C = m.children, J = m.journey, W = m.players_self;
+  const gn = g ? gameRows.find(x => x.id === g)?.name : null;
+  $('#scope').textContent = (gn ? `${gn} only (website steps: people who opened or played ${gn}). ` : 'All games. ') +
+    (m.staff_included ? 'Including our test accounts.' : `Leaving out our test accounts (${n(m.staff.parents)} accounts, ${n(m.staff.browsers)} browsers).`) +
+    ` Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}; refreshes every 2 minutes while this tab is open.`;
+  stats('#top', [
+    [n(P.paying), 'paying families'], [cedis(m.money.mrr_pesewas), 'monthly recurring revenue'], [P.trial_to_paid != null ? P.trial_to_paid + '%' : '—', 'free week → paid'], [n(P.new), 'new families (' + m.window_days + ' days)'],
+    [n(J.visited), 'website visitors'], [n(J.played), 'played a demo'], [n(J.all_parents + J.all_players), 'accounts made (parents + players)'], [n(W.waiting_now), 'children waiting for a parent'],
+  ]);
+
+  // ---------- Website and demos
+  const steps = [['visited', 'Visited the website'], ['pressed_play', 'Pressed Play on a demo'], ['loaded', 'Demo finished loading'], ['played', 'Started playing'],
+    ['played_2min', 'Played 2 minutes or more'], ['demo_signup_click', 'Pressed “Unlock the full game”'], ['signup_view', 'Opened sign-up'], ['accounts', 'Made an account'], ['paid', 'Family paid']];
+  const J2 = { ...J, accounts: J.accounts_parents + J.accounts_players };
+  const jmax = Math.max(1, ...steps.map(([k]) => J2[k] || 0));
+  $('#journey').innerHTML = steps.map(([k, l], i) => `<div class="step"><span>${l}${k === 'accounts' ? ` <span class="muted small">(${n(J.accounts_parents)} parents, ${n(J.accounts_players)} players)</span>` : ''}${k === 'paid' ? ` <span class="muted small">(new families only)</span>` : ''}</span><span class="b" style="width:${100 * (J2[k] || 0) / jmax}%"></span><span class="num">${n(J2[k])}</span><span class="pct">${i ? pct(J2[k], J2[steps[i - 1][0]]) : ''}</span></div>`).join('');
+
+  const sd = m.site_daily, smax = Math.max(1, ...sd.map(d => Math.max(d.visitors, d.demo_players, d.parents + d.players)));
+  $('#sitebars').innerHTML = sd.map(d => `<div data-tip="${day(d.day)}: ${d.visitors} visitors, ${d.demo_players} demo players, ${d.parents} parent and ${d.players} player sign-ups"><i style="height:${100 * d.visitors / smax}%;background:#4CB7E8"></i><i style="height:${100 * d.demo_players / smax}%;background:#2E9E57"></i><i style="height:${100 * (d.parents + d.players) / smax}%;background:#F5B700"></i></div>`).join('');
+  const tot = k => sd.reduce((s, d) => s + (d[k] || 0), 0);
+  $('#journey').insertAdjacentHTML('beforeend', `<p class="small muted">Only accounts made on a browser we saw on the website are in the last steps. All accounts made in the period: ${n(J.all_parents)} parents and ${n(J.all_players)} players (the rest came from school slips or before visits were counted).</p>`);
+  $('#sitenote').textContent = `In the period: ${n(tot('visitors'))} visitor-days, ${n(tot('demo_players'))} demo player-days, ${n(tot('parents'))} parent and ${n(tot('players'))} player sign-ups.`;
+
+  const demos = m.demos.slice().sort((a, b) => b.players - a.players);
+  $('#demos').innerHTML = demos.map(r => {
+    const bt = r.bands.reduce((a, b) => a + b, 0);
+    const band = bt ? `<div class="band" title="${r.bands.map((v, i) => ['under 1', '1–3', '3–5', '5–8', '8'][i] + ' min: ' + v).join(' · ')}">${r.bands.map((v, i) => `<i style="width:${100 * v / bt}%;background:${BANDS[i]}"></i>`).join('')}</div>` : '<span class="muted">—</span>';
+    const ends = [['8 min', r.end_time], ['end of demo', r.end_content], ['trial over', r.end_trial], ['locked', r.end_locked], ['left', r.left_early]].filter(([, v]) => v).map(([l, v]) => `${v} ${l}`).join(' · ') || '—';
+    const asked = r.enjoy_yes + r.enjoy_no;
+    return `<tr><td>${gname(r.game_id)}</td><td class="num">${n(r.players)}${r.starts > r.players ? ` <span class="muted small">(${n(r.starts)} runs)</span>` : ''}</td><td class="num">${r.avg_min ?? '—'}</td><td>${band}</td><td class="ends">${ends}</td>
+      <td class="num">${asked ? `${pct(r.enjoy_yes, asked)} <span class="muted small">of ${asked}</span>` : '—'}</td><td class="num">${r.ratings ? r.rating + '★ <span class="muted small">(' + r.ratings + ')</span>' : '—'}</td>
+      <td class="num">${n(r.signup_clicks)}</td><td class="num">${n(r.signin_clicks)}</td><td class="num">${n(r.accounts)}</td><td class="num">${n(r.paid)}</td></tr>`;
+  }).join('') || empty(11, 'No demo play in this period.');
+  $('#loads').innerHTML = demos.map(r => `<tr><td>${gname(r.game_id)}</td><td class="num">${n(r.page_visitors)}</td><td class="num">${n(r.pressed)}</td><td class="num">${n(r.pressed_mobile)}</td>
+    <td class="num">${n(r.loaded)}${r.pressed ? ` <span class="muted small">${pct(r.loaded, r.pressed)}</span>` : ''}</td><td class="num">${r.load_secs != null ? r.load_secs + ' s' : '—'}</td><td class="num">${n(r.load_failed)}</td><td class="num">${n(r.load_quit)}</td></tr>`).join('') || empty(8, 'Nothing yet.');
+  $('#loaderr').innerHTML = m.load_errors.length ? '<p class="small muted">Load errors: ' + m.load_errors.map(e => `${esc(gameRows.find(x => x.id === e.game_id)?.name || e.game_id)}: “${esc(e.detail)}” ×${e.n}`).join('; ') + '</p>' : '';
+  $('#feedback').innerHTML = m.feedback.map(f => {
+    const [a, b] = String(f.detail || '').split(':');
+    const said = f.type === 'demo_enjoy' ? 'Didn’t enjoy it' + (b ? ': ' + (FEEL[b] || b) : '') : a + '★' + (b ? ': ' + (FEEL[b] || b) : '');
+    return `<tr><td>${gname(f.game_id)}</td><td>${esc(said)}</td><td class="muted small">${day(f.at)}</td></tr>`;
+  }).join('') || empty(3, 'No complaints in this period.');
+  $('#campaigns').innerHTML = m.campaigns.map(c => `<tr><td>${esc(c.src)}</td><td class="num">${n(c.people)}</td><td class="num">${n(c.demo)}</td><td class="num">${n(c.signup_view)}</td><td class="num">${n(c.accounts)}</td><td class="num">${n(c.paid)}</td></tr>`).join('') || empty(6, 'Nothing yet. This fills in as people visit from 5 December.');
+  $('#tags').innerHTML = m.signup_tags.map(r => `<tr><td>${esc(r.tag)}</td><td class="num">${n(r.views)}</td><td class="num">${n(r.done)} <span class="muted small">${pct(r.done, r.views)}</span></td></tr>`).join('') || empty(3, 'No sign-up visits in this period.');
+  $('#pages').innerHTML = m.pages.map(r => `<tr><td>${esc(pageName(r.page || ''))}</td><td class="num">${n(r.people)}</td><td class="num">${n(r.views)}</td></tr>`).join('') || empty(3, 'Nothing yet. Page visits are counted from 5 December.');
+  stats('#waiting', [[n(W.waiting_now), 'waiting now'], [n(W.waiting_3d), 'of this period’s, waiting 3+ days'], [n(W.approved), 'parents said yes (period)'], [W.hours_to_yes != null ? W.hours_to_yes + ' h' : '—', 'average wait for a yes']]);
+  $('#downloads').innerHTML = m.downloads.map(d => `<tr><td>${gname(d.game)}</td><td class="num">${n(d.windows)}</td><td class="num">${n(d.mac)}</td></tr>`).join('') || empty(3, 'No downloads in this period.');
+
+  // ---------- Full games
   $('#games').innerHTML = gameRows.map(r => `<tr><td><span class="gname">${gameIcon(r, 28)}${esc(r.name)}</span></td><td><span class="st ${r.status}">${STATUS[r.status] || r.status}</span></td><td>${PRICE[r.price] || r.price}</td>
     <td class="num">${n(r.children)}${r.waiting ? ` <span class="muted small">(${n(r.waiting)} waiting)</span>` : ''}</td><td class="num">${n(r.families)}</td><td class="num">${n(r.players_week)}</td><td class="num">${n(r.minutes)}</td>
     <td class="num">${r.sessions ? r.avg_session_min + ' min' : '—'}</td><td class="num">${r.accuracy != null ? r.accuracy + '%' : '—'}</td><td class="num">${cedis(r.revenue_pesewas)}</td><td class="num">${n(r.hype)}</td>
     <td><button class="btn ghost small" type="button" data-edit="${r.id}">Edit</button></td></tr>`).join('');
-  const P = m.parents, C = m.children;
-  $('#top').innerHTML = [
-    [n(P.paying), 'paying families'], [n(P.in_trial), 'in their free week'], [cedis(m.money.mrr_pesewas), 'monthly recurring revenue'], [P.trial_to_paid != null ? P.trial_to_paid + '%' : '—', 'free week → paid'],
-    [n(C.total), g ? 'children with this game' : 'children signed up'], [n(C.wau), 'played this week'], [n(m.schools.active_schools), 'schools · ' + n(m.schools.classes) + ' classes'], [n(P.new), 'new families (' + m.window_days + ' days)'],
-  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-
   const max = Math.max(1, ...m.daily.map(d => d.players));
-  $('#dailybars').innerHTML = m.daily.map(d => `<i style="height:${100 * d.players / max}%" data-tip="${d.day}: ${d.players} players, ${d.minutes} min"></i>`).join('') || '<p class="muted">No play yet.</p>';
+  $('#dailybars').innerHTML = m.daily.map(d => `<i style="height:${100 * d.players / max}%" data-tip="${d.day}: ${d.players} players, ${d.minutes} min"></i>`).join('') || '<p class="muted">No signed-in play yet.</p>';
   $('#dailynote').textContent = `Today ${n(C.dau)} · this week ${n(C.wau)} · this month ${n(C.mau)} players. Average session ${m.play.avg_session_min} min.`;
-
-  const F = m.funnel, steps = [['signup_view', 'Sign-up page'], ['signup_done', 'Accounts made'], ['demo_start', 'Demo started'], ['demo_end', 'Demo finished'], ['demo_signup_click', 'Demo → sign up'], ['download', 'Downloads'], ['pay_view', 'Pay clicked']];
-  const fmax = Math.max(1, ...steps.map(([k]) => F[k]?.n || 0));
-  $('#funnel').innerHTML = steps.map(([k, l]) => `<div><span>${l}</span><span class="b" style="width:${100 * (F[k]?.n || 0) / fmax}%"></span><span class="num">${n(F[k]?.n)}</span></div>`).join('');
-
-  $('#money').innerHTML = [[cedis(m.money.revenue_pesewas), 'revenue in period'], [n(m.money.payments), 'payments'], [n(P.autorenew), 'on card auto-renew'], [n(P.lapsed), 'lapsed families']].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
-  $('#byplan').innerHTML = m.money.by_plan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.channel)}</td><td class="num">${n(r.n)}</td><td class="num">${cedis(r.amount)}</td></tr>`).join('') || '<tr><td class="muted">No payments yet.</td></tr>';
-  $('#learning').innerHTML = [[n(m.play.minutes), 'minutes played'], [n(m.play.answers), 'questions answered'], [m.play.accuracy != null ? m.play.accuracy + '%' : '—', 'right answers'], [n(m.play.mastered), 'skills mastered']].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join('');
+  $('#platforms').textContent = m.platforms.length ? 'Played on: ' + m.platforms.map(p => `${p.platform} ${n(p.players)}`).join(' · ') : '';
+  stats('#learning', [[n(m.play.minutes), 'minutes played'], [n(m.play.answers), 'questions answered'], [m.play.accuracy != null ? m.play.accuracy + '%' : '—', 'right answers'], [n(m.play.mastered), 'skills mastered']]);
   $('#hardest').innerHTML = m.hardest_objectives.map(r => `<tr><td>${esc(r.code)}</td><td class="num">${r.pct_correct}%</td><td class="num muted">${n(r.answers)}</td></tr>`).join('') || '<tr><td class="muted">Not enough answers yet.</td></tr>';
+
+  // ---------- Families, money and schools
+  stats('#money', [[cedis(m.money.revenue_pesewas), 'revenue in period'], [n(m.money.payments), 'payments'], [n(P.autorenew), 'on card auto-renew'], [n(P.lapsed), 'lapsed families'], [n(m.money.failed), 'failed payments'], [n(m.money.pending), 'payments never finished']]);
+  $('#byplan').innerHTML = m.money.by_plan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.channel)}</td><td class="num">${n(r.n)}</td><td class="num">${cedis(r.amount)}</td></tr>`).join('') || '<tr><td class="muted">No payments yet.</td></tr>';
   $('#schools').innerHTML = m.top_schools.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.town)}</td><td class="num">${n(s.children)}</td><td class="num">${n(s.active_week)}</td><td>${day(s.pilot_until)}</td></tr>`).join('') || '<tr><td class="muted">No schools yet.</td></tr>';
-  $('#sources').innerHTML = m.sources.map(s => `<tr><td>${esc(s.source)}</td><td class="num">${n(s.n)}</td></tr>`).join('');
+  $('#sources').innerHTML = m.sources.map(s => `<tr><td>${esc(s.source)}</td><td class="num">${n(s.n)}</td></tr>`).join('') || empty(2, 'No new parents in this period.');
 
   const rem = await get('/v1/admin/reminders');
   const gameName = id => gameRows.find(x => x.id === id)?.name || id;
@@ -141,7 +240,33 @@ async function load() {
   const sh = await get('/v1/admin/school-shares');
   $('#shares').innerHTML = sh.schools.map(s => `<tr><td>${esc(s.name)}, ${esc(s.town)}</td><td class="num">${cedis(s.amount)}</td><td class="num">${cedis(s.share)}</td></tr>`).join('') || '<tr><td class="muted">No partner payments in the last month.</td></tr>';
   $('#csv').innerHTML = ['parents', 'children', 'schools', 'payments', 'funnel', 'games', 'child_games'].map(k => `<button class="btn ghost small" data-csv="${k}" type="button">${k}</button>`).join('');
+  showStaff(await get('/v1/admin/staff'));
 }
+
+// ---------- Our test accounts and browsers
+function showStaff(st) {
+  const me = anon(), mine = st.browsers.some(b => b.anon === me);
+  $('#meid').textContent = mine ? 'This browser is marked as ours.' : 'This browser: ' + me;
+  $('#markme').hidden = mine;
+  $('#stafflist').innerHTML = [
+    ...st.parents.map(p => `<div class="row" style="justify-content:space-between"><span>${esc(p.name)} <span class="muted small">${esc(p.email)}</span></span><button class="btn ghost small" type="button" data-unstaff-email="${esc(p.email)}">Remove</button></div>`),
+    ...st.browsers.map(b => `<div class="row" style="justify-content:space-between"><span>Browser ${esc(b.anon)} <span class="muted small">${esc(b.note || '')} · ${day(b.added_at)}</span></span><button class="btn ghost small" type="button" data-unstaff-anon="${esc(b.anon)}">Remove</button></div>`),
+  ].join('') || '<p class="muted small">Nothing marked yet.</p>';
+}
+const setStaff = body => api('/v1/admin/staff', { method: 'POST', admin: token, body });
+$('#markme').addEventListener('click', e => busy(e.target, $('#sfe'), async () => {
+  const note = prompt('Which device is this? (e.g. "Office laptop")', '') || '';
+  await setStaff({ anon: anon(), note, staff: true }); toast('This browser is marked as ours.'); load();
+}));
+$('#staffform').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = new FormData(e.target).get('email');
+  busy(e.submitter, $('#sfe'), async () => { await setStaff({ email, staff: true }); e.target.reset(); toast('Marked as a test account.'); load(); });
+});
+$('#stafflist').addEventListener('click', e => {
+  const b = e.target.closest('[data-unstaff-email],[data-unstaff-anon]'); if (!b) return;
+  busy(b, $('#sfe'), async () => { await setStaff(b.dataset.unstaffEmail ? { email: b.dataset.unstaffEmail, staff: false } : { anon: b.dataset.unstaffAnon, staff: false }); load(); });
+});
 
 $('#games').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
@@ -195,6 +320,14 @@ $('#resetform').addEventListener('submit', e => {
     $('#copyreset').addEventListener('click', () => navigator.clipboard.writeText(msg).then(() => toast('Message copied.'), () => alert(msg)));
   });
 });
+// Refresh every 2 minutes while the tab is open and nobody is typing in a form; at once on coming back to the tab.
+let loading = false, lastLoad = 0;
+const autoLoad = () => {
+  if (!token || $('#board').hidden || document.hidden || loading || document.activeElement?.closest('form')) return;
+  loading = true; load().then(() => { lastLoad = Date.now(); }).catch(() => {}).finally(() => { loading = false; });
+};
+setInterval(autoLoad, 120000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 120000) autoLoad(); });
 if (token) load().catch(() => { sessionStorage.removeItem('xed.admin'); token = null; });
 </script>
 </body>

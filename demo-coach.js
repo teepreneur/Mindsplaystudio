@@ -6,14 +6,18 @@ const MPDemo = (() => {
   const cfg = Object.assign({ game: 'xed', name: 'the game', full: 'the whole game', signin: true }, window.MP_DEMO || {});
   const stage = document.getElementById('stage');
   const now = () => performance.now() / 1000;
-  const FUNNEL = new Set(['demo_start', 'demo_end', 'demo_signup_click', 'demo_download_click', 'demo_signin_click', 'demo_again', 'demo_prompt', 'demo_enjoy', 'demo_rate']);
+  const FUNNEL = new Set(['demo_start', 'demo_end', 'demo_signup_click', 'demo_download_click', 'demo_signin_click', 'demo_again', 'demo_prompt', 'demo_enjoy', 'demo_rate',
+    'play_load_start', 'play_loaded', 'play_load_fail', 'play_load_quit', 'demo_leave']);
 
   const STEP = /[?&]coachfast\b/.test(location.search) ? 15 : 1; // testing only: time runs 15x faster
   let inst = null, state = 'menu', lastInput = -1e9, active = 0, lastWin = -1e9, fails = 0;
   let asked = 0, enjoyAt = 0, pop = null, ended = false, pad = [];
+  // For the admin numbers: when loading started and finished, and this run of the demo (started, wins, active seconds).
+  let loadAt = 0, loadedAt = 0, loadFailed = false, demoOn = false, runFrom = 0, wins = 0, leaveSent = false;
 
-  const log = (type, detail = '') => {
+  const log = (type, detail = '', beacon = false) => {
     if (!FUNNEL.has(type)) return;
+    if (window.MPT) return MPT.send(type, detail, cfg.game, beacon); // track.js: same anonymous id, plus where they came from
     try { fetch(API + '/v1/funnel', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ type, detail: String(detail || ''), anon: anon(), game: cfg.game }), keepalive: true }).catch(() => {}); } catch {}
   };
 
@@ -31,10 +35,9 @@ const MPDemo = (() => {
     detail = String(detail || '');
     switch (type) {
       case 'state': state = detail; if (detail === 'ended') ended = true; break;
-      case 'win': lastWin = now(); fails = 0; break;
+      case 'win': lastWin = now(); fails = 0; wins++; break;
       case 'fail': fails++; break;
-      case 'demo_start': ended = false; break;
-      case 'demo_again': ended = false; break;
+      case 'demo_start': case 'demo_again': ended = false; demoOn = true; runFrom = active; wins = 0; leaveSent = false; break;
       case 'demo_end': ended = true; state = 'ended'; close(false); showAfter(); break;
     }
     if (type === 'demo_signup_click' && !detail) detail = 'end';
@@ -42,6 +45,21 @@ const MPDemo = (() => {
   }
   window.mpGame = onGame;
   window.xedEvent = onGame; // Xed's own name for the same thing
+
+  // ---- How the game loads: Play pressed (computer or phone), loaded and how long it took, failed, or given up on.
+  const isPhone = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const startBtn = document.getElementById('start'), errEl = document.getElementById('err');
+  if (startBtn) startBtn.addEventListener('click', () => { if (!loadAt) { loadAt = now(); log('play_load_start', isPhone ? 'mobile' : 'desktop'); } }, true);
+  if (errEl) new MutationObserver(() => {
+    const m = errEl.textContent.trim();
+    if (m && loadAt && !loadedAt && !loadFailed) { loadFailed = true; log('play_load_fail', /couldn.t load/i.test(m) ? 'game files did not download' : m.replace(/^The demo couldn.t start on this device:?\s*/i, '').slice(0, 100)); }
+  }).observe(errEl, { childList: true, characterData: true, subtree: true });
+  // Leaving the page: while it was still loading (how long they waited, how far the bar got), or mid-demo.
+  addEventListener('pagehide', () => {
+    if (leaveSent) return;
+    if (loadAt && !loadedAt && !loadFailed) { leaveSent = true; const bar = document.querySelector('#meter i'); log('play_load_quit', Math.round(now() - loadAt) + 's,' + (bar ? bar.style.width : ''), true); }
+    else if (demoOn && !ended && active - runFrom > 0) { leaveSent = true; log('demo_leave', 'left,' + Math.round(active - runFrom) + 's,w' + wins + ',' + state, true); }
+  });
 
   // ---- When to ask
   setInterval(() => {
@@ -176,5 +194,5 @@ const MPDemo = (() => {
 .stage:-webkit-full-screen{width:100vw;height:100vh;max-height:none;border:0;border-radius:0}`;
   document.head.append(css);
 
-  return { attach(u) { inst = u; }, fullscreen, _debug: () => ({ state, active, asked, fails, ended }), _ask: ask, _game: onGame };
+  return { attach(u) { inst = u; if (loadAt && !loadedAt) { loadedAt = now(); log('play_loaded', Math.round(loadedAt - loadAt)); } }, fullscreen, _debug: () => ({ state, active, asked, fails, ended }), _ask: ask, _game: onGame };
 })();

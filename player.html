@@ -52,6 +52,43 @@
 <meta name="twitter:title" content="Players · MindsPlay">
 <meta name="twitter:description" content="Your MindsPlay player account: your games, your awards and competitions. New here? Make an account and ask a parent to say yes.">
 <meta name="twitter:image" content="https://mindsplaystudiogh.com/img/og-mindsplay.jpg">
+<script>// MindsPlay's own visit counter for the admin page. One random id per browser (no names, no cookies, no other
+// company), where the browser first came from (an ad tag, a campaign link or the site that linked here), and which
+// page was opened. The demo pages, sign-up and hype buttons send their events through MPT.send too.
+(() => {
+  if (window.MPT) return;
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]live\b/.test(location.search) ? 'http://localhost:8787' : 'https://api.mindsplaystudiogh.com';
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let anon = get('xed.anon');
+  if (!anon) { anon = Math.random().toString(36).slice(2, 12); set('xed.anon', anon); }
+
+  // Where they came from. Links inside our own site never change it; a new ad or campaign link does.
+  const q = new URLSearchParams(location.search);
+  let ref = '';
+  try { if (document.referrer) { const h = new URL(document.referrer).hostname; if (h !== location.hostname) ref = h.replace(/^(www|m|l|lm)\./, ''); } } catch {}
+  const outside = !document.referrer || !!ref;
+  const tag = (q.get('utm_campaign') || q.get('utm_source') || (outside ? q.get('from') || q.get('ref') : '') || '').trim().slice(0, 60);
+  const had = get('mp.src');
+  if (tag) set('mp.src', tag);
+  else if (ref && (!had || had === 'direct')) set('mp.src', ref);
+  else if (!had) set('mp.src', 'direct');
+
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const m = page.match(/^(graned|sworld|inkbound|brightside|lamplight|xed)(?:-play|-download|-skills)?\.html$/);
+  const game = m ? m[1] : /^(play|download)\.html$/.test(page) ? 'xed' : null;
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse/i.test(navigator.userAgent);
+
+  function send(type, detail, g = game, beacon = false) {
+    if (bot) return;
+    const body = JSON.stringify({ type, detail: detail == null ? '' : String(detail), anon, src: get('mp.src'), game: g || undefined });
+    // Leaving the page: a beacon still gets there after the tab closes.
+    if (beacon && navigator.sendBeacon) try { if (navigator.sendBeacon(API + '/v1/funnel', new Blob([body], { type: 'text/plain' }))) return; } catch {}
+    try { fetch(API + '/v1/funnel', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch {}
+  }
+  window.MPT = { anon, game, send, src: () => get('mp.src') };
+  send('page_view', page);
+})();</script>
 </head>
 <body class="studio">
 <main class="wrap stack">
@@ -280,7 +317,7 @@ $('#su').addEventListener('submit', e => {
   const f = new FormData(e.target);
   busy(e.submitter, $('#sue'), async () => {
     if (!f.get('parent_phone') && !f.get('parent_email')) throw new Error('Add your parent’s phone number or email.');
-    const r = await pub('/v1/players/signup', { method: 'POST', body: {
+    const r = await pub('/v1/players/signup', { method: 'POST', body: { anon: anon(),
       first_name: f.get('first_name'), grade: +f.get('grade'), arm: f.get('arm'),
       school_id: school?.id, new_school: school ? undefined : { name: $('#schoolq').value.trim(), town: $('#town').value, region: $('#region').value },
       pin, username: f.get('username') || undefined, password: f.get('password') || undefined, games: f.getAll('games'),
@@ -308,7 +345,7 @@ async function load() {
     return show('start');
   }
   try { me = await papi('/v1/players/me'); }
-  catch (e) { if (e.status === 401) { player.token = null; return show('start'); } throw e; }
+  catch (e) { if (e.status === 401) { player.token = null; return show('start'); } return cantLoad(e, load); }
   games = me.games;
   show('dash'); render();
 }

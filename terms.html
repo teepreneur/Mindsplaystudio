@@ -24,6 +24,43 @@
 <meta name="twitter:description" content="Learning games for kids and teens, built in Accra.">
 <meta name="twitter:image" content="https://mindsplaystudiogh.com/img/og-mindsplay.jpg">
 <script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1501083491887423');fbq('track','PageView');</script>
+<script>// MindsPlay's own visit counter for the admin page. One random id per browser (no names, no cookies, no other
+// company), where the browser first came from (an ad tag, a campaign link or the site that linked here), and which
+// page was opened. The demo pages, sign-up and hype buttons send their events through MPT.send too.
+(() => {
+  if (window.MPT) return;
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]live\b/.test(location.search) ? 'http://localhost:8787' : 'https://api.mindsplaystudiogh.com';
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let anon = get('xed.anon');
+  if (!anon) { anon = Math.random().toString(36).slice(2, 12); set('xed.anon', anon); }
+
+  // Where they came from. Links inside our own site never change it; a new ad or campaign link does.
+  const q = new URLSearchParams(location.search);
+  let ref = '';
+  try { if (document.referrer) { const h = new URL(document.referrer).hostname; if (h !== location.hostname) ref = h.replace(/^(www|m|l|lm)\./, ''); } } catch {}
+  const outside = !document.referrer || !!ref;
+  const tag = (q.get('utm_campaign') || q.get('utm_source') || (outside ? q.get('from') || q.get('ref') : '') || '').trim().slice(0, 60);
+  const had = get('mp.src');
+  if (tag) set('mp.src', tag);
+  else if (ref && (!had || had === 'direct')) set('mp.src', ref);
+  else if (!had) set('mp.src', 'direct');
+
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const m = page.match(/^(graned|sworld|inkbound|brightside|lamplight|xed)(?:-play|-download|-skills)?\.html$/);
+  const game = m ? m[1] : /^(play|download)\.html$/.test(page) ? 'xed' : null;
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse/i.test(navigator.userAgent);
+
+  function send(type, detail, g = game, beacon = false) {
+    if (bot) return;
+    const body = JSON.stringify({ type, detail: detail == null ? '' : String(detail), anon, src: get('mp.src'), game: g || undefined });
+    // Leaving the page: a beacon still gets there after the tab closes.
+    if (beacon && navigator.sendBeacon) try { if (navigator.sendBeacon(API + '/v1/funnel', new Blob([body], { type: 'text/plain' }))) return; } catch {}
+    try { fetch(API + '/v1/funnel', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch {}
+  }
+  window.MPT = { anon, game, send, src: () => get('mp.src') };
+  send('page_view', page);
+})();</script>
 </head>
 <body>
 <main class="wrap stack doc">
@@ -52,7 +89,7 @@
   <ul>
     <li><b>Parent:</b> name, email, phone, how you heard about us, payments. To run your account, send you news and reminders by WhatsApp, SMS and email, and keep records. You can ask us to stop news messages at any time; we still send messages about your account and payments.</li>
     <li><b>Child:</b> first name, school, class, picture PIN (stored scrambled; a PIN printed on a school slip is kept encrypted so the slip can be reprinted, until the parent chooses new pictures), game progress, answers to questions, time played, and the device type. To run the game, save progress across computers and show you reports.</li>
-    <li><b>Website visitors:</b> anonymous counts of visits to the demo, sign-up and download pages. Our public pages for parents also use the Meta Pixel, so we can tell which Facebook and Instagram adverts bring families to us. It is not on the players’ pages, in the family account or inside the games.</li>
+    <li><b>Website visitors:</b> anonymous counts of the pages opened, how the in-browser demos load and how long they are played, and which link or advert brought the visitor. A random number kept in the browser joins these up; it is never a name, and it is linked to an account only if you sign up on that browser. Our public pages for parents also use the Meta Pixel, so we can tell which Facebook and Instagram adverts bring families to us. It is not on the players’ pages, in the family account or inside the games.</li>
   </ul>
   <p>Data is stored with Cloudflare. We follow Ghana’s Data Protection Act, 2012 (Act 843). You may ask to see, correct or delete your data: email <a href="mailto:hello@mindsplaystudiogh.com">hello@mindsplaystudiogh.com</a>.</p>
 
