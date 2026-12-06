@@ -10,6 +10,9 @@ const GAME_SKILLS = {
     "sw-indicators": { name: "Universal indicator: reading acid, neutral and alkali from the colour", topic: "Acids and alkalis" },
     "sw-salts": { name: "Salts: naming the salt an acid makes, and getting crystals from a solution", topic: "Making salts" },
     "sw-displacement": { name: "Displacement and the order of the reactivity series", topic: "Reactivity of metals" },
+    "sw-gas-tests": { name: "Gas tests: hydrogen pops, oxygen relights a glowing splint, carbon dioxide turns limewater milky", topic: "Gases" },
+    "sw-states": { name: "Changes of state: melting, freezing, evaporating and condensing", topic: "States of matter" },
+    "sw-combustion": { name: "Combustion and the fire triangle: fuel, heat and oxygen", topic: "Combustion" },
   } },
   lamplight: { subject: "Religious and Moral Education", skills: {
     "lp-noah": { name: "Noah’s Ark: God keeps his promises", topic: "Old Testament stories" },
