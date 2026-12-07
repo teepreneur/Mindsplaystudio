@@ -410,7 +410,7 @@ const store = { get(k, d) { try { const v = localStorage.getItem("sworld_" + k);
 const API = ["localhost", "127.0.0.1"].includes(location.hostname) ? "http://localhost:8787" : "https://api.mindsplaystudiogh.com";
 fetch(API + "/v1/games").then(r => r.ok ? r.json() : Promise.reject()).then(d => {
   const g = (Array.isArray(d) ? d : d.games || []).find(x => x.id === "sworld"); if (!g) return;
-  const t = g.status === "live" ? "Out now" : g.status === "beta" ? "Free demo · play it now" : g.status === "coming_soon" ? "Coming soon · add it to your list today" : "";
+  const t = g.status === "live" ? "Out now" : g.status === "beta" ? "Out now" : g.status === "coming_soon" ? "Coming soon · add it to your list today" : "";
   if (t) { $("status").textContent = t; $("status").hidden = false; }
 }).catch(() => { $("status").hidden = true; });
 

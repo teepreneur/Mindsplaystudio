@@ -470,7 +470,7 @@ fetch(API + "/v1/games").then(r => r.ok ? r.json() : Promise.reject()).then(d =>
   const g = (d.games || d || []).find(x => x.id === "graned"); const s = $("status");
   if (!g) return;
   if (g.status === "live") { s.textContent = "Out now"; s.classList.add("live"); s.hidden = false; }
-  else if (g.status === "beta") { s.textContent = "Early version · play it now"; s.classList.add("live"); s.hidden = false; }
+  else if (g.status === "beta") { s.textContent = "Out now"; s.classList.add("live"); s.hidden = false; }
   else if (g.status === "coming_soon") { s.textContent = "Coming soon · add it to your list today"; s.hidden = false; }
 }).catch(() => { $("status").hidden = true; });
 
