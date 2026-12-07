@@ -79,7 +79,7 @@
   <div class="stack" style="gap:8px">
     <span class="tag">Free demo · no download</span>
     <h1>Play Sworld in your browser</h1>
-    <p class="lead">Three worlds of slimes, spitters and metal-shelled monsters where the chemistry is the combat. The first two rooms are free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code to play all twelve rooms and face the three guardians. Best on a laptop or desktop with a keyboard and mouse, or a gamepad.</p>
+    <p class="lead">Four worlds of slimes, spitters and metal-shelled monsters where the chemistry is the combat. The first two rooms are free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code to play all twelve rooms and face the three guardians. Best on a laptop or desktop with a keyboard and mouse, or a gamepad.</p>
   </div>
   <div class="stage" id="stage">
     <canvas id="unity" tabindex="-1" aria-label="Sworld game"></canvas>
@@ -101,20 +101,20 @@
     <li><b>Pause</b>P, or Esc after leaving full screen</li>
   </ul>
   <div class="grid2">
-    <a class="card" href="signup.html?from=sworld-play" style="text-decoration:none;color:inherit"><h3>Unlock the full game</h3><p class="muted">Ask a grown-up to sign you up: all twelve rooms, three worlds and three guardians. Every game is free from 14 December to 4 January; after that the first week is free.</p></a>
+    <a class="card" href="signup.html?from=sworld-play" style="text-decoration:none;color:inherit"><h3>Unlock the full game</h3><p class="muted">Ask a grown-up to sign you up: all sixteen rooms, four worlds and four guardians. Every game is free from 14 December to 4 January; after that the first week is free.</p></a>
     <a class="card" href="sworld-download.html?from=play" style="text-decoration:none;color:inherit"><h3>Download Sworld</h3><p class="muted">The same demo for Windows and Mac. Runs smoother and plays without internet.</p></a>
     <a class="card" href="sworld.html" style="text-decoration:none;color:inherit"><h3>About Sworld</h3><p class="muted">The realms, the heroes and the science behind every fight.</p></a>
   </div>
   <p class="small muted">This is an early demo and we are still building. Tell us what you think: <a href="mailto:hello@mindsplaystudiogh.com?subject=Sworld%20demo">hello@mindsplaystudiogh.com</a></p>
 </main>
 <script src="app.js"></script>
-<script>window.MP_DEMO = {"game": "sworld", "name": "Sworld", "full": "all twelve rooms, three worlds and three guardians", "signin": true};</script>
+<script>window.MP_DEMO = {"game": "sworld", "name": "Sworld", "full": "all sixteen rooms, four worlds and four guardians", "signin": true};</script>
 <script src="demo-coach.js"></script>
 <script>
 topBar('<a href="sworld.html" class="hide-sm">About Sworld</a><a href="sworld-download.html?from=play">Download</a><a href="index.html#games">All games</a>', 'Sworld');
 const BUILD = API + '/play/sworld/Build/';
 // Changes with every new build so browsers never reuse an old copy of the game files.
-const V = '?v=202612061929';
+const V = '?v=202612070112';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if (mobile) $('#covertext').textContent = 'Sworld is made for computers. On a phone the demo may be slow and needs a keyboard or gamepad. For the best fight, open this page on a laptop or desktop.';
 

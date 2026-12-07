@@ -13,6 +13,11 @@ const GAME_SKILLS = {
     "sw-gas-tests": { name: "Gas tests: hydrogen pops, oxygen relights a glowing splint, carbon dioxide turns limewater milky", topic: "Gases" },
     "sw-states": { name: "Changes of state: melting, freezing, evaporating and condensing", topic: "States of matter" },
     "sw-combustion": { name: "Combustion and the fire triangle: fuel, heat and oxygen", topic: "Combustion" },
+    "sw-rusting": { name: "Rusting: iron needs water and oxygen, and galvanising protects it", topic: "Rusting" },
+    "sw-rates": { name: "Rates of reaction: surface area, temperature, concentration and catalysts", topic: "Rates of reaction" },
+    "sw-separating": { name: "Separating mixtures: filtration, distillation, chromatography and crystallisation", topic: "Separating mixtures" },
+    "sw-electrolysis": { name: "Electrolysis: ions move to the electrodes, and brine gives chlorine", topic: "Electrolysis" },
+    "sw-periodic": { name: "The periodic table: Group 1 metals and the unreactive noble gases", topic: "The periodic table" },
   } },
   lamplight: { subject: "Religious and Moral Education", skills: {
     "lp-noah": { name: "Noah’s Ark: God keeps his promises", topic: "Old Testament stories" },
