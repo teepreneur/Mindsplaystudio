@@ -139,6 +139,25 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
 .walist { display:grid; gap:6px; max-height:55vh; overflow:auto }
 .walist > div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:6px 0 }
 .hintline { font-size:12px; color:var(--dim) }
+/* ---------- Customer journey */
+.stages { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px }
+.stage { text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; color:var(--text); cursor:pointer; display:grid; gap:4px; font:inherit }
+.stage:hover { border-color:var(--text) } .stage b { font:800 28px var(--display) } .stage span { font-size:13px; color:var(--dim) }
+.stage .arrow { font-size:12px; color:var(--pulse) }
+.seg { display:inline-flex; border:1px solid var(--line); border-radius:12px; overflow:hidden }
+.seg button { font:600 14px var(--body); background:transparent; color:var(--dim); border:0; padding:9px 14px; cursor:pointer }
+.seg button[aria-pressed="true"] { background:var(--paper); color:var(--night) }
+.todo { display:grid; gap:10px }
+.todo > div { border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:8px }
+.todo .h { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px } .todo .h .muted { font-size:13px }
+.todo pre { white-space:pre-wrap; font:inherit; font-size:14px; margin:0; color:var(--dim) }
+.jsteps { display:grid; gap:0 } .jsteps > div { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:4px 10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; align-items:start }
+.jsteps .dot { width:12px; height:12px; border-radius:99px; margin-top:4px; border:2px solid var(--line) }
+.jsteps .done .dot { background:var(--leaf, #2E9E57); border-color:var(--leaf, #2E9E57) } .jsteps .due .dot { background:var(--pulse); border-color:var(--pulse) }
+.jsteps .failed .dot { background:var(--bad); border-color:var(--bad) } .jsteps .planned .dot { border-color:var(--pulse) }
+.jsteps .not_needed, .jsteps .missed { color:var(--dim) } .jsteps .sub { grid-column:2 / -1; color:var(--dim); font-size:13px }
+.stg { font-size:12px; color:var(--dim); display:block; margin-top:3px }
+.plan-step details summary { cursor:pointer } .plan-step pre { white-space:pre-wrap; font:inherit; font-size:13px; margin:6px 0 0; color:var(--dim); background:var(--deep); border-radius:10px; padding:10px 12px }
 </style>
 </head>
 <body class="studio">
@@ -151,6 +170,7 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
   <nav class="side" id="side" aria-label="Admin sections" hidden>
     <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overview</a>
     <a href="#accounts" data-tab="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>Accounts<span class="badge" id="nb-acc" hidden></span></a>
+    <a href="#journey" data-tab="journey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a4 4 0 0 1 0 8H10a4 4 0 0 0 0 8h7"/></svg>Journey<span class="badge" id="nb-jr" hidden></span></a>
     <a href="#schools" data-tab="schools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v10h14V10M10 20v-5h4v5"/></svg>Schools &amp; classes</a>
     <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages<span class="badge" id="nb-msg" hidden></span></a>
     <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; staff</a>
@@ -257,6 +277,7 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
         <label>Signed up from <input id="ffrom" type="date"></label>
         <label>to <input id="fto" type="date"></label>
         <label>Came from <select id="fsrc"><option value="">Anywhere</option></select></label>
+        <label>Journey stage <select id="fstage"><option value="">Any</option></select></label>
         <label>Children <select id="fkids"><option value="">Any</option><option value="yes">Has children</option><option value="no">No children yet</option><option value="notplayed">Children not played yet</option></select></label>
         <label>Plan <select id="fplan"><option value="">Any</option><option value="paying">Paying now</option><option value="everpaid">Ever paid</option><option value="never">Never paid (free)</option><option value="trial">In free week</option><option value="lapsed">Lapsed / expired</option><option value="awaiting_parent">Waiting for a parent</option></select></label>
         <label>Contacted <select id="fcontact"><option value="">Any</option><option value="no">Not contacted yet</option><option value="yes">Contacted</option></select></label>
@@ -268,6 +289,28 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
       <table class="acc"><thead><tr><th style="width:30px"></th><th data-sort="name">Name · email · phone</th><th data-sort="kids">Children · school · class</th><th class="h-games">Games</th><th data-sort="src">Came from</th><th data-sort="plan">Plan</th><th data-sort="created_at">Signed up</th><th data-sort="last_activity">Last active</th><th data-sort="last_contact">Contacted</th><th></th></tr></thead>
       <tbody id="acctable"></tbody></table></div></div>
     <div class="row"><button class="btn ghost small" type="button" id="accmore" hidden>Show more</button></div>
+  </section>
+
+  <!-- ================================================================ JOURNEY -->
+  <section class="view" id="v-journey" hidden>
+    <div class="vhead"><h1>Customer journey</h1>
+      <div class="row"><span class="small muted">Automatic emails and texts</span><div class="seg" id="jmode" role="group" aria-label="Automatic messages">
+        <button type="button" data-mode="on">On</button><button type="button" data-mode="preview">Preview only</button><button type="button" data-mode="off">Off</button></div>
+        <button class="btn ghost small" type="button" id="jrun">Run now</button><button class="btn ghost small" type="button" id="jrefresh">Refresh</button></div></div>
+    <p class="small muted" id="jmodenote"></p>
+    <div class="stages" id="jstages"></div>
+    <div class="grid2">
+      <div class="card"><h3>To do today: WhatsApp</h3>
+        <p class="small muted">Personal messages the journey asks staff to send. Open WhatsApp, send, then mark it done. Undone ones drop off after a while.</p>
+        <div class="todo" id="jtodo"></div></div>
+      <div class="card"><h3>Automatic messages coming up</h3>
+        <p class="small muted">Emails and texts the 09:00 run will send in the next 7 days. “Next run” means due now.</p>
+        <div class="scroll" style="max-height:520px"><table><thead><tr><th>When</th><th>Account</th><th>Message</th><th>How</th></tr></thead><tbody id="jup"></tbody></table></div></div>
+    </div>
+    <div class="card"><h3>The journey, step by step</h3>
+      <p class="small muted">Each family moves through these steps. Only one automatic message goes to a family on any day, test accounts never get them, and families can be switched off from their account. Open a step to read its exact words.</p>
+      <div class="scroll"><table><thead><tr><th>Step</th><th>When</th><th>How</th><th>Words</th></tr></thead><tbody id="jsteps"></tbody></table></div></div>
+    <div class="card"><h3>Recent runs</h3><div class="scroll"><table><thead><tr><th>When</th><th>Mode</th><th class="num">Sent</th><th class="num">Failed</th><th class="num">Skipped</th></tr></thead><tbody id="jruns"></tbody></table></div></div>
   </section>
 
   <!-- ================================================================ SCHOOLS -->
@@ -454,7 +497,7 @@ function fill(text, a) {
 }
 
 // ======================================================================== shell, tabs and sign-in
-const TABS = ['overview', 'accounts', 'schools', 'messages', 'settings'];
+const TABS = ['overview', 'accounts', 'journey', 'schools', 'messages', 'settings'];
 const loaded = {};
 let current = null;
 function route() {
@@ -488,6 +531,7 @@ $('#gateform').addEventListener('submit', e => {
 $('#signout').addEventListener('click', () => { sessionStorage.removeItem('xed.admin'); location.hash = ''; location.reload(); });
 async function badges() {
   try { const r = await get('/v1/admin/reminders'); $('#nb-msg').textContent = r.reminders.length; $('#nb-msg').hidden = !r.reminders.length; } catch {}
+  try { setJourney(await get('/v1/admin/journey')); } catch {}
 }
 
 let catalogue = [], gameRows = [], editing = null;
@@ -653,7 +697,8 @@ function useWantSrc() {
   $('#fsrc').value = wantSrc; wantSrc = null; quick = 'all';
 }
 async function loadAccounts() {
-  const r = await get('/v1/admin/accounts');
+  const [r, jr] = await Promise.all([get('/v1/admin/accounts'), get('/v1/admin/journey').catch(() => null)]);
+  if (jr) setJourney(jr);
   ACC = r.accounts; canMail = r.can_mail;
   const srcs = new Map();
   for (const a of ACC) { const s = a.src || a.source || '(unknown)'; srcs.set(s, (srcs.get(s) || 0) + 1); }
@@ -668,11 +713,13 @@ async function loadAccounts() {
 const kidsText = a => a.children.map(c => [c.first_name, c.school, c.class_label, c.class_code, c.username].filter(Boolean).join(' ')).join(' ');
 function filtered() {
   const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const stage = $('#fstage').value;
   const kind = $('#fkind').value, from = $('#ffrom').value, to = $('#fto').value, src = $('#fsrc').value, kids = $('#fkids').value, plan = $('#fplan').value, contact = $('#fcontact').value, hide = $('#fhide').checked;
   const qf = QUICK.find(x => x[0] === quick)[2];
   return ACC.filter(a => {
     if (hide && a.test) return false;
     if (kind && a.kind !== kind) return false;
+    if (stage && JR[a.id]?.stage !== stage) return false;
     if (from && a.created_at.slice(0, 10) < from) return false;
     if (to && a.created_at.slice(0, 10) > to) return false;
     if (src && (a.src || a.source || '(unknown)') !== src) return false;
@@ -715,7 +762,9 @@ function renderAccounts() {
   bulkBar();
 }
 function rowHtml(a) {
-  const plan = `<span class="pl ${a.plan_status}">${PLAN[a.plan_status] || a.plan_status}</span>${a.ever_paid ? `<div class="small muted">${cedis(a.paid_total)}</div>` : ''}${a.test ? ' <span class="pl test">test</span>' : ''}`;
+  const j = JR[a.id];
+  const plan = `<span class="pl ${a.plan_status}">${PLAN[a.plan_status] || a.plan_status}</span>${a.ever_paid ? `<div class="small muted">${cedis(a.paid_total)}</div>` : ''}${a.test ? ' <span class="pl test">test</span>' : ''}`
+    + (j ? `<span class="stg" title="${esc(j.next ? 'Next: ' + j.next.label + ' · ' + (j.next.state === 'due' ? 'due now' : day(j.next.at)) : 'Nothing planned')}">${esc(j.stage_label)}${j.off ? ' · messages off' : ''}</span>` : '');
   const kids = a.kind === 'parent'
     ? (a.children.length ? `<div class="kids">${a.children.map(c => `<div>${esc(c.first_name)} <span>· ${esc([c.school, c.class_label].filter(Boolean).join(', ') || 'no school')}${c.played ? '' : ' · not played'}</span></div>`).join('')}</div>` : '<span class="muted small">No child added</span>')
     : `<div class="kids"><div>${esc(a.children[0]?.school || '')} <span>· ${esc(a.children[0]?.class_label || '')}</span></div>${a.username ? `<span>@${esc(a.username)}</span>` : ''}</div>`;
@@ -735,7 +784,7 @@ function rowHtml(a) {
       <a class="ic" ${ph ? '' : 'aria-disabled="true"'} href="${ph ? telLink(a.phone) : '#'}" data-call="${esc(a.id)}" title="Call ${esc(a.phone || '')}">${ICON.call}</a>
       <a class="ic" ${a.email ? '' : 'aria-disabled="true"'} data-quickc="email" title="Email" href="#">${ICON.mail}</a></span></td></tr>`;
 }
-for (const id of ['#q', '#fkind', '#ffrom', '#fto', '#fsrc', '#fkids', '#fplan', '#fcontact', '#fhide']) $(id).addEventListener(id === '#q' ? 'input' : 'change', () => { limit = 150; renderAccounts(); });
+for (const id of ['#q', '#fstage', '#fkind', '#ffrom', '#fto', '#fsrc', '#fkids', '#fplan', '#fcontact', '#fhide']) $(id).addEventListener(id === '#q' ? 'input' : 'change', () => { limit = 150; renderAccounts(); });
 $('#quick').addEventListener('click', e => { const b = e.target.closest('[data-quick]'); if (b) { quick = b.dataset.quick; limit = 150; renderAccounts(); } });
 $('#accmore').addEventListener('click', () => { limit += 150; renderAccounts(); });
 $('#accrefresh').addEventListener('click', e => busy(e.target, null, loadAccounts));
@@ -859,7 +908,7 @@ document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#drawe
 async function openAccount(id) {
   $('#drawer').hidden = false; $('#scrim').hidden = false; document.body.style.overflow = 'hidden';
   if (detail?.account.id !== id) { $('#dtitle').textContent = 'Loading…'; $('#dkind').textContent = ''; $('#dbody').innerHTML = ''; }
-  try { detail = await get('/v1/admin/accounts/' + id); }
+  try { [detail] = await Promise.all([get('/v1/admin/accounts/' + id), JOURNEY ? null : get('/v1/admin/journey').then(setJourney).catch(() => {})]); }
   catch (e) { $('#dtitle').textContent = 'Couldn’t open this account'; $('#dbody').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
   drawDetail();
 }
@@ -908,6 +957,8 @@ function drawDetail() {
         <button class="btn ghost small" type="button" id="dstaff">${A.staff ? 'Not a test account' : 'Mark as our test account'}</button>` : ''}</div>
       <div id="dresetout" class="stack" style="gap:8px" hidden></div></div>
 
+    ${journeyCard(A)}
+
     <div class="card"><h3>${isP ? `Children (${D.children.length})` : 'School and games'}</h3>
       ${D.children.map(childHtml).join('') || '<p class="muted">No child added yet. The “Welcome / help setting up” template offers help.</p>'}</div>
 
@@ -917,7 +968,7 @@ function drawDetail() {
       <div class="log" id="notes">${D.notes.map(x => `<div><div class="h"><b>${esc(x.by_name || 'Staff')}</b><span>${dt(x.created_at)}</span><button class="btn ghost small" style="margin-left:auto;padding:6px 10px" type="button" data-delnote="${x.id}">Delete</button></div><pre>${esc(x.body)}</pre></div>`).join('') || '<p class="muted small">No notes yet.</p>'}</div></div>
 
     <div class="card"><h3>Contact history</h3>
-      <div class="log">${D.contacts.map(c => `<div><div class="h"><b>${esc(CH[c.channel] || c.channel)}</b><span>${dt(c.created_at)}</span>${c.status === 'failed' ? `<span class="err">Failed: ${esc(c.error || '')}</span>` : c.status === 'sent' ? '<span>Sent</span>' : '<span>Done</span>'}${c.by_name ? `<span>by ${esc(c.by_name)}</span>` : ''}${c.template && c.template !== 'custom' ? `<span>${esc(TPL[c.template]?.name || c.template)}</span>` : ''}${c.to_addr ? `<span>to ${esc(c.to_addr)}</span>` : ''}</div>
+      <div class="log">${D.contacts.map(c => `<div><div class="h"><b>${esc(CH[c.channel] || c.channel)}</b><span>${dt(c.created_at)}</span>${c.status === 'failed' ? `<span class="err">Failed: ${esc(c.error || '')}</span>` : c.status === 'sent' ? '<span>Sent</span>' : c.status === 'skipped' ? `<span>Not sent: ${esc(c.error || '')}</span>` : c.status === 'unknown' ? `<span>${esc(c.error || 'Not recorded')}</span>` : '<span>Done</span>'}${c.template && STEPNAME[c.template] ? `<span>· ${esc(STEPNAME[c.template])}</span>` : ''}${c.by_name ? `<span>by ${esc(c.by_name)}</span>` : ''}${c.template && c.template !== 'custom' ? `<span>${esc(TPL[c.template]?.name || c.template)}</span>` : ''}${c.to_addr ? `<span>to ${esc(c.to_addr)}</span>` : ''}</div>
         ${c.subject ? `<b>${esc(c.subject)}</b>` : ''}${c.body ? `<details><summary>Message</summary><pre>${esc(c.body)}</pre></details>` : ''}</div>`).join('') || '<p class="muted small">Nobody has contacted this account from here yet.</p>'}</div></div>
 
     ${isP ? `<div class="card"><h3>Payments</h3><div class="scroll"><table><thead><tr><th>When</th><th>Plan</th><th>For</th><th>Method</th><th>Status</th><th class="num">Amount</th><th>Covers until</th></tr></thead><tbody>
@@ -977,6 +1028,17 @@ function drawDetail() {
     $('#composer').scrollIntoView({ block: 'start' });
     (c === 'whatsapp' ? $('#cwa') : $('#csend').hidden ? $('#cmailapp') : $('#csend')).focus();
   }
+
+  $('#joff')?.addEventListener('click', e => {
+    const off = !JR[A.id]?.off;
+    if (!confirm(off ? 'Stop automatic emails and texts to this family? Staff can still message them.' : 'Start automatic emails and texts to this family again?')) return;
+    busy(e.target, $('#cerr'), async () => { await post('/v1/admin/journey/optout', { id: A.id, off }); setJourney(await get('/v1/admin/journey')); drawDetail(); });
+  });
+  $('#jcard')?.addEventListener('click', e => {
+    const b = e.target.closest('[data-jdone]'); if (!b) return;
+    const t = JOURNEY.todo.find(x => x.id === A.id && x.step === b.dataset.jdone);
+    busy(b, $('#cerr'), async () => { await post('/v1/admin/contacts', { id: A.id, channel: 'whatsapp', template: b.dataset.jdone, body: t ? meFill(t.text) : '', by: ME() }); setJourney(await get('/v1/admin/journey')); await openAccount(A.id); });
+  });
 
   // Notes
   $('#noteform').addEventListener('submit', e => {
@@ -1197,7 +1259,88 @@ $('#resetform').addEventListener('submit', e => {
   busy(e.submitter, $('#rle'), async () => showReset(await post('/v1/admin/reset-link', { email }), $('#resetout')));
 });
 
-const LOADERS = { overview: loadOverview, accounts: loadAccounts, schools: loadSchools, messages: loadMessages, settings: loadSettings };
+
+// ======================================================================== JOURNEY
+// Where every family stands and what the journey sends them (the API's journey.js). JR: one account's journey by id.
+let JOURNEY = null, JR = {};
+const STEPNAME = { welcome: 'Welcome', welcome_wa: 'Welcome WhatsApp', add_child: 'Add your child', add_child_help: 'Help adding a child', games_live: 'Games are live',
+  first_play: 'Not played yet', first_play_help: 'Help to start playing', comeback: 'Come back', comeback_help: 'Check in after quiet days', free_ending: 'Free play ending',
+  player_waiting: 'Parent reminder', player_waiting_help: 'WhatsApp the parent', not_played: 'Not played yet', free_period: 'Free this Christmas', survey: 'Survey', custom: 'Own message' };
+const STATE = { done: 'Done', due: 'Due now', planned: 'Planned', failed: 'Failed', missed: 'Missed (to-do expired)', not_needed: 'Not needed', not_recorded: 'Before messages were recorded' };
+const HOW = { email: 'Email', sms: 'Text', whatsapp: 'WhatsApp (staff)' };
+/** The 09:00 (Ghana, UTC) run that sends a message due at this time. */
+const runAt = iso => { const d = new Date(iso); if (d.getUTCHours() > 9 || (d.getUTCHours() === 9 && d.getUTCMinutes() > 0)) d.setUTCDate(d.getUTCDate() + 1); d.setUTCHours(9, 0, 0, 0); return day(d.toISOString()) + ', 09:00'; };
+const meFill = t => String(t).replaceAll('{me}', ME() || 'the MindsPlay team');
+function setJourney(j) {
+  JOURNEY = j; JR = Object.fromEntries(j.accounts.map(a => [a.id, a]));
+  $('#nb-jr').textContent = j.todo.length; $('#nb-jr').hidden = !j.todo.length;
+  const sel = $('#fstage'), cur = sel.value;
+  sel.innerHTML = '<option value="">Any</option>' + Object.entries(j.stages).map(([k, l]) => `<option value="${k}">${esc(l)} (${j.counts[k] || 0})</option>`).join('');
+  sel.value = cur;
+}
+/** The journey card on one account: stage, then every step with what happened or when it comes. */
+function journeyCard(A) {
+  const j = JR[A.id];
+  if (!j || !JOURNEY) return '';
+  const isP = A.kind === 'parent';
+  const sent = x => x.sent?.length ? x.sent.map(r => `${HOW[r.channel] || r.channel} ${r.status === 'sent' ? 'sent' : r.status === 'done' ? 'done' : r.status === 'unknown' ? 'sent, delivery not recorded' : r.status === 'skipped' ? 'not sent' : 'failed'}${r.error && r.status !== 'unknown' ? ` (${esc(r.error)})` : ''} · ${dt(r.at)}`).join('<br>') : '';
+  const rows = j.steps.map(x => {
+    const st = JOURNEY.steps.find(s => s.id === x.step);
+    const when = x.state === 'planned' ? (st.auto ? runAt(x.at) : day(x.at)) : x.state === 'due' ? (st.auto ? 'next 09:00 run' : 'to do') : x.at && x.state !== 'not_needed' ? day(x.at) : '';
+    const todo = x.state === 'due' && !st.auto ? JOURNEY.todo.find(t => t.id === A.id && t.step === x.step) : null;
+    return `<div class="${x.state}"><span class="dot"></span><span><b>${esc(st.label)}</b> <span class="muted small">· ${st.channels.map(c => HOW[c]).join(' + ')}</span></span><span class="small">${STATE[x.state]}${when ? ' · ' + when : ''}</span>
+      ${sent(x) ? `<span class="sub">${sent(x)}</span>` : ''}
+      ${todo && A.phone ? `<span class="sub"><a class="btn small" target="_blank" rel="noopener" href="${waLink(A.phone, meFill(todo.text))}">${ICON.wa} WhatsApp</a> <button class="btn ghost small" type="button" data-jdone="${x.step}">Mark done</button></span>` : ''}</div>`;
+  }).join('');
+  return `<div class="card" id="jcard"><div class="row" style="justify-content:space-between"><h3>Journey</h3><span class="pl">${esc(j.stage_label)}</span></div>
+    <p class="small muted">${j.last_play ? `Last played ${ago(j.last_play)}.` : isP ? 'No child has played yet.' : ''} ${j.next ? `Next: ${esc(j.next.label)}, ${j.next.state === 'due' ? 'due now' : day(j.next.at)}.` : 'Nothing more is planned.'}
+      ${A.test ? 'Test accounts never get automatic messages.' : j.off ? '<b>Automatic messages are off for this family.</b>' : ''}</p>
+    <div class="jsteps">${rows}</div>
+    ${isP ? `<div class="actions"><button class="btn ghost small" type="button" id="joff">${j.off ? 'Start automatic messages again' : 'Stop automatic messages'}</button></div>` : ''}</div>`;
+}
+async function loadJourney() { setJourney(await get('/v1/admin/journey')); drawJourney(); }
+function drawJourney() {
+  const J = JOURNEY;
+  $$('#jmode button').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === J.mode));
+  $('#jmodenote').textContent = (J.mode === 'on' ? 'On: the 09:00 run sends the emails and texts below every day.' : J.mode === 'preview' ? 'Preview only: nothing is sent automatically. The 09:00 run records what it would send, so you can check it first.' : 'Off: no automatic emails or texts, and nothing is recorded.')
+    + (J.can_mail ? '' : ' Email sending is not set up on the API.') + (J.can_sms ? '' : ' Texts are not set up (no SMS key).');
+  $('#jstages').innerHTML = Object.entries(J.stages).map(([k, l]) => `<button class="stage" type="button" data-stage="${k}"><b>${n(J.counts[k] || 0)}</b><span>${esc(l)}</span><span class="arrow">See them →</span></button>`).join('');
+  $('#jtodo').innerHTML = J.todo.map((t, i) => `<div><div class="h"><b>${esc(t.name || '—')}</b><span class="muted">${esc(t.label)} · due ${day(t.due_at)}</span>
+      <span class="row" style="margin-left:auto;gap:6px">${t.phone ? `<a class="btn small" target="_blank" rel="noopener" href="${waLink(t.phone, meFill(t.text))}">${ICON.wa} WhatsApp</a>` : '<span class="small muted">No phone</span>'}
+      <button class="btn ghost small" type="button" data-tdone="${i}">Mark done</button><a class="btn ghost small" href="#account/${esc(t.id)}">Open</a></span></div>
+      <pre>${esc(meFill(t.text))}</pre></div>`).join('') || '<p class="muted small">Nothing to do right now.</p>';
+  $('#jup').innerHTML = J.upcoming.map(u => `<tr><td class="small" style="white-space:nowrap">${u.at === 'next run' ? 'Next 09:00 run' : runAt(u.at)}</td><td><a href="#account/${esc(u.id)}">${esc(u.name || '—')}</a></td><td>${esc(u.label)}</td><td class="small">${u.channels.map(c => HOW[c]).join(' + ')}</td></tr>`).join('') || empty(4, 'Nothing in the next 7 days.');
+  const words = sm => !sm ? '' : [sm.subject && `<b>Email subject:</b> ${esc(sm.subject)}`, sm.email && `<pre>${esc(sm.email)}</pre>`, sm.sms && `<b>Text (${sm.sms.length} characters):</b><pre>${esc(sm.sms)}</pre>`,
+    sm.subject_no_child && `<b>If no child yet:</b> ${esc(sm.subject_no_child)}<pre>${esc(sm.email_no_child)}</pre><pre>${esc(sm.sms_no_child)}</pre>`, sm.wa && `<b>WhatsApp:</b><pre>${esc(meFill(sm.wa))}</pre>`].filter(Boolean).join('');
+  $('#jsteps').innerHTML = J.steps.map(s => `<tr class="plan-step"><td><b>${esc(s.label)}</b><div class="small muted">${s.who === 'player' ? 'To the parent of a waiting player' : 'To the family'}</div></td><td class="small">${esc(s.when)}</td>
+    <td class="small">${s.channels.map(c => HOW[c]).join(' + ')}<div class="muted">${s.auto ? 'Automatic' : 'Staff'}</div></td>
+    <td>${s.id === 'welcome' ? '<span class="small muted">The welcome email and text every new family gets (unchanged).</span>' : s.id === 'player_waiting' ? '<span class="small muted">The same “say yes” email and text the child’s request sent, once more.</span>' : `<details><summary class="small">Read the words</summary>${words(s.sample)}</details>`}</td></tr>`).join('');
+  $('#jruns').innerHTML = J.runs.map(r => `<tr><td>${dt(r.at)}</td><td>${r.mode === 'on' ? 'Sent' : 'Preview'}</td><td class="num">${r.mode === 'on' ? n(r.sent) : '—'}</td><td class="num">${n(r.failed)}</td><td class="num">${n(r.skipped)}</td></tr>`).join('') || empty(5, 'No runs yet. The first is at 09:00.');
+}
+$('#jrefresh').addEventListener('click', e => busy(e.target, null, loadJourney));
+$('#jmode').addEventListener('click', e => {
+  const b = e.target.closest('[data-mode]'); if (!b || b.dataset.mode === JOURNEY?.mode) return;
+  const msg = { on: 'Turn automatic emails and texts ON? Families will start getting them at the next run.', preview: 'Switch to preview only? Nothing will be sent automatically.', off: 'Turn the journey OFF? No automatic messages will go.' }[b.dataset.mode];
+  if (!confirm(msg)) return;
+  busy(b, null, async () => { await post('/v1/admin/journey/mode', { mode: b.dataset.mode, by: ME() }); await loadJourney(); toast('Saved.'); });
+});
+$('#jrun').addEventListener('click', e => {
+  const on = JOURNEY?.mode === 'on';
+  if (!confirm(on ? 'Send every automatic email and text that is due now?' : 'Run a preview now? Nothing will be sent.')) return;
+  busy(e.target, null, async () => { const r = await post('/v1/admin/journey/run', on ? {} : { preview: true }); toast(on ? `Sent ${r.sent}, failed ${r.failed}, skipped ${r.skipped}.` : `Preview: ${r.items.length} famil${r.items.length === 1 ? 'y' : 'ies'} would get a message.`); await loadJourney(); });
+});
+$('#jstages').addEventListener('click', e => {
+  const b = e.target.closest('[data-stage]'); if (!b) return;
+  $('#fstage').value = b.dataset.stage; quick = 'all'; location.hash = 'accounts';
+  if (loaded.accounts) renderAccounts();
+});
+$('#jtodo').addEventListener('click', e => {
+  const b = e.target.closest('[data-tdone]'); if (!b) return;
+  const t = JOURNEY.todo[+b.dataset.tdone];
+  busy(b, null, async () => { await post('/v1/admin/contacts', { id: t.id, channel: 'whatsapp', template: t.step, body: meFill(t.text), by: ME() }); await loadJourney(); toast('Marked done.'); });
+});
+
+const LOADERS = { overview: loadOverview, accounts: loadAccounts, journey: loadJourney, schools: loadSchools, messages: loadMessages, settings: loadSettings };
 
 // Refresh the open tab every 2 minutes while nobody is typing or looking at an account; at once on coming back to the tab.
 let refreshing = false, lastLoad = Date.now();
