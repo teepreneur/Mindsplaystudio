@@ -18,6 +18,15 @@
 .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,var(--leaf),var(--gold)); transition:width .3s }
 .full { position:absolute; right:10px; bottom:10px; z-index:2 }
 .ctas { display:flex; flex-wrap:wrap; gap:12px; justify-content:center }
+.cover.loading .err:empty { display:none }
+@media (max-width:700px), (max-height:500px) {
+  /* Small screens: before Play only the title and the button; the tips show while the game downloads. */
+  .cover { gap:10px; padding:12px }
+  .cover h1 { font-size:clamp(20px,6vw,30px) }
+  .cover:not(.loading) #covertext, .cover:not(.loading) .err:empty { display:none }
+  .cover.loading h1 { display:none }
+  .cover p { font-size:14px }
+}
 </style>
 <link rel="canonical" href="https://mindsplaystudiogh.com/play.html">
 <meta property="og:type" content="website">
@@ -112,6 +121,7 @@ if (mobile) $('#covertext').textContent = 'Xed is made for computers. On a phone
 let instance;
 $('#start').addEventListener('click', () => {
   $('#start').hidden = true;
+  $('#cover').classList.add('loading');
   $('#meter').hidden = false;
   $('#covertext').textContent = 'Loading Sprout Meadow… (about 95 MB the first time, then it’s saved)';
   const s = document.createElement('script');

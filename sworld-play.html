@@ -20,6 +20,15 @@
 .keys { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:0; padding:0; list-style:none }
 .keys li { padding:10px 12px; border:2px solid var(--edge); border-radius:12px; font-size:14px }
 .keys b { display:block; font-size:15px }
+.cover.loading .err:empty { display:none }
+@media (max-width:700px), (max-height:500px) {
+  /* Small screens: before Play only the title and the button; the tips show while the game downloads. */
+  .cover { gap:10px; padding:12px }
+  .cover h1 { font-size:clamp(20px,6vw,30px) }
+  .cover:not(.loading) #covertext, .cover:not(.loading) .err:empty { display:none }
+  .cover.loading h1 { display:none }
+  .cover p { font-size:14px }
+}
 </style>
 <link rel="canonical" href="https://mindsplaystudiogh.com/sworld-play.html">
 <meta property="og:type" content="website">
@@ -121,6 +130,7 @@ if (mobile) $('#covertext').textContent = 'Sworld is made for computers. On a ph
 let instance;
 $('#start').addEventListener('click', () => {
   $('#start').hidden = true;
+  $('#cover').classList.add('loading');
   $('#meter').hidden = false;
   $('#covertext').textContent = 'Loading the Reactive Marsh… (about 58 MB the first time, then it’s saved)';
   const s = document.createElement('script');
