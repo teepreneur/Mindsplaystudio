@@ -64,7 +64,7 @@
   css.textContent = `
 .mp-touch{position:absolute;inset:0;z-index:3;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 .mp-touch[hidden]{display:none}
-.mp-touch.quiet>:not(.mp-tip):not(.mp-menu){display:none}
+.mp-touch.quiet>:not(.mp-menu){display:none}
 .mp-touch:not(.quiet) .mp-menu,.mp-touch.ended .mp-menu{display:none}
 .mp-menu{position:absolute;right:max(10px,env(safe-area-inset-right));bottom:max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(4,40px);grid-template-rows:repeat(2,40px);gap:6px;opacity:.85}
 .mp-menu .mp-btn{width:40px;height:40px;border-radius:12px;border-width:2px;font-size:15px;padding:0}
@@ -83,14 +83,22 @@
 .mp-look{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:calc(var(--bh) + 26px)}
 .mp-look .mp-stick{position:relative;bottom:auto;--s:var(--ls)}
 .mp-turn{display:flex;gap:10px}
-.mp-tip{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(10,10,30,.85);color:#fff;border:2px solid var(--edge,#4b4a8a);border-radius:14px;padding:14px 18px;font:500 15px/1.35 Lexend,system-ui,sans-serif;text-align:center;max-width:80%}
+.mp-tilt{position:absolute;inset:0;z-index:6;display:none;place-content:center;justify-items:center;gap:18px;padding:24px;text-align:center;background:rgba(10,10,30,.9);color:#fff;font:600 18px/1.35 Lexend,system-ui,sans-serif}
+.mp-tilt .mp-tilt-btn{background:none;border:2px solid rgba(255,255,255,.5);color:#DADAF5;border-radius:999px;padding:8px 16px;font:500 13px Lexend,system-ui,sans-serif}
+.mp-phone{width:46px;height:78px;border:4px solid #fff;border-radius:10px;position:relative;animation:mp-tilt 2.4s ease-in-out infinite}
+.mp-phone::after{content:'';position:absolute;left:50%;bottom:4px;width:10px;height:3px;margin-left:-5px;border-radius:2px;background:#fff}
+.mp-phone.mini{width:22px;height:38px;border-width:3px;border-radius:6px;margin:0 auto}
+.mp-phone.mini::after{width:6px;height:2px;margin-left:-3px;bottom:2px}
+@keyframes mp-tilt{0%,15%{transform:rotate(0)}45%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.mp-tilt-mini{display:none;color:var(--gold,#FFC83D);font:600 13px Lexend,system-ui,sans-serif}
+.mp-tilt-mini .mp-phone{margin-bottom:6px}
+@media (orientation:portrait){.stage.mp-running:not(.mp-upright) .mp-tilt{display:grid}.cover.loading .mp-tilt-mini{display:block}}
 .stage.mp-max{position:fixed;inset:0;z-index:40;width:100vw;height:100vh;height:100dvh;max-height:none;aspect-ratio:auto;border:0;border-radius:0;margin:0}
 body.mp-maxed{overflow:hidden}
 .stage .full{z-index:4}
 .stage.mp-max .full{top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));bottom:auto}`;
   document.head.append(css);
 
-  let tip = null; // the 'turn your phone sideways' note
   const layer = document.createElement('div');
   layer.className = 'mp-touch'; layer.hidden = true;
   stage.append(layer);
@@ -145,7 +153,6 @@ body.mp-maxed{overflow:hidden}
 
   function build() {
     layer.innerHTML = '';
-    if (tip) layer.append(tip);
     const h = stage.clientHeight, w = stage.clientWidth, s = Math.min(h, w);
     const size = Math.round(Math.max(96, Math.min(170, s * 0.36)));       // left stick
     const bsize = Math.round(Math.max(52, Math.min(78, s * 0.15)));       // action buttons
@@ -196,13 +203,15 @@ body.mp-maxed{overflow:hidden}
   addEventListener('resize', () => { if (!layer.hidden) build(); });
   if (screen.orientation) screen.orientation.addEventListener?.('change', () => setTimeout(build, 300));
 
-  // Turn the phone sideways: the game is wide, and the buttons would cover it in a tall window.
-  function checkTip() {
-    const tall = innerHeight > innerWidth * 1.1;
-    if (tall && !layer.hidden && !tip) { tip = el('div', 'mp-tip', '📱↻ Turn your phone sideways to play'); layer.append(tip); setTimeout(() => { if (tip) { tip.remove(); tip = null; } }, 5000); }
-    if (!tall && tip) { tip.remove(); tip = null; }
-  }
-  addEventListener('resize', checkTip);
+  // Turn the phone sideways: the game is wide, and the buttons would cover it in a tall window. While the game
+  // downloads a small turning phone shows on the cover; once it runs, a full-screen one until the phone is turned
+  // (or the player chooses to play upright). Both only while the phone is upright (CSS orientation: portrait).
+  const tilt = el('div', 'mp-tilt', '<div class="mp-phone"></div><div>Turn your phone sideways to play</div>');
+  const upright = el('button', 'mp-tilt-btn', 'Keep playing upright');
+  upright.type = 'button';
+  upright.addEventListener('click', () => stage.classList.add('mp-upright'));
+  tilt.append(upright);
+  stage.append(tilt);
 
   // ---- Show the controls once the game is running (the page hides its cover then).
   const cover = document.getElementById('cover');
@@ -211,7 +220,8 @@ body.mp-maxed{overflow:hidden}
     layer.hidden = false;
     if (!heard) { layer.classList.add('quiet'); setTimeout(() => { if (!heard) layer.classList.remove('quiet'); }, 4000); }
     setMax(true);
-    build(); checkTip();
+    stage.classList.add('mp-running');
+    build();
   }
   // On the game's menus, pause screen and end card the buttons step aside, so a finger can tap the game's own
   // buttons. The game reports its state to the page (DEMO_COACH.md); a game that never does keeps the buttons.
@@ -224,6 +234,7 @@ body.mp-maxed{overflow:hidden}
   if (cover) new MutationObserver(() => { if (cover.hidden) start(); }).observe(cover, { attributes: true, attributeFilter: ['hidden'] });
   // Say so on the page while it loads, instead of "needs a keyboard".
   const ct = document.getElementById('covertext');
+  if (ct) ct.before(el('div', 'mp-tilt-mini', '<div class="mp-phone mini"></div>Turn your phone sideways'));
   if (ct && !forced) ct.textContent = 'On a phone or tablet, buttons appear on the game: the stick on the left moves, the buttons on the right act. Turn your phone sideways. The game is a big download, so Wi-Fi is best.';
 
   window.MPTouch = { layout: L, tap, down, up, show: start, maxed, quiet };
