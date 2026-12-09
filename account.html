@@ -63,10 +63,15 @@
   <section id="dash" class="stack" hidden>
     <div class="row" style="justify-content:space-between">
       <div class="stack" style="gap:6px"><h1 id="hello">Hello</h1><div class="status" id="status"></div></div>
-      <div class="row"><a class="btn small" href="index.html#games">Play and download</a><button class="btn ghost small" id="logout" type="button">Log out</button><button class="btn ghost small" id="logoutall" type="button" title="Also logs out every other phone or computer signed in to this account">Log out on all devices</button></div>
+      <div class="row"><a class="btn small" href="#demosec">Play the games</a><button class="btn ghost small" id="logout" type="button">Log out</button><button class="btn ghost small" id="logoutall" type="button" title="Also logs out every other phone or computer signed in to this account">Log out on all devices</button></div>
     </div>
     <p class="ok" id="paidmsg" role="status" hidden></p>
 
+    <section class="card gold stack" id="demosec" style="gap:12px">
+      <div class="stack" style="gap:4px"><h2 style="margin:0">Play the games now</h2><p class="muted" style="margin:0">Try any game together right here in your browser, on a phone or a computer. Each demo takes a few minutes and shows what your child will learn.</p></div>
+      <div id="demosacc"></div>
+      <p class="small muted" style="margin:0">Want them on a computer? <a href="index.html#games">Download the games for Windows and Mac</a>.</p>
+    </section>
     <h2>Your children</h2>
     <div class="grid2" id="kids"></div>
     <details class="card" id="addkid">
@@ -409,6 +414,12 @@ $('#slipform').addEventListener('submit', e => {
 });
 
 load().catch(e => alert(e.message));
+</script>
+<script>
+// The free demos sit at the top of the family account, so a parent can try a game with their child straight away.
+(() => { const el = document.getElementById('demosacc'); if (!el || typeof demoGrid !== 'function') return;
+  el.innerHTML = demoGrid('account');
+  el.querySelectorAll('a').forEach(a => a.addEventListener('click', () => track('account_demo', a.dataset.game))); })();
 </script>
 </body>
 </html>

@@ -9,6 +9,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap">
 <link rel="stylesheet" href="app.css">
 <style>
+/* ---------- Overview charts (unchanged from the old numbers board) */
 .bars { display:flex; align-items:flex-end; gap:3px; height:120px }
 .bars i { flex:1; background:var(--sky); border-radius:3px 3px 0 0; min-height:2px; position:relative }
 .bars i:hover::after { content:attr(data-tip); position:absolute; bottom:100%; left:50%; transform:translateX(-50%); background:var(--deep); padding:3px 6px; border-radius:6px; font-size:12px; white-space:nowrap }
@@ -31,21 +32,148 @@ h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spac
 .legend { display:flex; gap:14px; flex-wrap:wrap; margin-bottom:6px } .legend i { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:5px }
 .band { display:flex; height:12px; min-width:120px; border-radius:4px; overflow:hidden; background:rgba(255,255,255,.06) } .band i { display:block; height:100% }
 .ends { white-space:nowrap; font-size:13px }
+
+/* ---------- App shell: side nav on wide screens, a tab strip on phones */
+main.shell { display:grid; grid-template-columns:200px minmax(0,1fr); gap:28px; max-width:1400px; margin:0 auto; padding:24px max(16px, env(safe-area-inset-right, 0px)) 120px max(16px, env(safe-area-inset-left, 0px)) }
+main.shell.gated { display:block; max-width:620px }
+.side { position:sticky; top:76px; align-self:start; display:grid; gap:2px }
+.side a { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:10px; color:var(--dim); text-decoration:none; font:600 15px var(--body); white-space:nowrap }
+.side a:hover { color:var(--text); background:rgba(255,255,255,.04) }
+.side a[aria-current="page"] { color:var(--text); background:var(--panel); box-shadow:inset 3px 0 0 var(--pulse) }
+.side a svg { width:18px; height:18px; flex:none }
+.side .badge { margin-left:auto; font:500 11px var(--pixel); background:var(--pulse); color:var(--night); border-radius:99px; padding:2px 7px }
+.side .foot { margin-top:14px; padding:12px; border-top:1px solid var(--line); display:grid; gap:8px; font-size:13px; color:var(--dim) }
+@media (max-width:1080px) {
+  main.shell { grid-template-columns:1fr; gap:16px; padding-top:0 }
+  .side { top:57px; z-index:15; display:flex; overflow-x:auto; gap:4px; margin:0 -16px; padding:8px 16px; background:rgba(11,11,16,.96); border-bottom:1px solid var(--line); scrollbar-width:none }
+  .side a { padding:8px 12px; font-size:14px } .side a[aria-current="page"] { box-shadow:inset 0 -2px 0 var(--pulse) }
+  .side .foot { display:none }
+}
+.view { display:grid; gap:20px; align-content:start; min-width:0 }
+.vhead { display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between }
+.vhead h1 { font-size:clamp(24px,3.4vw,34px) }
+.vhead .row { gap:8px }
+select.compact, input.compact { width:auto; padding:9px 12px; font-size:15px; border-radius:10px }
+textarea { font:400 16px/1.5 var(--body); color:var(--text); background:var(--deep); border:1.5px solid var(--line); border-radius:12px; padding:12px 14px; width:100%; min-height:150px; resize:vertical }
+textarea:focus { border-color:var(--pulse); outline:none }
+
+/* ---------- Feeds on the overview */
+.feed { display:grid; gap:0; max-height:420px; overflow:auto }
+.feed > * { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:2px 12px; padding:9px 2px; border-bottom:1px solid var(--line); font-size:14px; text-align:left; background:none; border-left:0; border-right:0; border-top:0; color:var(--text); font-family:var(--body) }
+.feed button { cursor:pointer } .feed button:hover { background:rgba(255,255,255,.03) }
+.feed .when { color:var(--dim); font-size:12px; white-space:nowrap }
+.feed .sub { grid-column:1 / -1; color:var(--dim); font-size:13px }
+
+/* ---------- Accounts list */
+.filters { display:grid; grid-template-columns:minmax(220px,2fr) repeat(auto-fill,minmax(150px,1fr)); gap:10px; align-items:end }
+.filters label { font-size:12px; color:var(--dim); gap:4px; font-weight:500 }
+.filters input, .filters select { padding:9px 11px; font-size:15px; border-radius:10px }
+.filters .check { font-size:14px; color:var(--text); align-items:center; padding-bottom:8px }
+.filters .check input { width:18px; height:18px; margin:0 }
+@media (max-width:640px) { .filters { grid-template-columns:1fr 1fr } .filters label:first-child { grid-column:1 / -1 } }
+.chips { display:flex; flex-wrap:wrap; gap:6px }
+.chip { font:500 13px var(--body); color:var(--dim); background:transparent; border:1px solid var(--line); border-radius:99px; padding:6px 12px; cursor:pointer }
+.chip[aria-pressed="true"] { color:var(--night); background:var(--paper); border-color:var(--paper) }
+.chip b { font-weight:700 }
+table.acc th { white-space:nowrap; position:sticky; top:0; background:var(--panel); z-index:1 }
+table.acc th[data-sort] { cursor:pointer; user-select:none } table.acc th[data-sort]:hover { color:var(--text) }
+table.acc th[aria-sort="ascending"]::after { content:" ↑"; color:var(--pulse) } table.acc th[aria-sort="descending"]::after { content:" ↓"; color:var(--pulse) }
+table.acc tbody tr { cursor:pointer } table.acc tbody tr:hover td { background:rgba(255,255,255,.03) }
+table.acc tbody tr.sel td { background:rgba(255,46,136,.08) }
+table.acc td { vertical-align:middle }
+table.acc .who { min-width:190px } table.acc .who b { display:block; font-weight:700 } table.acc .who span { display:block; color:var(--dim); font-size:13px; overflow-wrap:anywhere }
+table.acc .c-kids { min-width:180px }
+@media (max-width:1250px) { table.acc .c-games, table.acc th.h-games { display:none } }
+table.acc input[type=checkbox] { width:18px; height:18px; accent-color:var(--pulse); margin:0 }
+.kids { display:grid; gap:2px; font-size:13px } .kids span { color:var(--dim) }
+.gicons { display:flex; gap:3px; flex-wrap:wrap }
+.mini { display:inline-flex; gap:4px }
+.ic { display:inline-grid; place-items:center; width:32px; height:32px; border-radius:9px; border:1px solid var(--line); color:var(--text); background:transparent; cursor:pointer; text-decoration:none }
+.ic:hover { border-color:var(--text) } .ic svg { width:16px; height:16px } .ic[aria-disabled="true"] { opacity:.3; pointer-events:none }
+.pl { font:500 11px var(--pixel); letter-spacing:.06em; text-transform:uppercase; padding:3px 7px; border-radius:6px; border:1px solid var(--line); white-space:nowrap; display:inline-block }
+.pl.paid { background:var(--paper); color:var(--night); border-color:var(--paper) } .pl.trial, .pl.free { border-color:var(--pulse); color:var(--pulse) }
+.pl.lapsed, .pl.expired { color:var(--bad); border-color:#5a2a33 } .pl.awaiting_parent { background:var(--pulse); color:var(--night); border-color:var(--pulse) }
+.pl.test { color:var(--dim); border-style:dashed }
+.kind { font-size:11px; color:var(--dim); text-transform:uppercase; letter-spacing:.08em; font-family:var(--pixel) }
+.bulk { position:fixed; left:50%; bottom:18px; transform:translateX(-50%); z-index:30; display:flex; flex-wrap:wrap; gap:8px; align-items:center; background:var(--paper); color:var(--night); border-radius:14px; padding:10px 12px 10px 16px; box-shadow:0 10px 40px rgba(0,0,0,.5); max-width:calc(100vw - 24px) }
+.bulk b { font-weight:700; margin-right:6px }
+.bulk .btn.ghost { color:var(--night); box-shadow:inset 0 0 0 1.5px #c9c9d6 }
+@media (max-width:760px) {
+  table.acc thead { display:none }
+  table.acc, table.acc tbody { display:block }
+  table.acc tr { display:grid; grid-template-columns:28px minmax(0,1fr) auto; gap:4px 10px; padding:12px 4px; border-bottom:1px solid var(--line) }
+  table.acc td { border:0; padding:0 }
+  table.acc td.c-sel { grid-row:1 / span 3 } table.acc td.c-who { grid-column:2 } table.acc td.c-plan { grid-column:3; grid-row:1; text-align:right }
+  table.acc td.c-kids, table.acc td.c-src, table.acc td.c-dates { grid-column:2 / -1; font-size:13px }
+  table.acc td.c-games, table.acc td.c-contact { display:none }
+  table.acc td.c-act { grid-column:2 / -1 }
+  table.acc tbody tr:hover td, table.acc tbody tr.sel td { background:none } table.acc tbody tr.sel { background:rgba(255,46,136,.08) }
+  table.acc td.c-src:not(:empty)::before { content:"From "; color:var(--dim) } table.acc td.c-signed::before { content:"Signed up "; color:var(--dim) } table.acc td.c-active::before { content:"Active "; color:var(--dim) }
+  table.acc td.c-signed, table.acc td.c-active { grid-column:auto; display:inline } table.acc td.c-signed { grid-column:2 } table.acc td.c-active { grid-column:3; text-align:right }
+}
+
+/* ---------- Account drawer and dialogs */
+.scrim { position:fixed; inset:0; background:rgba(0,0,0,.55); z-index:39 }
+.drawer { position:fixed; top:0; right:0; bottom:0; width:min(820px,100vw); background:var(--night); border-left:1px solid var(--line); z-index:40; overflow-y:auto; overscroll-behavior:contain; box-shadow:-20px 0 60px rgba(0,0,0,.5) }
+.drawer > header { position:sticky; top:0; z-index:2; background:rgba(11,11,16,.96); backdrop-filter:blur(8px); border-bottom:1px solid var(--line); padding:14px 20px; display:flex; gap:12px; align-items:center }
+.drawer > header h2 { font-size:clamp(20px,3vw,26px); overflow-wrap:anywhere }
+.drawer > header .x { margin-left:auto }
+.drawer .body { padding:18px 20px 60px; display:grid; gap:16px }
+.kv { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:10px 18px; margin:0 }
+.kv div { display:grid; gap:1px; min-width:0 } .kv dt { font-size:12px; color:var(--dim) } .kv dd { margin:0; font-size:15px; overflow-wrap:anywhere }
+.actions { display:flex; flex-wrap:wrap; gap:8px }
+.actions .btn svg { width:16px; height:16px }
+.pending { display:flex; flex-wrap:wrap; gap:8px; align-items:center; padding:10px 12px; border:1px dashed var(--pulse); border-radius:12px; font-size:14px }
+.child { background:var(--deep); border:1px solid var(--line); border-radius:14px; padding:14px 16px; display:grid; gap:10px }
+.child h4 { margin:0; font:700 16px var(--display) }
+.tl { display:grid; gap:0; font-size:14px } .tl .d { font:500 11px var(--pixel); color:var(--dim); letter-spacing:.08em; text-transform:uppercase; padding:10px 0 4px }
+.tl .e { display:grid; grid-template-columns:52px minmax(0,1fr); gap:10px; padding:4px 0; border-bottom:1px solid var(--line) } .tl .e time { color:var(--dim); font-size:12px; font-family:var(--pixel) }
+.log { display:grid; gap:8px } .log > div { border:1px solid var(--line); border-radius:12px; padding:10px 12px; display:grid; gap:4px; font-size:14px }
+.log .h { display:flex; flex-wrap:wrap; gap:8px; align-items:center; color:var(--dim); font-size:13px }
+.log pre { white-space:pre-wrap; font:inherit; margin:0; color:var(--text) }
+.log details summary { cursor:pointer; color:var(--dim); font-size:13px }
+dialog.modal { background:var(--night); color:var(--text); border:1px solid var(--line); border-radius:18px; padding:0; width:min(680px,calc(100vw - 24px)); max-height:calc(100vh - 40px) }
+dialog.modal::backdrop { background:rgba(0,0,0,.6) }
+dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
+.recips { max-height:160px; overflow:auto; font-size:13px; color:var(--dim); border:1px solid var(--line); border-radius:10px; padding:8px 10px }
+.walist { display:grid; gap:6px; max-height:55vh; overflow:auto }
+.walist > div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:6px 0 }
+.hintline { font-size:12px; color:var(--dim) }
 </style>
 </head>
 <body class="studio">
-<main class="wrap stack">
+<main class="shell gated" id="shell">
   <section id="gate" class="narrow stack">
     <h1>Admin</h1>
     <form id="gateform" class="card"><label>Admin token <input name="t" type="password" autocomplete="off" required></label><p class="err" id="ge"></p><button class="btn" type="submit">Open</button></form>
   </section>
-  <section id="board" class="stack" hidden>
-    <div class="row" style="justify-content:space-between">
-      <div class="row"><h1>MindsPlay numbers</h1><a class="btn ghost small" href="classes.html">School classes</a></div>
-      <div class="row"><select id="game" style="width:auto" aria-label="Game"><option value="">All games</option></select><select id="days" style="width:auto" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select><label class="check small" style="align-items:center"><input type="checkbox" id="withstaff"><span>Include our test accounts</span></label><button class="btn ghost small" id="refresh" type="button">Refresh</button></div>
+
+  <nav class="side" id="side" aria-label="Admin sections" hidden>
+    <a href="#overview" data-tab="overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Overview</a>
+    <a href="#accounts" data-tab="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>Accounts<span class="badge" id="nb-acc" hidden></span></a>
+    <a href="#schools" data-tab="schools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v10h14V10M10 20v-5h4v5"/></svg>Schools &amp; classes</a>
+    <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages<span class="badge" id="nb-msg" hidden></span></a>
+    <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; staff</a>
+    <div class="foot"><span id="whoami"></span><button class="btn ghost small" type="button" id="signout">Close admin</button></div>
+  </nav>
+
+  <!-- ================================================================ OVERVIEW -->
+  <section class="view" id="v-overview" hidden>
+    <div class="vhead">
+      <h1>Overview</h1>
+      <div class="row"><select id="game" class="compact" aria-label="Game"><option value="">All games</option></select><select id="days" class="compact" aria-label="Period"><option value="7">Last 7 days</option><option value="30" selected>Last 30 days</option><option value="90">Last 90 days</option><option value="365">Last year</option></select><label class="check small" style="align-items:center"><input type="checkbox" id="withstaff"><span>Include our test accounts</span></label><button class="btn ghost small" id="refresh" type="button">Refresh</button></div>
     </div>
     <p class="small muted" id="scope"></p>
     <div class="stats" id="top"></div>
+
+    <div class="grid2">
+      <div class="card"><div class="row" style="justify-content:space-between"><h3>Recent sign-ups</h3><a class="small" href="#accounts">All accounts →</a></div>
+        <p class="small muted">Newest parent and player accounts, without our test accounts. Tap one to see the family and contact them.</p>
+        <div class="feed" id="recentsign"></div></div>
+      <div class="card"><h3>What people did lately</h3>
+        <p class="small muted" id="actnote">Demos, sign-ups, payments and downloads in the last 14 days. Our test browsers and ad-review visits are left out.</p>
+        <div class="feed" id="recentact"></div></div>
+    </div>
 
     <h2 class="sec">Website and free demos</h2>
     <div class="grid2">
@@ -104,24 +232,99 @@ h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spac
     </div>
     <div class="grid2">
       <div class="card"><h3>Signed-in players each day</h3><div class="bars" id="dailybars"></div><p class="small muted" id="dailynote"></p><p class="small muted" id="platforms"></p></div>
-      <div class="card"><h3>Learning</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="learning"></div><p class="small muted">Hardest skills (lowest % right, 10+ answers)</p><div class="scroll"><table><tbody id="hardest"></tbody></table></div></div>
+      <div class="card"><h3>Skills practised</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="learning"></div><p class="small muted">Hardest skills (lowest % right, 10+ answers)</p><div class="scroll"><table><tbody id="hardest"></tbody></table></div></div>
     </div>
 
-    <h2 class="sec">Families, money and schools</h2>
+    <h2 class="sec">Families and money</h2>
     <div class="grid2">
       <div class="card"><h3>Money</h3><div class="stats" style="grid-template-columns:1fr 1fr" id="money"></div><div class="scroll"><table><thead><tr><th>Plan</th><th>Method</th><th>Paid for</th><th class="num">Payments</th><th class="num">Amount</th></tr></thead><tbody id="byplan"></tbody></table></div></div>
       <div class="card"><h3>How parents heard about us</h3><p class="small muted">What the parent’s sign-up link said, for accounts made in the period.</p><div class="scroll"><table><tbody id="sources"></tbody></table></div></div>
     </div>
-    <div class="card"><h3>Schools</h3><div class="scroll"><table><thead><tr><th>School</th><th>Town</th><th class="num">Children</th><th class="num">Active this week</th><th>Pilot until</th></tr></thead><tbody id="schools"></tbody></table></div></div>
-    <div class="card"><h3>School emails</h3>
-      <p class="small muted">Each school’s own email, sent from hello@mindsplaystudiogh.com with replies to hello@. Preview it, send yourself a test, then send. A school gets its email once unless you choose Send again. Load or update the emails with social/school-outreach/load_outreach.py.</p>
-      <label style="max-width:360px">Send tests to <input id="testto" type="email" autocomplete="off" placeholder="your email"></label>
-      <p class="small muted" id="outsum"></p>
-      <div class="scroll"><table><thead><tr><th>School</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody id="outreach"></tbody></table></div></div>
+    <div class="card"><h3>Schools with children</h3><div class="scroll"><table><thead><tr><th>School</th><th>Town</th><th class="num">Children</th><th class="num">Active this week</th><th>Free until</th></tr></thead><tbody id="schools"></tbody></table></div></div>
+  </section>
+
+  <!-- ================================================================ ACCOUNTS -->
+  <section class="view" id="v-accounts" hidden>
+    <div class="vhead">
+      <h1>Accounts</h1>
+      <div class="row"><button class="btn ghost small" type="button" id="accexport">Export these to CSV</button><button class="btn ghost small" type="button" id="accrefresh">Refresh</button></div>
+    </div>
+    <div class="chips" id="quick" role="group" aria-label="Quick lists"></div>
+    <div class="card" style="padding:16px">
+      <div class="filters">
+        <label>Search <input id="q" type="search" placeholder="Name, email, phone, child, school, class code, ad tag" autocomplete="off"></label>
+        <label>Type <select id="fkind"><option value="">Everyone</option><option value="parent">Parents</option><option value="player">Players (self sign-up)</option><option value="pupil">School pupils, no parent</option></select></label>
+        <label>Signed up from <input id="ffrom" type="date"></label>
+        <label>to <input id="fto" type="date"></label>
+        <label>Came from <select id="fsrc"><option value="">Anywhere</option></select></label>
+        <label>Children <select id="fkids"><option value="">Any</option><option value="yes">Has children</option><option value="no">No children yet</option><option value="notplayed">Children not played yet</option></select></label>
+        <label>Plan <select id="fplan"><option value="">Any</option><option value="paying">Paying now</option><option value="everpaid">Ever paid</option><option value="never">Never paid (free)</option><option value="trial">In free week</option><option value="lapsed">Lapsed / expired</option><option value="awaiting_parent">Waiting for a parent</option></select></label>
+        <label>Contacted <select id="fcontact"><option value="">Any</option><option value="no">Not contacted yet</option><option value="yes">Contacted</option></select></label>
+        <label class="check"><input type="checkbox" id="fhide" checked><span>Hide our test accounts</span></label>
+      </div>
+    </div>
+    <div class="row" style="justify-content:space-between"><p class="small muted" id="acccount"></p><label class="check small" style="align-items:center"><input type="checkbox" id="selall"><span>Select all shown</span></label></div>
+    <div class="card" style="padding:0;overflow:hidden"><div class="scroll" style="max-height:none">
+      <table class="acc"><thead><tr><th style="width:30px"></th><th data-sort="name">Name · email · phone</th><th data-sort="kids">Children · school · class</th><th class="h-games">Games</th><th data-sort="src">Came from</th><th data-sort="plan">Plan</th><th data-sort="created_at">Signed up</th><th data-sort="last_activity">Last active</th><th data-sort="last_contact">Contacted</th><th></th></tr></thead>
+      <tbody id="acctable"></tbody></table></div></div>
+    <div class="row"><button class="btn ghost small" type="button" id="accmore" hidden>Show more</button></div>
+  </section>
+
+  <!-- ================================================================ SCHOOLS -->
+  <section class="view" id="v-schools" hidden>
+    <div class="vhead"><h1>Schools &amp; classes</h1><div class="row"><a class="btn small" href="classes.html">Class lists and take-home slips</a></div></div>
+    <div class="card"><h3>Classes</h3>
+      <p class="small muted">Every class code, with how many pupils it has, how many a parent has linked, and who played this week. Open “Class lists and take-home slips” to register a whole class or print slips.</p>
+      <label style="max-width:360px">Find <input id="clq" type="search" placeholder="School, town or class code" autocomplete="off"></label>
+      <div class="scroll" style="max-height:520px"><table><thead><tr><th>School</th><th>Class</th><th>Code</th><th class="num">Pupils</th><th class="num">Parent linked</th><th class="num">Played this week</th><th>Covered until</th></tr></thead><tbody id="classlist"></tbody></table></div></div>
+    <div class="grid2">
+      <form class="card" id="schoolform"><h3>Add or update a school</h3>
+        <p class="small muted">Free-until schools play free until the date. Partner schools earn 5% of their parents’ payments. Pick a school below to fill this in.</p>
+        <label>School ID <span class="hint">Leave empty to add a new school.</span><input name="id"></label>
+        <div class="grid2"><label>Name <input name="name" required></label><label>Town <input name="town" required></label></div>
+        <div class="grid2"><label>Region <input name="region"></label><label>Free until <input name="pilot_until" type="date"></label></div>
+        <label class="check"><input type="checkbox" name="partner"><span>Partner school (5% share)</span></label>
+        <p class="err" id="se"></p><div class="row"><button class="btn small" type="submit">Save school</button><button class="btn ghost small" type="reset">Clear</button></div>
+      </form>
+      <div class="card"><h3>Partner school shares</h3><p class="small muted">Payments in the last month from parents whose first child is at a partner school.</p><div class="scroll"><table><thead><tr><th>School</th><th class="num">Paid in</th><th class="num">5% share</th></tr></thead><tbody id="shares"></tbody></table></div></div>
+    </div>
+    <div class="card"><h3>All schools</h3>
+      <label style="max-width:360px">Find <input id="scq" type="search" placeholder="School or town" autocomplete="off"></label>
+      <div class="scroll" style="max-height:520px"><table><thead><tr><th>School</th><th>Town</th><th>Region</th><th>Partner</th><th>Free until</th><th>Checked</th><th></th></tr></thead><tbody id="schoollist"></tbody></table></div></div>
+  </section>
+
+  <!-- ================================================================ MESSAGES -->
+  <section class="view" id="v-messages" hidden>
+    <div class="vhead"><h1>Messages</h1><div class="row"><button class="btn ghost small" type="button" id="msgrefresh">Refresh</button></div></div>
     <div class="grid2">
       <div class="card"><h3>Reminders to send</h3><p class="small muted">Parents without email reminders. Tap to WhatsApp them, then mark sent.</p><div id="reminders" class="stack" style="gap:8px"></div></div>
+      <div class="card"><h3>Message templates</h3>
+        <p class="small muted">Used on each account and for bulk emails. <code>{first}</code> is the parent’s first name, <code>{child}</code> the first child’s name, <code>{children}</code> all of them, <code>{link}</code> their account page. Edit the words before sending.</p>
+        <div id="tpllist" class="log"></div></div>
+    </div>
+    <div class="card"><h3>Contact history</h3>
+      <p class="small muted">Every email the API sent to a family, and every WhatsApp, text and call staff marked as done. Tap a name to open the account.</p>
+      <div class="row"><select id="chf" class="compact" aria-label="Channel"><option value="">All channels</option><option value="email">Email (sent by MindsPlay)</option><option value="whatsapp">WhatsApp</option><option value="sms">Text</option><option value="call">Call</option><option value="email_app">Email (own app)</option></select></div>
+      <div class="scroll" style="max-height:560px"><table><thead><tr><th>When</th><th>Account</th><th>How</th><th>Message</th><th>By</th></tr></thead><tbody id="contacts"></tbody></table></div></div>
+    <div class="card"><h3>School emails</h3>
+      <p class="small muted">Each school’s own email, sent from hello@mindsplaystudiogh.com with replies to hello@. Preview it, send yourself a test, then send. A school gets its email once unless you choose Send again. Load or update the emails with social/school-outreach/load_outreach.py.</p>
+      <p class="small muted">Tests go to the address in Settings (<span id="testtoshow">not set</span>).</p>
+      <p class="small muted" id="outsum"></p>
+      <div class="scroll"><table><thead><tr><th>School</th><th>Email</th><th>Status</th><th></th></tr></thead><tbody id="outreach"></tbody></table></div></div>
+  </section>
+
+  <!-- ================================================================ SETTINGS -->
+  <section class="view" id="v-settings" hidden>
+    <div class="vhead"><h1>Settings &amp; staff</h1></div>
+    <div class="grid2">
+      <form class="card" id="meform"><h3>You</h3>
+        <p class="small muted">The admin login is shared, so notes and messages are signed with the name you give here (kept on this browser only).</p>
+        <label>Your name <input name="me" autocomplete="off" placeholder="e.g. Triumph"></label>
+        <label>Send test emails to <input name="testto" type="email" autocomplete="off" placeholder="your email"></label>
+        <button class="btn small" type="submit" style="justify-self:start">Save</button>
+      </form>
       <div class="card" id="staffcard"><h3>Our test accounts</h3>
-        <p class="small muted">Accounts and browsers marked here are left out of every number above unless “Include our test accounts” is ticked. Mark each phone or laptop you test on.</p>
+        <p class="small muted">Accounts and browsers marked here are left out of the numbers and hidden in Accounts unless you choose to see them. Mark each phone or laptop you test on.</p>
         <div class="row"><button class="btn small" type="button" id="markme">Mark this browser as ours</button><span class="small muted" id="meid"></span></div>
         <form id="staffform" class="row" style="align-items:end"><label style="flex:1">Parent account email <input name="email" type="email" autocomplete="off" required></label><button class="btn ghost small" type="submit">Mark as test</button></form>
         <p class="err" id="sfe"></p>
@@ -130,58 +333,200 @@ h2.sec { font-size:20px; margin:18px 0 -4px; color:var(--dim, #bbb); letter-spac
     </div>
     <div class="grid2">
       <form class="card" id="resetform"><h3>Password reset link</h3>
-        <p class="small muted">For a parent who forgot their password and didn’t get the email. The link works once, for 24 hours. Send it only to the parent who owns the account.</p>
+        <p class="small muted">For a parent who forgot their password and didn’t get the email. The link works once, for 24 hours. Send it only to the parent who owns the account. You can also make one from the account itself.</p>
         <label>Parent’s email <input name="email" type="email" autocomplete="off" required></label>
         <p class="err" id="rle"></p><button class="btn small" type="submit" style="justify-self:start">Make reset link</button>
         <div id="resetout" class="stack" style="gap:8px" hidden></div>
       </form>
-      <form class="card" id="schoolform"><h3>Add or update a school</h3>
-        <p class="small muted">Pilot schools play free until the date. Partner schools earn 5% of their parents’ payments.</p>
-        <label>School ID <span class="hint">Leave empty to add a new school. Find IDs in the schools CSV.</span><input name="id"></label>
-        <div class="grid2"><label>Name <input name="name" required></label><label>Town <input name="town" required></label></div>
-        <div class="grid2"><label>Region <input name="region"></label><label>Pilot until <input name="pilot_until" type="date"></label></div>
-        <label class="check"><input type="checkbox" name="partner"><span>Partner school (5% share)</span></label>
-        <p class="err" id="se"></p><button class="btn small" type="submit" style="justify-self:start">Save school</button>
-      </form>
+      <div class="card"><h3>Download CSV</h3><p class="small muted">Whole tables, including test accounts.</p><div class="row" id="csv"></div></div>
     </div>
-    <div class="card"><h3>Partner school shares</h3><div class="scroll"><table><thead><tr><th>School</th><th class="num">Paid in</th><th class="num">5% share</th></tr></thead><tbody id="shares"></tbody></table></div>
-      <h3>Download CSV</h3><div class="row" id="csv"></div></div>
+    <div class="card"><h3>Competitions</h3>
+      <p class="small muted">Shown on players’ dashboards while they run.</p>
+      <div class="scroll"><table><thead><tr><th>Title</th><th>Game</th><th>Runs</th><th>Ages</th><th></th></tr></thead><tbody id="comps"></tbody></table></div>
+      <form id="compform" class="stack" style="border-top:1px solid var(--line);padding-top:14px">
+        <div class="grid2"><label>Title <input name="title" required maxlength="80"></label><label>Game <select name="game_id" id="compgame"><option value="">Any game</option></select></label></div>
+        <label>Details <input name="details" maxlength="400"></label>
+        <div class="grid2"><label>Starts <input name="starts_at" type="date" required></label><label>Ends <input name="ends_at" type="date" required></label></div>
+        <div class="grid2"><label>Ages from <input name="ages_min" type="number" min="3" max="99"></label><label>Ages to <input name="ages_max" type="number" min="3" max="99"></label></div>
+        <p class="err" id="cfe"></p><button class="btn small" type="submit" style="justify-self:start">Add competition</button>
+      </form></div>
   </section>
 </main>
+
+<!-- Account drawer -->
+<div class="scrim" id="scrim" hidden></div>
+<aside class="drawer" id="drawer" hidden aria-labelledby="dtitle" role="dialog" aria-modal="true">
+  <header><div><div class="kind" id="dkind"></div><h2 id="dtitle"></h2></div><button class="btn ghost small x" type="button" id="dclose">Close</button></header>
+  <div class="body" id="dbody"></div>
+</aside>
+
+<!-- Bulk email -->
+<dialog class="modal" id="bulkmail"><form method="dialog" id="bulkform">
+  <h2 style="font-size:22px">Email <span id="bmcount"></span></h2>
+  <p class="small muted" id="bmnote"></p>
+  <div class="recips" id="bmrecips"></div>
+  <label>Template <select name="tpl" id="bmtpl"></select></label>
+  <label>Subject <input name="subject" id="bmsubject" maxlength="150" required></label>
+  <label>Message <textarea name="text" id="bmtext" required></textarea></label>
+  <p class="hintline">Each family gets their own copy with their names filled in. Sent from hello@mindsplaystudiogh.com; replies go to hello@.</p>
+  <p class="err" id="bme"></p>
+  <div class="row"><button class="btn small" type="button" id="bmsend">Send</button><button class="btn ghost small" type="button" id="bmtest">Send me a test</button><button class="btn ghost small" value="cancel" formnovalidate>Cancel</button></div>
+</form></dialog>
+
+<!-- Bulk WhatsApp, one by one -->
+<dialog class="modal" id="bulkwa"><div>
+  <h2 style="font-size:22px">WhatsApp one by one</h2>
+  <p class="small muted">WhatsApp can’t message many people at once from a link. Open each chat, send, then mark it done so it shows in their contact history.</p>
+  <label>Template <select id="bwtpl"></select></label>
+  <label>Message <textarea id="bwtext" style="min-height:110px"></textarea></label>
+  <div class="walist" id="bwlist"></div>
+  <div class="row"><button class="btn ghost small" type="button" id="bwclose">Close</button></div>
+</div></dialog>
+
 <script src="app.js"></script>
 <script>
-topBar('<a href="classes.html">School classes</a><a href="account.html">Parent view</a>', 'Admin');
+topBar('<a href="classes.html" class="hide-sm">School classes</a><a href="account.html" class="hide-sm">Parent view</a>', 'Admin');
 let token = sessionStorage.getItem('xed.admin');
 const get = p => api(p, { admin: token });
+const post = (p, body, method = 'POST') => api(p, { method, admin: token, body });
 const n = v => (v ?? 0).toLocaleString('en-GH');
 const pct = (a, b) => b && a <= b ? Math.round(100 * a / b) + '%' : '—';
+const SITE = 'https://mindsplaystudiogh.com';
+const ME = () => localStorage.getItem('xed.admin.me') || '';
+const TESTTO = () => localStorage.getItem('xed.admin.testto') || '';
 
+// ---------- Small helpers
+const ago = iso => {
+  if (!iso) return '—';
+  const s = (Date.now() - Date.parse(iso)) / 1000;
+  if (s < 0) return day(iso);
+  if (s < 60) return 'just now'; if (s < 3600) return Math.round(s / 60) + ' min ago'; if (s < 86400) return Math.round(s / 3600) + ' h ago';
+  if (s < 86400 * 7) return Math.round(s / 86400) + ' d ago';
+  return day(iso);
+};
+const dt = iso => iso ? new Date(iso).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }) : '—';
+/** A phone number for wa.me, sms: and tel: links, in international form without the plus. Ghana numbers like 054… become 23354…. */
+function intl(phone) {
+  let d = String(phone || '').trim();
+  const plus = d.startsWith('+');
+  d = d.replace(/\D/g, '').replace(/^00/, '');
+  if (!d) return '';
+  if (plus || d.startsWith('233')) return d;
+  if (d.length === 10 && d.startsWith('0')) return '233' + d.slice(1);
+  if (d.length === 9) return '233' + d;
+  return d;
+}
+const waLink = (ph, text) => `https://wa.me/${intl(ph)}${text ? '?text=' + encodeURIComponent(text) : ''}`;
+const smsLink = (ph, text) => `sms:+${intl(ph)}${text ? '?&body=' + encodeURIComponent(text) : ''}`;
+const telLink = ph => `tel:+${intl(ph)}`;
+const mailLink = (to, subject, text) => `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject || 'MindsPlay')}&body=${encodeURIComponent(text || '')}`;
+const ICON = {
+  wa: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.4.1-.2 0-.3 0-.4l-.8-1.8c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.2-.2-.4-.3z"/></svg>',
+  sms: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+  call: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/></svg>',
+  mail: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 6-10 7L2 6"/></svg>',
+  send: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13M22 2l-7 20-4-9-9-4z"/></svg>',
+};
+const CH = { email: 'Email (sent by MindsPlay)', whatsapp: 'WhatsApp', sms: 'Text', call: 'Call', email_app: 'Email (own app)', other: 'Other' };
+const PLAN = { paid: 'Paid', trial: 'Free week', free: 'Free Christmas', lapsed: 'Lapsed', expired: 'Expired', awaiting_parent: 'Waiting for parent', no_parent: 'No parent yet' };
+const KIND = { parent: 'Parent', player: 'Player', pupil: 'School pupil' };
+
+// ---------- Message templates. Public wording: "educational games", never "learning games" or "pilot".
+const TPL = {
+  welcome: { name: 'Welcome / help setting up', subject: 'Welcome to MindsPlay: can we help you set up?',
+    text: 'Hi {first},\n\nThis is the MindsPlay team. Thank you for signing up! If you’d like help adding {child} to your account (their school, class and a picture PIN), just reply to this message and we’ll walk you through it.\n\nYour account: {link}\n\nEvery MindsPlay game is free for your child from 14 December to 4 January.' },
+  not_played: { name: 'Your child hasn’t played yet', subject: '{child} hasn’t started playing yet',
+    text: 'Hi {first},\n\nWe noticed {child} hasn’t started playing yet. To play, {child} needs their class code and picture PIN, which you’ll find in your account: {link}\n\nIf anything isn’t working, reply to this message and we’ll help you get started.' },
+  free_period: { name: 'Free this Christmas reminder', subject: 'Our games are free this Christmas',
+    text: 'Hi {first},\n\nA reminder from MindsPlay: every one of our educational games is free for {children} from 14 December 2026 to 4 January 2027, with no ads and nothing to buy.\n\nSee how to start: {link}\n\nQuestions? Reply to this message or WhatsApp us on +233 54 419 8026.' },
+  survey: { name: 'Survey: 4 more free months', subject: '4 more free months of MindsPlay for {child}',
+    text: 'Hi {first},\n\nThank you for playing MindsPlay this holiday! Answer a few short surveys and one short interview, and {children} can keep playing free for 4 more months after 4 January.\n\nReply to this message to take part and we’ll send you the first survey.' },
+  custom: { name: 'Write my own', subject: 'A message from MindsPlay', text: 'Hi {first},\n\n' },
+};
+const tplOptions = (sel = 'welcome') => Object.entries(TPL).map(([k, t]) => `<option value="${k}"${k === sel ? ' selected' : ''}>${esc(t.name)}</option>`).join('');
+/** Fills a template for one account, like the API does for emails it sends. */
+function fill(text, a) {
+  const first = a.kind === 'parent' ? (a.name || '').trim().split(/\s+/)[0] || 'there' : 'there';
+  const kids = (a.children || []).map(c => c.first_name).filter(Boolean);
+  const child = kids[0] || 'your child';
+  const children = kids.length > 1 ? kids.slice(0, -1).join(', ') + ' and ' + kids[kids.length - 1] : child;
+  return String(text).replaceAll('{first}', first).replaceAll('{child}', child).replaceAll('{children}', children).replaceAll('{link}', SITE + '/account.html');
+}
+
+// ======================================================================== shell, tabs and sign-in
+const TABS = ['overview', 'accounts', 'schools', 'messages', 'settings'];
+const loaded = {};
+let current = null;
+function route() {
+  const h = location.hash.slice(1);
+  const [tab, arg] = h.split('/');
+  const t = TABS.includes(tab) ? tab : tab === 'account' ? 'accounts' : 'overview';
+  showTab(t);
+  if (tab === 'account' && arg) openAccount(arg, false); else closeDrawer(false);
+}
+function showTab(t) {
+  if (current && current !== t) window.scrollTo(0, 0);
+  current = t;
+  for (const x of TABS) $('#v-' + x).hidden = x !== t;
+  $$('#side a').forEach(a => a.dataset.tab === t ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  if (!loaded[t]) { loaded[t] = true; LOADERS[t]().catch(e => { loaded[t] = false; toast(e.message); }); }
+}
+window.addEventListener('hashchange', route);
+async function boot() {
+  await get('/v1/admin/staff');   // checks the token
+  $('#gate').hidden = true; $('#side').hidden = false; $('#shell').classList.remove('gated');
+  $('#whoami').textContent = ME() ? 'Signed as ' + ME() : 'Add your name in Settings';
+  catalogue = (await api('/v1/games')).games;
+  route();
+  badges();
+}
 $('#gateform').addEventListener('submit', e => {
   e.preventDefault();
   token = new FormData(e.target).get('t');
-  busy(e.submitter, $('#ge'), async () => { await load(); sessionStorage.setItem('xed.admin', token); });
+  busy(e.submitter, $('#ge'), async () => { await boot(); sessionStorage.setItem('xed.admin', token); });
 });
-for (const id of ['#days', '#game', '#withstaff']) $(id).addEventListener('change', () => load());
-$('#refresh').addEventListener('click', () => load());
-let gameRows = [], editing = null;
+$('#signout').addEventListener('click', () => { sessionStorage.removeItem('xed.admin'); location.hash = ''; location.reload(); });
+async function badges() {
+  try { const r = await get('/v1/admin/reminders'); $('#nb-msg').textContent = r.reminders.length; $('#nb-msg').hidden = !r.reminders.length; } catch {}
+}
+
+let catalogue = [], gameRows = [], editing = null;
 const STATUS = { live: 'Live', beta: 'Beta', coming_soon: 'Coming soon', retired: 'Retired' }, PRICE = { paid: 'Paid', free: 'Free', tbd: 'Not decided' };
-const gname = id => { const g = gameRows.find(x => x.id === id); return g ? `<span class="gname">${gameIcon(g, 22)}${esc(g.name)}</span>` : esc(id || '—'); };
+const gameOf = id => gameRows.find(x => x.id === id) || catalogue.find(x => x.id === id);
+const gname = id => { const g = gameOf(id); return g ? `<span class="gname">${gameIcon(g, 22)}${esc(g.name)}</span>` : esc(id || '—'); };
+const gicons = ids => `<span class="gicons">${ids.map(id => { const g = gameOf(id); return g ? `<span title="${esc(g.name)}">${gameIcon(g, 22)}</span>` : `<span class="small muted">${esc(id)}</span>`; }).join('')}</span>`;
 const stats = (el, rows) => { $(el).innerHTML = rows.map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join(''); };
 const empty = (cols, text) => `<tr><td class="muted" colspan="${cols}">${text}</td></tr>`;
 const BANDS = ['#5b6b8c', '#4CB7E8', '#2E9E57', '#F5B700', '#FF6F59'];
 const PAGE = { 'index.html': 'Home', 'signup.html': 'Sign-up', 'player.html': 'Players’ page', 'terms.html': 'Terms', 'play.html': 'Xed demo', 'download.html': 'Xed download' };
-const pageName = p => PAGE[p] || p.replace(/\.html$/, '').replace(/-play$/, ' demo').replace(/-download$/, ' download').replace(/-skills$/, ' skills').replace(/^\w/, c => c.toUpperCase());
+const pageName = p => PAGE[p] || String(p || '').replace(/\.html$/, '').replace(/-play$/, ' demo').replace(/-download$/, ' download').replace(/-skills$/, ' skills').replace(/^\w/, c => c.toUpperCase());
 const FEEL = { too_hard: 'Too hard', too_easy: 'Too easy', boring: 'Boring', confusing: 'Confusing' };
 
-async function load() {
+// ======================================================================== OVERVIEW
+for (const id of ['#days', '#game', '#withstaff']) $(id).addEventListener('change', () => loadOverview());
+$('#refresh').addEventListener('click', e => busy(e.target, null, loadOverview));
+
+const EV = {
+  demo_start: f => `started the ${gn(f.game_id)} demo`, demo_end: f => `finished a ${gn(f.game_id)} demo${secs(f.detail)}`, demo_leave: f => `left the ${gn(f.game_id)} demo${secs(f.detail)}`,
+  demo_signup_click: f => `pressed “Unlock the full game” in ${gn(f.game_id)}`, demo_enjoy: f => `said ${/^yes/.test(f.detail) ? 'they enjoyed' : 'they didn’t enjoy'} ${gn(f.game_id)}`,
+  demo_rate: f => `rated ${gn(f.game_id)} ${String(f.detail || '').split(':')[0]}★`, download: f => `downloaded ${esc(f.detail || '')}`, signup_done: () => 'made an account',
+  pay_view: () => 'opened the payment page', hype: f => `tapped “Hype it” on ${gn(f.game_id)}`, play_load_fail: f => `couldn’t load the ${gn(f.game_id)} demo`,
+  page_view: f => `opened ${esc(pageName(f.detail))}`, signup_view: f => `opened sign-up${f.detail ? ` <span class="muted">(${esc(f.detail)})</span>` : ''}`, play_load_start: f => `pressed Play on ${gn(f.game_id)}`,
+  play_loaded: f => `${gn(f.game_id)} demo loaded${f.detail ? ' in ' + esc(f.detail) + ' s' : ''}`, play_load_quit: f => `gave up loading ${gn(f.game_id)}`, demo_again: f => `played ${gn(f.game_id)} again`,
+  demo_prompt: f => `saw the sign-up prompt in ${gn(f.game_id)}`, demo_signin_click: f => `pressed “I have a class code” in ${gn(f.game_id)}`, demo_download_click: f => `pressed download in ${gn(f.game_id)}`,
+};
+const gn = id => esc(gameOf(id)?.name || id || 'a');
+const secs = d => { const m = String(d || '').match(/,(\d+)s/); return m ? ` (${Math.round(m[1] / 60 * 10) / 10} min)` : ''; };
+const evText = f => (EV[f.type] || (x => esc(x.type)))(f);
+
+async function loadOverview() {
   const g = $('#game').value, q = 'days=' + $('#days').value + ($('#withstaff').checked ? '&staff=1' : '');
-  const [m, gs] = await Promise.all([get('/v1/admin/metrics?' + q + (g ? '&game=' + g : '')), get('/v1/admin/games?' + q)]);
-  $('#gate').hidden = true; $('#board').hidden = false;
+  const [m, gs, rc] = await Promise.all([get('/v1/admin/metrics?' + q + (g ? '&game=' + g : '')), get('/v1/admin/games?' + q), get('/v1/admin/recent' + ($('#withstaff').checked ? '?staff=1' : ''))]);
   gameRows = gs.games;
   if ($('#game').options.length === 1) $('#game').insertAdjacentHTML('beforeend', gameRows.map(r => `<option value="${r.id}">${esc(r.name)}</option>`).join(''));
   const P = m.parents, C = m.children, J = m.journey, W = m.players_self;
-  const gn = g ? gameRows.find(x => x.id === g)?.name : null;
-  $('#scope').textContent = (gn ? `${gn} only (website steps: people who opened or played ${gn}). ` : 'All games. ') +
+  const gnm = g ? gameRows.find(x => x.id === g)?.name : null;
+  $('#scope').textContent = (gnm ? `${gnm} only (website steps: people who opened or played ${gnm}). ` : 'All games. ') +
     (m.staff_included ? 'Including our test accounts.' : `Leaving out our test accounts (${n(m.staff.parents)} accounts, ${n(m.staff.browsers)} browsers).`) +
     ` Updated ${new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}; refreshes every 2 minutes while this tab is open.`;
   stats('#top', [
@@ -189,13 +534,24 @@ async function load() {
     [n(J.visited), 'website visitors'], [n(J.played), 'played a demo'], [n(J.all_parents + J.all_players), 'accounts made (parents + players)'], [n(W.waiting_now), 'children waiting for a parent'],
   ]);
 
+  // ---------- Recent sign-ups and activity
+  $('#recentsign').innerHTML = rc.signups.map(s => `<button type="button" data-open="${esc(s.id)}"><span><b>${esc(s.name)}</b> <span class="kind">${KIND[s.kind]}</span>${s.staff ? ' <span class="pl test">test</span>' : ''}</span><span class="when">${ago(s.created_at)}</span>
+    <span class="sub">${[s.email, s.phone, s.kind === 'parent' ? (s.children ? s.children + (s.children === 1 ? ' child' : ' children') : 'no child added yet') : '', s.src ? 'from ' + s.src : s.tag ? 'tag ' + s.tag : ''].filter(Boolean).map(esc).join(' · ')}</span></button>`).join('') || '<p class="muted">No accounts yet.</p>';
+  $('#recentact').innerHTML = rc.activity.map(f => {
+    const who = f.parent_name || f.child_name, id = f.parent_id || f.child_id;
+    const label = who ? `<b>${esc(who)}</b>` : `<span class="muted">Visitor ${esc(f.anon.slice(0, 4))}</span>`;
+    return `<${id ? `button type="button" data-open="${esc(id)}"` : 'div'}><span>${label} ${evText(f)}</span><span class="when">${ago(f.at)}</span>${f.src ? `<span class="sub">came from ${esc(f.src)}</span>` : ''}</${id ? 'button' : 'div'}>`;
+  }).join('') || '<p class="muted">Nothing in the last 14 days.</p>';
+  const rb = rc.review_bursts.reduce((s, r) => s + r.browsers, 0);
+  $('#actnote').textContent = `Demos, sign-ups, payments and downloads in the last 14 days, from ${n(rc.visitors)} real visitors. Our test browsers are left out` +
+    (rb ? `, and ${n(rb)} ad-review visits (bursts of 8 or more new browsers in an hour from one link that only opened pages: ${rc.review_bursts.slice(0, 3).map(r => `${r.browsers} from ${r.src}`).join(', ')}).` : '.');
+
   // ---------- Website and demos
   const steps = [['visited', 'Visited the website'], ['pressed_play', 'Pressed Play on a demo'], ['loaded', 'Demo finished loading'], ['played', 'Started playing'],
     ['played_2min', 'Played 2 minutes or more'], ['demo_signup_click', 'Pressed “Unlock the full game”'], ['signup_view', 'Opened sign-up'], ['accounts', 'Made an account'], ['paid', 'Family paid']];
   const J2 = { ...J, accounts: J.accounts_parents + J.accounts_players };
   const jmax = Math.max(1, ...steps.map(([k]) => J2[k] || 0));
   $('#journey').innerHTML = steps.map(([k, l], i) => `<div class="step"><span>${l}${k === 'accounts' ? ` <span class="muted small">(${n(J.accounts_parents)} parents, ${n(J.accounts_players)} players)</span>` : ''}${k === 'paid' ? ` <span class="muted small">(new families only)</span>` : ''}</span><span class="b" style="width:${100 * (J2[k] || 0) / jmax}%"></span><span class="num">${n(J2[k])}</span><span class="pct">${i ? pct(J2[k], J2[steps[i - 1][0]]) : ''}</span></div>`).join('');
-
   const sd = m.site_daily, smax = Math.max(1, ...sd.map(d => Math.max(d.visitors, d.demo_players, d.parents + d.players)));
   $('#sitebars').innerHTML = sd.map(d => `<div data-tip="${day(d.day)}: ${d.visitors} visitors, ${d.demo_players} demo players, ${d.parents} parent and ${d.players} player sign-ups"><i style="height:${100 * d.visitors / smax}%;background:#4CB7E8"></i><i style="height:${100 * d.demo_players / smax}%;background:#2E9E57"></i><i style="height:${100 * (d.parents + d.players) / smax}%;background:#F5B700"></i></div>`).join('');
   const tot = k => sd.reduce((s, d) => s + (d[k] || 0), 0);
@@ -214,13 +570,13 @@ async function load() {
   }).join('') || empty(11, 'No demo play in this period.');
   $('#loads').innerHTML = demos.map(r => `<tr><td>${gname(r.game_id)}</td><td class="num">${n(r.page_visitors)}</td><td class="num">${n(r.pressed)}</td><td class="num">${n(r.pressed_mobile)}</td>
     <td class="num">${n(r.loaded)}${r.pressed ? ` <span class="muted small">${pct(r.loaded, r.pressed)}</span>` : ''}</td><td class="num">${r.load_secs != null ? r.load_secs + ' s' : '—'}</td><td class="num">${n(r.load_failed)}</td><td class="num">${n(r.load_quit)}</td></tr>`).join('') || empty(8, 'Nothing yet.');
-  $('#loaderr').innerHTML = m.load_errors.length ? '<p class="small muted">Load errors: ' + m.load_errors.map(e => `${esc(gameRows.find(x => x.id === e.game_id)?.name || e.game_id)}: “${esc(e.detail)}” ×${e.n}`).join('; ') + '</p>' : '';
+  $('#loaderr').innerHTML = m.load_errors.length ? '<p class="small muted">Load errors: ' + m.load_errors.map(e => `${esc(gameOf(e.game_id)?.name || e.game_id)}: “${esc(e.detail)}” ×${e.n}`).join('; ') + '</p>' : '';
   $('#feedback').innerHTML = m.feedback.map(f => {
     const [a, b] = String(f.detail || '').split(':');
     const said = f.type === 'demo_enjoy' ? 'Didn’t enjoy it' + (b ? ': ' + (FEEL[b] || b) : '') : a + '★' + (b ? ': ' + (FEEL[b] || b) : '');
     return `<tr><td>${gname(f.game_id)}</td><td>${esc(said)}</td><td class="muted small">${day(f.at)}</td></tr>`;
   }).join('') || empty(3, 'No complaints in this period.');
-  $('#campaigns').innerHTML = m.campaigns.map(c => `<tr><td>${esc(c.src)}</td><td class="num">${n(c.people)}</td><td class="num">${n(c.demo)}</td><td class="num">${n(c.signup_view)}</td><td class="num">${n(c.accounts)}</td><td class="num">${n(c.paid)}</td></tr>`).join('') || empty(6, 'Nothing yet. This fills in as people visit from 5 December.');
+  $('#campaigns').innerHTML = m.campaigns.map(c => `<tr><td><a href="#accounts" data-src="${esc(c.src)}">${esc(c.src)}</a></td><td class="num">${n(c.people)}</td><td class="num">${n(c.demo)}</td><td class="num">${n(c.signup_view)}</td><td class="num">${n(c.accounts)}</td><td class="num">${n(c.paid)}</td></tr>`).join('') || empty(6, 'Nothing yet. This fills in as people visit from 5 December.');
   $('#tags').innerHTML = m.signup_tags.map(r => `<tr><td>${esc(r.tag)}</td><td class="num">${n(r.views)}</td><td class="num">${n(r.done)} <span class="muted small">${pct(r.done, r.views)}</span></td></tr>`).join('') || empty(3, 'No sign-up visits in this period.');
   $('#pages').innerHTML = m.pages.map(r => `<tr><td>${esc(pageName(r.page || ''))}</td><td class="num">${n(r.people)}</td><td class="num">${n(r.views)}</td></tr>`).join('') || empty(3, 'Nothing yet. Page visits are counted from 5 December.');
   stats('#waiting', [[n(W.waiting_now), 'waiting now'], [n(W.waiting_3d), 'of this period’s, waiting 3+ days'], [n(W.approved), 'parents said yes (period)'], [W.hours_to_yes != null ? W.hours_to_yes + ' h' : '—', 'average wait for a yes']]);
@@ -233,12 +589,10 @@ async function load() {
   const share = (a, b) => b ? `${n(a)} <span class="muted small">of ${n(b)}</span>` : '—';
   $('#gameplay').innerHTML = gameRows.filter(r => !g || r.id === g).map(r => `<tr><td>${gname(r.id)}</td><td class="num">${n(r.players)}</td><td class="num">${r.minutes_per_player ?? '—'}</td><td class="num">${r.days_per_player ?? '—'}</td>
     <td class="num">${r.sessions ? r.avg_session_min + ' min' : '—'}</td><td class="num">${r.accuracy != null ? r.accuracy + '%' : '—'}</td><td class="num">${n(r.new_players)}</td><td class="num">${share(r.d1, r.d1_of)}</td><td class="num">${share(r.d7, r.d7_of)}</td></tr>`).join('');
-  const TYPE = { world: 'World', level: 'Level', quest: 'Quest', trial: 'Trial', boss: 'Boss', mastered: 'Skill' };
-  const label = r => /^room-/.test(r.code) ? 'Room ' + r.code.slice(5) : r.type === 'level' && /^level-/.test(r.code) ? 'Level ' + r.value : r.type === 'world' && r.value != null ? 'World ' + r.value : TYPE[r.type] + ' ' + String(r.code).replace(/^(world|quest)-/, '');
   const silent = gameRows.filter(r => (!g || r.id === g) && r.players && !m.progress[r.id]);
   $('#progress').innerHTML = Object.entries(m.progress).map(([id, p]) => `<div><h4 style="margin:0 0 6px">${gname(id)} <span class="muted small">${n(p.players)} players</span></h4>
     ${p.only_skills ? '<p class="small muted">This game doesn’t report worlds, levels or quests yet, so these are the skills children mastered.</p>' : ''}
-    <div class="funnel">${p.milestones.map(r => `<div><span>${esc(label(r))}</span><span class="b" style="width:${p.players ? 100 * r.children / p.players : 0}%"></span><span class="num">${n(r.children)}</span></div>`).join('')}</div></div>`).join('')
+    <div class="funnel">${p.milestones.map(r => `<div><span>${esc(msLabel(r))}</span><span class="b" style="width:${p.players ? 100 * r.children / p.players : 0}%"></span><span class="num">${n(r.children)}</span></div>`).join('')}</div></div>`).join('')
     + (silent.length ? `<p class="small muted" style="grid-column:1/-1">${silent.map(r => esc(r.name)).join(', ')} ${silent.length === 1 ? 'doesn’t' : 'don’t'} report progress yet.</p>` : '')
     || '<p class="muted">No signed-in play in this period.</p>';
   const max = Math.max(1, ...m.daily.map(d => d.players));
@@ -248,62 +602,19 @@ async function load() {
   stats('#learning', [[n(m.play.minutes), 'minutes played'], [n(m.play.answers), 'questions answered'], [m.play.accuracy != null ? m.play.accuracy + '%' : '—', 'right answers'], [n(m.play.mastered), 'skills mastered']]);
   $('#hardest').innerHTML = m.hardest_objectives.map(r => `<tr><td>${esc(r.code)}</td><td class="num">${r.pct_correct}%</td><td class="num muted">${n(r.answers)}</td></tr>`).join('') || '<tr><td class="muted">Not enough answers yet.</td></tr>';
 
-  // ---------- Families, money and schools
+  // ---------- Families and money
   stats('#money', [[cedis(m.money.revenue_pesewas), 'revenue in period'], [n(m.money.payments), 'payments'], [n(P.autorenew), 'on card auto-renew'], [n(P.lapsed), 'lapsed families'], [n(m.money.failed), 'failed payments'], [n(m.money.pending), 'payments never finished']]);
-  $('#byplan').innerHTML = m.money.by_plan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.channel)}</td><td>${r.game_id === 'all' ? 'All games' : esc(gameRows.find(x => x.id === r.game_id)?.name || r.game_id)}</td><td class="num">${n(r.n)}</td><td class="num">${cedis(r.amount)}</td></tr>`).join('') || '<tr><td class="muted">No payments yet.</td></tr>';
+  $('#byplan').innerHTML = m.money.by_plan.map(r => `<tr><td>${esc(r.plan)}</td><td>${esc(r.channel)}</td><td>${r.game_id === 'all' ? 'All games' : esc(gameOf(r.game_id)?.name || r.game_id)}</td><td class="num">${n(r.n)}</td><td class="num">${cedis(r.amount)}</td></tr>`).join('') || '<tr><td class="muted">No payments yet.</td></tr>';
   $('#schools').innerHTML = m.top_schools.map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.town)}</td><td class="num">${n(s.children)}</td><td class="num">${n(s.active_week)}</td><td>${day(s.pilot_until)}</td></tr>`).join('') || '<tr><td class="muted">No schools yet.</td></tr>';
   $('#sources').innerHTML = m.sources.map(s => `<tr><td>${esc(s.source)}</td><td class="num">${n(s.n)}</td></tr>`).join('') || empty(2, 'No new parents in this period.');
-
-  try {
-    const o = await get('/v1/admin/outreach'), E = o.emails;
-    $('#outsum').textContent = E.length ? `${n(E.filter(r => r.status === 'sent').length)} of ${n(E.length)} sent${E.some(r => r.status === 'failed') ? `, ${E.filter(r => r.status === 'failed').length} failed` : ''}.${o.can_mail ? '' : ' Email sending is not set up on the API.'}` : 'No school emails loaded yet.';
-    $('#outreach').innerHTML = E.map(r => `<tr><td>${esc(r.school)}</td><td class="small">${esc(r.to_email)}</td>
-      <td>${r.status === 'sent' ? `<span class="live">Sent</span> <span class="muted small">${day(r.sent_at)}${r.sends > 1 ? ` (${r.sends}×)` : ''}</span>` : r.status === 'failed' ? `<span class="err">Failed</span> <span class="muted small">${esc(r.error || '')}</span>` : '<span class="muted">Not sent</span>'}${r.tests ? ` <span class="muted small">· ${r.tests} test${r.tests > 1 ? 's' : ''}</span>` : ''}</td>
-      <td style="white-space:nowrap"><button class="btn ghost small" type="button" data-prev="${r.id}">Preview</button> <button class="btn ghost small" type="button" data-test="${r.id}">Test to me</button> <button class="btn small" type="button" data-send="${r.id}" data-school="${esc(r.school)}" data-to="${esc(r.to_email)}" data-again="${r.status === 'sent' ? 1 : ''}">${r.status === 'sent' ? 'Send again' : 'Send'}</button></td></tr>`).join('') || empty(4, 'No school emails loaded yet.');
-  } catch (e) { $('#outsum').textContent = 'School emails could not be loaded: ' + e.message; }
-
-  const rem = await get('/v1/admin/reminders');
-  const gameName = id => gameRows.find(x => x.id === id)?.name || id;
-  const link = 'https://mindsplaystudiogh.com/account.html';
-  const text = r => { const hi = `Hi ${r.name.split(' ')[0]}, this is MindsPlay.`; return r.kind === 'game_live' ? `${hi} ${gameName(r.due_for)} is ready to play! You added it for your child while we were making it. See how to start: ${link}`
-    : r.kind === 'school_ending' ? `${hi} The free MindsPlay games from your child's school end on ${day(r.due_for)}. One payment keeps every game going, with their progress kept. Pay with Mobile Money here: ${link}`
-    : r.kind === 'trial_ending' ? `${hi} Your child's free week of MindsPlay games ends soon. One payment keeps every game going, with their progress kept: ${link}`
-    : r.kind === 'expiring' ? `${hi} Your child's MindsPlay games end on ${day(r.due_for)}. Renew with Mobile Money in a minute to keep every game going: ${link}`
-    : `${hi} Your child's MindsPlay games have ended. Renew here to pick up where they left off: ${link}`; };
-  const wa = p => (p || '').replace(/^0/, '233').replace(/\D/g, '');
-  $('#reminders').innerHTML = rem.reminders.map(r => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:8px"><span>${esc(r.name)} <span class="muted small">· ${esc(r.kind.replace('_', ' '))} · ${r.kind === 'game_live' ? esc(gameName(r.due_for)) : day(r.due_for)}</span></span><span class="row">${r.phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="https://wa.me/${wa(r.phone)}?text=${encodeURIComponent(text(r))}">WhatsApp</a>` : `<a class="btn small ghost" href="mailto:${esc(r.email)}?subject=MindsPlay&body=${encodeURIComponent(text(r))}">Email</a>`}<button class="btn small" data-done="${r.id}" type="button">Sent</button></span></div>`).join('') || '<p class="muted">Nothing to send.</p>';
-
-  const sh = await get('/v1/admin/school-shares');
-  $('#shares').innerHTML = sh.schools.map(s => `<tr><td>${esc(s.name)}, ${esc(s.town)}</td><td class="num">${cedis(s.amount)}</td><td class="num">${cedis(s.share)}</td></tr>`).join('') || '<tr><td class="muted">No partner payments in the last month.</td></tr>';
-  $('#csv').innerHTML = ['parents', 'children', 'schools', 'payments', 'funnel', 'games', 'child_games'].map(k => `<button class="btn ghost small" data-csv="${k}" type="button">${k}</button>`).join('');
-  showStaff(await get('/v1/admin/staff'));
+  if (m.reminders_to_send != null) { $('#nb-msg').textContent = m.reminders_to_send; $('#nb-msg').hidden = !m.reminders_to_send; }
 }
-
-// ---------- Our test accounts and browsers
-function showStaff(st) {
-  const me = anon(), mine = st.browsers.some(b => b.anon === me);
-  $('#meid').textContent = mine ? 'This browser is marked as ours.' : 'This browser: ' + me;
-  $('#markme').hidden = mine;
-  $('#stafflist').innerHTML = [
-    ...st.parents.map(p => `<div class="row" style="justify-content:space-between"><span>${esc(p.name)} <span class="muted small">${esc(p.email)}</span></span><button class="btn ghost small" type="button" data-unstaff-email="${esc(p.email)}">Remove</button></div>`),
-    ...st.browsers.map(b => `<div class="row" style="justify-content:space-between"><span>Browser ${esc(b.anon)} <span class="muted small">${esc(b.note || '')} · ${day(b.added_at)}</span></span><button class="btn ghost small" type="button" data-unstaff-anon="${esc(b.anon)}">Remove</button></div>`),
-  ].join('') || '<p class="muted small">Nothing marked yet.</p>';
-}
-const setStaff = body => api('/v1/admin/staff', { method: 'POST', admin: token, body });
-$('#markme').addEventListener('click', e => busy(e.target, $('#sfe'), async () => {
-  const note = prompt('Which device is this? (e.g. "Office laptop")', '') || '';
-  await setStaff({ anon: anon(), note, staff: true }); toast('This browser is marked as ours.'); load();
-}));
-$('#staffform').addEventListener('submit', e => {
-  e.preventDefault();
-  const email = new FormData(e.target).get('email');
-  busy(e.submitter, $('#sfe'), async () => { await setStaff({ email, staff: true }); e.target.reset(); toast('Marked as a test account.'); load(); });
+const MS_TYPE = { world: 'World', level: 'Level', quest: 'Quest', trial: 'Trial', boss: 'Boss', mastered: 'Skill', lesson: 'Lesson' };
+const msLabel = r => /^room-/.test(r.code) ? 'Room ' + r.code.slice(5) : r.type === 'level' && /^level-/.test(r.code) ? 'Level ' + r.value : r.type === 'world' && r.value != null ? 'World ' + r.value : (MS_TYPE[r.type] || r.type) + ' ' + String(r.code ?? '').replace(/^(world|quest)-/, '');
+document.addEventListener('click', e => {
+  const o = e.target.closest('[data-open]'); if (o) { e.preventDefault(); location.hash = 'account/' + o.dataset.open; return; }
+  const s = e.target.closest('[data-src]'); if (s) { e.preventDefault(); wantSrc = s.dataset.src; if (ACC.length) { useWantSrc(); renderAccounts(); } location.hash = 'accounts'; }
 });
-$('#stafflist').addEventListener('click', e => {
-  const b = e.target.closest('[data-unstaff-email],[data-unstaff-anon]'); if (!b) return;
-  busy(b, $('#sfe'), async () => { await setStaff(b.dataset.unstaffEmail ? { email: b.dataset.unstaffEmail, staff: false } : { anon: b.dataset.unstaffAnon, staff: false }); load(); });
-});
-
 $('#games').addEventListener('click', e => {
   const b = e.target.closest('[data-edit]'); if (!b) return;
   editing = gameRows.find(r => r.id === b.dataset.edit);
@@ -318,29 +629,550 @@ $('#gameform').addEventListener('submit', e => {
   const f = Object.fromEntries(new FormData(e.target));
   if (['live', 'beta'].includes(f.status) && !['live', 'beta'].includes(editing.status) && !confirm(`Make ${f.name} playable now? Families who added it will be told it’s ready.`)) return;
   busy(e.submitter, $('#gfe'), async () => {
-    const r = await api('/v1/admin/games/' + editing.id, { method: 'PATCH', admin: token, body: f });
+    const r = await post('/v1/admin/games/' + editing.id, f, 'PATCH');
     toast(r.launched ? `${f.name} is out. ${r.families_told} ${r.families_told === 1 ? 'family' : 'families'} to tell.` : 'Game saved.');
-    e.target.hidden = true; editing = null; load();
+    e.target.hidden = true; editing = null; loadOverview();
   });
 });
-$('#testto').value = localStorage.getItem('xed.admin.testto') || '';
-$('#testto').addEventListener('change', e => localStorage.setItem('xed.admin.testto', e.target.value.trim()));
+
+// ======================================================================== ACCOUNTS
+let ACC = [], canMail = false, shown = [], limit = 150, sortKey = 'created_at', sortDir = -1;
+const selected = new Set();
+const QUICK = [
+  ['all', 'Everyone', () => true], ['today', 'New this week', a => Date.now() - Date.parse(a.created_at) < 7 * 864e5],
+  ['nokids', 'Parents with no child yet', a => a.kind === 'parent' && !a.children.length],
+  ['notplayed', 'Children not played yet', a => a.children.length && !a.children.some(c => c.played)],
+  ['waiting', 'Waiting for a parent', a => a.plan_status === 'awaiting_parent'],
+  ['nocontact', 'Not contacted yet', a => !a.contacts], ['paying', 'Paying now', a => a.plan_status === 'paid'],
+];
+let quick = 'all', wantSrc = null;
+/** A "Came from" link on the overview opens Accounts filtered to that link. */
+function useWantSrc() {
+  if (wantSrc == null) return;
+  if (![...$('#fsrc').options].some(o => o.value === wantSrc)) $('#fsrc').insertAdjacentHTML('beforeend', `<option value="${esc(wantSrc)}">${esc(wantSrc)}</option>`);
+  $('#fsrc').value = wantSrc; wantSrc = null; quick = 'all';
+}
+async function loadAccounts() {
+  const r = await get('/v1/admin/accounts');
+  ACC = r.accounts; canMail = r.can_mail;
+  const srcs = new Map();
+  for (const a of ACC) { const s = a.src || a.source || '(unknown)'; srcs.set(s, (srcs.get(s) || 0) + 1); }
+  const cur = $('#fsrc').value;
+  $('#fsrc').innerHTML = '<option value="">Anywhere</option>' + [...srcs].sort((a, b) => b[1] - a[1]).map(([s, c]) => `<option value="${esc(s)}">${esc(s)} (${c})</option>`).join('');
+  if (cur) { if (![...$('#fsrc').options].some(o => o.value === cur)) $('#fsrc').insertAdjacentHTML('beforeend', `<option value="${esc(cur)}">${esc(cur)}</option>`); $('#fsrc').value = cur; }
+  useWantSrc();
+  const fresh = ACC.filter(a => !a.test && Date.now() - Date.parse(a.created_at) < 864e5).length;
+  $('#nb-acc').textContent = fresh ? fresh + ' new' : ''; $('#nb-acc').hidden = !fresh;
+  renderAccounts();
+}
+const kidsText = a => a.children.map(c => [c.first_name, c.school, c.class_label, c.class_code, c.username].filter(Boolean).join(' ')).join(' ');
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+  const kind = $('#fkind').value, from = $('#ffrom').value, to = $('#fto').value, src = $('#fsrc').value, kids = $('#fkids').value, plan = $('#fplan').value, contact = $('#fcontact').value, hide = $('#fhide').checked;
+  const qf = QUICK.find(x => x[0] === quick)[2];
+  return ACC.filter(a => {
+    if (hide && a.test) return false;
+    if (kind && a.kind !== kind) return false;
+    if (from && a.created_at.slice(0, 10) < from) return false;
+    if (to && a.created_at.slice(0, 10) > to) return false;
+    if (src && (a.src || a.source || '(unknown)') !== src) return false;
+    if (kids === 'yes' && !a.children.length) return false;
+    if (kids === 'no' && a.children.length) return false;
+    if (kids === 'notplayed' && !(a.children.length && !a.children.some(c => c.played))) return false;
+    if (plan === 'paying' && a.plan_status !== 'paid') return false;
+    if (plan === 'everpaid' && !a.ever_paid) return false;
+    if (plan === 'never' && a.ever_paid) return false;
+    if (plan === 'trial' && a.plan_status !== 'trial') return false;
+    if (plan === 'lapsed' && !['lapsed', 'expired'].includes(a.plan_status)) return false;
+    if (plan === 'awaiting_parent' && a.plan_status !== 'awaiting_parent') return false;
+    if (contact === 'no' && a.contacts) return false;
+    if (contact === 'yes' && !a.contacts) return false;
+    if (!qf(a)) return false;
+    if (q) {
+      const hay = [a.name, a.email, a.username, a.src, a.source, a.signup_tag, a.id, kidsText(a)].join(' ').toLowerCase();
+      const phoneHit = qd.length >= 4 && (String(a.phone || '').replace(/\D/g, '').includes(qd) || intl(a.phone).includes(qd));
+      if (!hay.includes(q) && !phoneHit) return false;
+    }
+    return true;
+  });
+}
+const SORTV = { name: a => (a.name || '').toLowerCase(), kids: a => a.children.length, src: a => a.src || a.source || '', plan: a => a.plan_status,
+  created_at: a => a.created_at || '', last_activity: a => a.last_activity || '', last_contact: a => a.last_contact || '' };
+function renderAccounts() {
+  const list = filtered();
+  const v = SORTV[sortKey];
+  list.sort((a, b) => { const x = v(a), y = v(b); return (x < y ? -1 : x > y ? 1 : 0) * sortDir; });
+  shown = list;
+  $$('table.acc th[data-sort]').forEach(th => th.setAttribute('aria-sort', th.dataset.sort === sortKey ? (sortDir > 0 ? 'ascending' : 'descending') : 'none'));
+  const tests = ACC.filter(a => a.test).length;
+  const kidsN = list.reduce((s, a) => s + (a.kind === 'parent' ? a.children.length : 0), 0);
+  $('#acccount').textContent = `${n(list.length)} of ${n(ACC.length)} accounts shown (${n(list.filter(a => a.kind === 'parent').length)} parents with ${n(kidsN)} children, ${n(list.filter(a => a.kind !== 'parent').length)} players or pupils without a parent)` + ($('#fhide').checked && tests ? `. ${tests} test account${tests > 1 ? 's' : ''} hidden.` : '.');
+  $('#quick').innerHTML = QUICK.map(([k, l, f]) => `<button class="chip" type="button" data-quick="${k}" aria-pressed="${k === quick}">${l} <b>${n(ACC.filter(a => (!$('#fhide').checked || !a.test) && f(a)).length)}</b></button>`).join('');
+  $('#acctable').innerHTML = list.slice(0, limit).map(rowHtml).join('') || empty(10, 'No accounts match.');
+  $('#accmore').hidden = list.length <= limit;
+  $('#accmore').textContent = `Show ${Math.min(150, list.length - limit)} more`;
+  $('#selall').checked = list.length > 0 && list.every(a => selected.has(a.id));
+  bulkBar();
+}
+function rowHtml(a) {
+  const plan = `<span class="pl ${a.plan_status}">${PLAN[a.plan_status] || a.plan_status}</span>${a.ever_paid ? `<div class="small muted">${cedis(a.paid_total)}</div>` : ''}${a.test ? ' <span class="pl test">test</span>' : ''}`;
+  const kids = a.kind === 'parent'
+    ? (a.children.length ? `<div class="kids">${a.children.map(c => `<div>${esc(c.first_name)} <span>· ${esc([c.school, c.class_label].filter(Boolean).join(', ') || 'no school')}${c.played ? '' : ' · not played'}</span></div>`).join('')}</div>` : '<span class="muted small">No child added</span>')
+    : `<div class="kids"><div>${esc(a.children[0]?.school || '')} <span>· ${esc(a.children[0]?.class_label || '')}</span></div>${a.username ? `<span>@${esc(a.username)}</span>` : ''}</div>`;
+  const ph = a.phone ? intl(a.phone) : '';
+  return `<tr data-id="${esc(a.id)}" class="${selected.has(a.id) ? 'sel' : ''}">
+    <td class="c-sel"><input type="checkbox" data-sel="${esc(a.id)}" ${selected.has(a.id) ? 'checked' : ''} aria-label="Select ${esc(a.name)}"></td>
+    <td class="c-who who"><b>${esc(a.name || '—')} ${a.kind !== 'parent' ? `<span class="kind">${KIND[a.kind]}</span>` : ''}</b><span>${esc(a.email || 'no email')}</span><span>${a.phone ? esc(a.phone) : 'no phone'}</span></td>
+    <td class="c-kids">${kids}</td>
+    <td class="c-games">${gicons(a.games)}</td>
+    <td class="c-src small">${esc(a.src || a.source || '')}${a.signup_tag && a.signup_tag !== a.src ? `<div class="muted">tag ${esc(a.signup_tag)}</div>` : ''}</td>
+    <td class="c-plan">${plan}</td>
+    <td class="c-dates c-signed small" style="white-space:nowrap"><span title="${dt(a.created_at)}">${day(a.created_at)}</span></td>
+    <td class="c-dates c-active small" style="white-space:nowrap"><span title="${dt(a.last_activity)}">${ago(a.last_activity)}</span></td>
+    <td class="c-contact small">${a.contacts ? `${ago(a.last_contact)}<div class="muted">${esc(CH[a.last_channel] || '')}${a.contacts > 1 ? ` · ${a.contacts}×` : ''}</div>` : '<span class="muted">Never</span>'}</td>
+    <td class="c-act"><span class="mini">
+      <a class="ic" ${ph ? '' : 'aria-disabled="true"'} data-quickc="whatsapp" title="WhatsApp" href="#">${ICON.wa}</a>
+      <a class="ic" ${ph ? '' : 'aria-disabled="true"'} href="${ph ? telLink(a.phone) : '#'}" data-call="${esc(a.id)}" title="Call ${esc(a.phone || '')}">${ICON.call}</a>
+      <a class="ic" ${a.email ? '' : 'aria-disabled="true"'} data-quickc="email" title="Email" href="#">${ICON.mail}</a></span></td></tr>`;
+}
+for (const id of ['#q', '#fkind', '#ffrom', '#fto', '#fsrc', '#fkids', '#fplan', '#fcontact', '#fhide']) $(id).addEventListener(id === '#q' ? 'input' : 'change', () => { limit = 150; renderAccounts(); });
+$('#quick').addEventListener('click', e => { const b = e.target.closest('[data-quick]'); if (b) { quick = b.dataset.quick; limit = 150; renderAccounts(); } });
+$('#accmore').addEventListener('click', () => { limit += 150; renderAccounts(); });
+$('#accrefresh').addEventListener('click', e => busy(e.target, null, loadAccounts));
+$$('table.acc th[data-sort]').forEach(th => th.addEventListener('click', () => {
+  if (sortKey === th.dataset.sort) sortDir = -sortDir; else { sortKey = th.dataset.sort; sortDir = ['name', 'src', 'plan'].includes(sortKey) ? 1 : -1; }
+  renderAccounts();
+}));
+$('#acctable').addEventListener('click', e => {
+  const tr = e.target.closest('tr[data-id]'); if (!tr) return;
+  const cb = e.target.closest('[data-sel]');
+  if (cb) { cb.checked ? selected.add(cb.dataset.sel) : selected.delete(cb.dataset.sel); tr.classList.toggle('sel', cb.checked); bulkBar(); return; }
+  if (e.target.closest('td.c-sel')) return;
+  if (e.target.closest('[data-call]')) {   // the call goes ahead in the phone app; offer to log it in the account
+    pendingChannel = { id: tr.dataset.id, channel: 'call' }; location.hash = 'account/' + tr.dataset.id; return;
+  }
+  const q = e.target.closest('[data-quickc]');
+  if (q) { e.preventDefault(); composeFocus = q.dataset.quickc; }
+  location.hash = 'account/' + tr.dataset.id;
+});
+$('#selall').addEventListener('change', e => { for (const a of shown) e.target.checked ? selected.add(a.id) : selected.delete(a.id); renderAccounts(); });
+$('#accexport').addEventListener('click', () => downloadCsv(shown, 'mindsplay-accounts'));
+
+function bulkBar() {
+  let bar = $('#bulkbar');
+  if (!selected.size) { bar?.remove(); return; }
+  if (!bar) {
+    document.body.insertAdjacentHTML('beforeend', `<div class="bulk" id="bulkbar" role="toolbar" aria-label="Selected accounts"><b id="bbn"></b>
+      <button class="btn small" type="button" data-b="email">${'Email'}</button><button class="btn ghost small" type="button" data-b="wa">WhatsApp one by one</button>
+      <button class="btn ghost small" type="button" data-b="csv">Export CSV</button><button class="btn ghost small" type="button" data-b="clear">Clear</button></div>`);
+    bar = $('#bulkbar');
+    bar.addEventListener('click', e => {
+      const b = e.target.closest('[data-b]'); if (!b) return;
+      const list = ACC.filter(a => selected.has(a.id));
+      if (b.dataset.b === 'clear') { selected.clear(); renderAccounts(); }
+      if (b.dataset.b === 'csv') downloadCsv(list, 'mindsplay-selected');
+      if (b.dataset.b === 'email') openBulkMail(list);
+      if (b.dataset.b === 'wa') openBulkWa(list);
+    });
+  }
+  $('#bbn').textContent = selected.size + ' selected';
+}
+function downloadCsv(list, name) {
+  const cols = ['name', 'type', 'email', 'phone', 'whatsapp', 'children', 'schools', 'classes', 'class_codes', 'games', 'came_from', 'signup_tag', 'plan', 'paid_cedis', 'signed_up', 'last_active', 'last_contacted', 'test', 'id'];
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const rows = list.map(a => [a.name, KIND[a.kind], a.email, a.phone, a.phone ? '+' + intl(a.phone) : '', a.children.map(c => c.first_name).join('; '), [...new Set(a.children.map(c => c.school).filter(Boolean))].join('; '),
+    a.children.map(c => c.class_label).filter(Boolean).join('; '), a.children.map(c => c.class_code).filter(Boolean).join('; '), a.games.map(g => gameOf(g)?.name || g).join('; '),
+    a.src || a.source || '', a.signup_tag || '', PLAN[a.plan_status] || a.plan_status, a.paid_total / 100, a.created_at, a.last_activity, a.last_contact || '', a.test ? 'yes' : '', a.id]);
+  const csv = '﻿' + [cols, ...rows].map(r => r.map(q).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: `${name}-${new Date().toISOString().slice(0, 10)}.csv` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`${list.length} account${list.length === 1 ? '' : 's'} exported.`);
+}
+
+// ---------- Bulk email (sent by the API) and bulk WhatsApp (one chat at a time)
+let bulkList = [];
+function openBulkMail(list) {
+  if (!canMail) return alert('Email sending is not set up on the API, so emails can’t be sent from here. Use Export CSV instead.');
+  bulkList = list;
+  const withMail = list.filter(a => a.email), without = list.length - withMail.length;
+  $('#bmcount').textContent = `${withMail.length} account${withMail.length === 1 ? '' : 's'}`;
+  $('#bmnote').textContent = without ? `${without} selected account${without === 1 ? ' has' : 's have'} no email address and will be skipped.` : 'Every selected account has an email address.';
+  $('#bmrecips').innerHTML = withMail.map(a => `${esc(a.name)} &lt;${esc(a.email)}&gt;`).join('<br>') || 'Nobody to email.';
+  $('#bmtpl').innerHTML = tplOptions('free_period'); applyTpl($('#bmtpl'), $('#bmsubject'), $('#bmtext'));
+  $('#bme').textContent = '';
+  $('#bulkmail').showModal();
+}
+const applyTpl = (sel, subj, text) => { const t = TPL[sel.value]; if (subj) subj.value = t.subject; text.value = t.text; };
+$('#bmtpl').addEventListener('change', () => applyTpl($('#bmtpl'), $('#bmsubject'), $('#bmtext')));
+$('#bmtest').addEventListener('click', e => {
+  const to = TESTTO() || prompt('Send the test to which email address?', '');
+  if (!to) return;
+  localStorage.setItem('xed.admin.testto', to.trim());
+  busy(e.target, $('#bme'), async () => {
+    await post('/v1/admin/messages/email', { ids: [bulkList.find(a => a.email)?.id || bulkList[0].id], subject: $('#bmsubject').value, text: $('#bmtext').value, test_to: to.trim(), by: ME() });
+    toast('Test sent to ' + to + '.');
+  });
+});
+$('#bmsend').addEventListener('click', e => {
+  const ids = bulkList.filter(a => a.email).map(a => a.id);
+  if (!ids.length) return;
+  if (!$('#bmsubject').value.trim() || !$('#bmtext').value.trim()) { $('#bme').textContent = 'Write a subject and a message.'; return; }
+  if (!confirm(`Send this email to ${ids.length} ${ids.length === 1 ? 'family' : 'families'} now, from hello@mindsplaystudiogh.com?`)) return;
+  busy(e.target, $('#bme'), async () => {
+    const r = await post('/v1/admin/messages/email', { ids, subject: $('#bmsubject').value, text: $('#bmtext').value, template: $('#bmtpl').value, by: ME() });
+    $('#bulkmail').close();
+    toast(`Sent ${r.sent}${r.failed ? `, ${r.failed} failed` : ''}${r.skipped ? `, ${r.skipped} skipped` : ''}.`);
+    if (r.failed) alert('Not sent:\n' + r.results.filter(x => x.status === 'failed').map(x => `${x.to}: ${x.error}`).join('\n'));
+    selected.clear(); loadAccounts(); loaded.messages = false;
+  });
+});
+function openBulkWa(list) {
+  bulkList = list;
+  $('#bwtpl').innerHTML = tplOptions('free_period'); applyTpl($('#bwtpl'), null, $('#bwtext'));
+  drawWa();
+  $('#bulkwa').showModal();
+}
+function drawWa() {
+  $('#bwlist').innerHTML = bulkList.map(a => `<div><span>${esc(a.name)} <span class="muted small">${esc(a.phone || 'no phone')}</span></span><span class="row" style="gap:6px">${a.phone
+    ? `<a class="btn small ghost" target="_blank" rel="noopener" href="${waLink(a.phone, fill($('#bwtext').value, a))}">${ICON.wa} Open chat</a><button class="btn small" type="button" data-wadone="${esc(a.id)}">Mark sent</button>` : '<span class="muted small">Skip</span>'}</span></div>`).join('');
+}
+$('#bwtpl').addEventListener('change', () => { applyTpl($('#bwtpl'), null, $('#bwtext')); drawWa(); });
+$('#bwtext').addEventListener('input', () => drawWa());
+$('#bwclose').addEventListener('click', () => { $('#bulkwa').close(); loadAccounts(); });
+$('#bwlist').addEventListener('click', e => {
+  const b = e.target.closest('[data-wadone]'); if (!b) return;
+  const a = bulkList.find(x => x.id === b.dataset.wadone);
+  busy(b, null, async () => { await post('/v1/admin/contacts', { id: a.id, channel: 'whatsapp', body: fill($('#bwtext').value, a), template: $('#bwtpl').value, by: ME() }); });
+  b.replaceWith(Object.assign(document.createElement('span'), { className: 'small', textContent: 'Logged ✓' }));
+});
+
+// ======================================================================== ACCOUNT DETAIL
+let detail = null, pendingChannel = null, composeFocus = null;
+function closeDrawer(nav = true) {
+  $('#drawer').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = '';
+  if (nav && location.hash.startsWith('#account/')) history.pushState(null, '', '#accounts'), route();
+}
+$('#dclose').addEventListener('click', () => closeDrawer());
+$('#scrim').addEventListener('click', () => closeDrawer());
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#drawer').hidden && !document.querySelector('dialog[open]')) closeDrawer(); });
+async function openAccount(id) {
+  $('#drawer').hidden = false; $('#scrim').hidden = false; document.body.style.overflow = 'hidden';
+  if (detail?.account.id !== id) { $('#dtitle').textContent = 'Loading…'; $('#dkind').textContent = ''; $('#dbody').innerHTML = ''; }
+  try { detail = await get('/v1/admin/accounts/' + id); }
+  catch (e) { $('#dtitle').textContent = 'Couldn’t open this account'; $('#dbody').innerHTML = `<p class="err">${esc(e.message)}</p>`; return; }
+  drawDetail();
+}
+function drawDetail() {
+  const D = detail, A = D.account, isP = A.kind === 'parent';
+  const acct = { ...A, children: D.children };
+  $('#dkind').textContent = KIND[A.kind] + (A.test ? ' · test account' : '');
+  $('#dtitle').textContent = A.name || '—';
+  const ph = A.phone ? intl(A.phone) : '';
+  const kv = (rows) => `<dl class="kv">${rows.filter(r => r).map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  const hasPlayed = D.children.some(c => c.play.length);
+  const defTpl = isP && !D.children.length ? 'welcome' : D.children.length && !hasPlayed ? 'not_played' : 'free_period';
+  const pay = D.payments.filter(p => p.status === 'success').reduce((s, p) => s + p.amount, 0);
+  $('#dbody').innerHTML = `
+    <div class="card" id="composer"><div class="row" style="justify-content:space-between"><h3>Contact ${esc(isP ? (A.name || '').split(' ')[0] : 'the parent')}</h3>
+      <span class="small muted">${[A.phone ? esc(A.phone) : 'no phone', A.email ? esc(A.email) : 'no email'].join(' · ')}</span></div>
+      ${!isP ? `<p class="small muted">${A.kind === 'player' ? 'This player signed up on their own. Messages go to the parent they named.' : 'A school pupil whose parent hasn’t made an account. Messages go to the number on the class list.'}</p>` : ''}
+      <div class="grid2"><label>Template <select id="ctpl">${tplOptions(defTpl)}</select></label><label>Email subject <input id="csubj" maxlength="150"></label></div>
+      <label>Message <span class="hint">Edit it before you send. Names are already filled in.</span><textarea id="ctext"></textarea></label>
+      <div class="actions">
+        <a class="btn small" id="cwa" target="_blank" rel="noopener" ${ph ? '' : 'hidden'}>${ICON.wa} WhatsApp</a>
+        <a class="btn ghost small" id="csms" ${ph ? '' : 'hidden'}>${ICON.sms} Text</a>
+        <a class="btn ghost small" id="ccall" ${ph ? `href="${telLink(A.phone)}"` : 'hidden'}>${ICON.call} Call</a>
+        <a class="btn ghost small" id="cmailapp" ${A.email ? '' : 'hidden'}>${ICON.mail} Email from my app</a>
+        <button class="btn small" type="button" id="csend" ${A.email && D.can_mail ? '' : 'hidden'}>${ICON.send} Send email from hello@</button>
+        <button class="btn ghost small" type="button" id="ctest" ${A.email && D.can_mail ? '' : 'hidden'}>Send me a test</button>
+      </div>
+      ${!ph && !A.email ? '<p class="small muted">No phone number or email on this account.</p>' : ''}
+      ${A.email && !D.can_mail ? '<p class="small muted">Email sending isn’t set up on the API, so use “Email from my app”.</p>' : ''}
+      <div id="cpending"></div><p class="err" id="cerr"></p></div>
+
+    <div class="card"><h3>${isP ? 'Parent' : A.kind === 'player' ? 'Player' : 'Pupil'}</h3>
+      ${kv([
+        ['Email', A.email ? `<a href="mailto:${esc(A.email)}">${esc(A.email)}</a>` : '—'], ['Phone / WhatsApp', A.phone ? `${esc(A.phone)}${ph ? ` <span class="muted small">+${ph}</span>` : ''}` : '—'],
+        ['Signed up', dt(A.created_at)], isP && ['Agreed to terms', dt(A.consent_at)],
+        A.username && ['Website username', '@' + esc(A.username)],
+        ['Came from', esc(D.src_signup || A.source || '—') + (D.src_first && D.src_first !== D.src_signup ? ` <span class="muted small">(first: ${esc(D.src_first)})</span>` : '')],
+        isP && ['Sign-up link said', esc(A.source || '—')],
+        ['Plan', `<span class="pl ${A.plan_status}">${PLAN[A.plan_status] || A.plan_status}</span>${A.plan_until ? ` <span class="small muted">until ${day(A.plan_until)}</span>` : ''}`],
+        isP && ['Free week ends', day(A.trial_ends)], isP && ['Paid until', day(A.paid_until) + (A.plan ? ` <span class="small muted">(${esc(A.plan)})</span>` : '')],
+        isP && ['Paid in total', pay ? cedis(pay) : 'Nothing yet'], isP && ['Card auto-renew', A.autorenew ? 'On' : A.card_saved ? 'Card saved, off' : 'Off'],
+        isP && A.pass_changed_at && ['Password changed', dt(A.pass_changed_at)],
+        ['Account id', `<code class="small">${esc(A.id)}</code>`],
+      ])}
+      <div class="actions">${isP ? `<button class="btn ghost small" type="button" id="dreset">Make password reset link</button>
+        <button class="btn ghost small" type="button" id="dstaff">${A.staff ? 'Not a test account' : 'Mark as our test account'}</button>` : ''}</div>
+      <div id="dresetout" class="stack" style="gap:8px" hidden></div></div>
+
+    <div class="card"><h3>${isP ? `Children (${D.children.length})` : 'School and games'}</h3>
+      ${D.children.map(childHtml).join('') || '<p class="muted">No child added yet. The “Welcome / help setting up” template offers help.</p>'}</div>
+
+    <div class="card"><h3>Notes</h3>
+      <form id="noteform" class="stack" style="gap:8px"><textarea name="body" placeholder="What they said, what to do next…" style="min-height:80px" required></textarea>
+        <button class="btn small" type="submit" style="justify-self:start">Add note</button></form>
+      <div class="log" id="notes">${D.notes.map(x => `<div><div class="h"><b>${esc(x.by_name || 'Staff')}</b><span>${dt(x.created_at)}</span><button class="btn ghost small" style="margin-left:auto;padding:6px 10px" type="button" data-delnote="${x.id}">Delete</button></div><pre>${esc(x.body)}</pre></div>`).join('') || '<p class="muted small">No notes yet.</p>'}</div></div>
+
+    <div class="card"><h3>Contact history</h3>
+      <div class="log">${D.contacts.map(c => `<div><div class="h"><b>${esc(CH[c.channel] || c.channel)}</b><span>${dt(c.created_at)}</span>${c.status === 'failed' ? `<span class="err">Failed: ${esc(c.error || '')}</span>` : c.status === 'sent' ? '<span>Sent</span>' : '<span>Done</span>'}${c.by_name ? `<span>by ${esc(c.by_name)}</span>` : ''}${c.template && c.template !== 'custom' ? `<span>${esc(TPL[c.template]?.name || c.template)}</span>` : ''}${c.to_addr ? `<span>to ${esc(c.to_addr)}</span>` : ''}</div>
+        ${c.subject ? `<b>${esc(c.subject)}</b>` : ''}${c.body ? `<details><summary>Message</summary><pre>${esc(c.body)}</pre></details>` : ''}</div>`).join('') || '<p class="muted small">Nobody has contacted this account from here yet.</p>'}</div></div>
+
+    ${isP ? `<div class="card"><h3>Payments</h3><div class="scroll"><table><thead><tr><th>When</th><th>Plan</th><th>For</th><th>Method</th><th>Status</th><th class="num">Amount</th><th>Covers until</th></tr></thead><tbody>
+      ${D.payments.map(p => `<tr><td>${dt(p.paid_at || p.created_at)}</td><td>${esc(p.plan)}</td><td>${p.game_id === 'all' ? 'All games' : esc(String(p.game_id).split(',').map(g => gameOf(g)?.name || g).join(', '))}</td><td>${esc(p.channel || '—')}</td><td>${esc(p.status)}</td><td class="num">${cedis(p.amount)}</td><td>${day(p.period_end)}</td></tr>`).join('') || empty(7, 'No payments.')}</tbody></table></div>
+      ${D.family_games.length ? `<p class="small muted">Games paid one by one: ${D.family_games.map(f => `${esc(gameOf(f.game_id)?.name || f.game_id)} until ${day(f.paid_until)}`).join(', ')}</p>` : ''}</div>
+    <div class="card"><h3>Reminders</h3>${D.reminders.length ? `<div class="scroll"><table><tbody>${D.reminders.map(r => `<tr><td>${esc(r.kind.replace(/_/g, ' '))}</td><td>${r.kind === 'game_live' ? esc(gameOf(r.due_for)?.name || r.due_for) : day(r.due_for)}</td><td>${esc(r.status === 'to_send' ? 'to send' : r.status)}${r.channel ? ' · ' + esc(r.channel) : ''}</td><td class="muted small">${dt(r.created_at)}</td></tr>`).join('')}</tbody></table></div>` : '<p class="muted small">No reminders.</p>'}
+      ${D.resets.length ? `<p class="small muted">Password reset links: ${D.resets.map(r => `${esc(r.made_by)} ${day(r.created_at)}${r.used_at ? ' (used)' : ''}`).join(', ')}</p>` : ''}</div>` : ''}
+
+    <div class="card"><h3>On the website</h3>
+      <p class="small muted">${D.browsers.length ? `What this family did on ${D.browsers.length === 1 ? 'the browser' : `the ${D.browsers.length} browsers`} they signed up on: ${D.browsers.map(b => `${esc(b.who === 'parent' ? 'parent' : b.who || 'browser')}${b.staff ? ' (marked as ours)' : ''}`).join(', ')}. Newest first, up to 300 steps.` : 'This account was made before we counted website visits, or on a browser we never saw.'}</p>
+      <div class="tl">${timeline(D.funnel)}</div></div>`;
+
+  // Composer
+  const fillAll = () => {
+    const t = TPL[$('#ctpl').value];
+    $('#csubj').value = fill(t.subject, acct); $('#ctext').value = fill(t.text, acct); links();
+  };
+  const links = () => {
+    const text = $('#ctext').value;
+    if (ph) { $('#cwa').href = waLink(A.phone, text); $('#csms').href = smsLink(A.phone, text); }
+    if (A.email) $('#cmailapp').href = mailLink(A.email, $('#csubj').value, text);
+  };
+  $('#ctpl').addEventListener('change', fillAll);
+  $('#ctext').addEventListener('input', links); $('#csubj').addEventListener('input', links);
+  fillAll();
+  const ask = channel => {
+    $('#cpending').innerHTML = `<div class="pending"><span>Did you ${channel === 'call' ? 'speak to them' : 'send it'}? Log it in their contact history.</span>
+      <button class="btn small" type="button" data-log="${channel}">${channel === 'call' ? 'Log the call' : `Mark ${CH[channel]} as sent`}</button><button class="btn ghost small" type="button" data-log="">Not now</button></div>`;
+  };
+  for (const [id, ch] of [['#cwa', 'whatsapp'], ['#csms', 'sms'], ['#ccall', 'call'], ['#cmailapp', 'email_app']]) $(id).addEventListener('click', () => setTimeout(() => ask(ch), 300));
+  $('#cpending').addEventListener('click', e => {
+    const b = e.target.closest('[data-log]'); if (!b) return;
+    if (!b.dataset.log) { $('#cpending').innerHTML = ''; return; }
+    const ch = b.dataset.log;
+    const note = ch === 'call' ? prompt('Anything to note about the call? (optional)', '') : null;
+    busy(b, $('#cerr'), async () => {
+      await post('/v1/admin/contacts', { id: A.id, channel: ch, template: $('#ctpl').value, subject: ch === 'email_app' ? $('#csubj').value : undefined, body: ch === 'call' ? (note || 'Called') : $('#ctext').value, by: ME() });
+      toast('Logged.'); await openAccount(A.id); loaded.accounts && loadAccounts();
+    });
+  });
+  $('#csend').addEventListener('click', e => {
+    if (!confirm(`Email ${A.email} now from hello@mindsplaystudiogh.com?\n\nSubject: ${$('#csubj').value}`)) return;
+    busy(e.target, $('#cerr'), async () => {
+      await post('/v1/admin/messages/email', { ids: [A.id], subject: $('#csubj').value, text: $('#ctext').value, template: $('#ctpl').value, by: ME() });
+      toast('Email sent to ' + A.email + '.'); await openAccount(A.id); loaded.accounts && loadAccounts();
+    });
+  });
+  $('#ctest').addEventListener('click', e => {
+    const to = TESTTO() || prompt('Send the test to which email address?', '');
+    if (!to) return;
+    localStorage.setItem('xed.admin.testto', to.trim());
+    busy(e.target, $('#cerr'), async () => { await post('/v1/admin/messages/email', { ids: [A.id], subject: $('#csubj').value, text: $('#ctext').value, test_to: to.trim() }); toast('Test sent to ' + to + '.'); });
+  });
+  if (pendingChannel?.id === A.id) { ask(pendingChannel.channel); pendingChannel = null; }
+  if (composeFocus) {
+    const c = composeFocus; composeFocus = null;
+    $('#composer').scrollIntoView({ block: 'start' });
+    (c === 'whatsapp' ? $('#cwa') : $('#csend').hidden ? $('#cmailapp') : $('#csend')).focus();
+  }
+
+  // Notes
+  $('#noteform').addEventListener('submit', e => {
+    e.preventDefault();
+    busy(e.submitter, $('#cerr'), async () => { await post('/v1/admin/notes', { id: A.id, body: new FormData(e.target).get('body'), by: ME() }); await openAccount(A.id); loaded.accounts && loadAccounts(); });
+  });
+  $('#notes').addEventListener('click', e => {
+    const b = e.target.closest('[data-delnote]'); if (!b || !confirm('Delete this note?')) return;
+    busy(b, null, async () => { await post('/v1/admin/notes/' + b.dataset.delnote, undefined, 'DELETE'); await openAccount(A.id); });
+  });
+  if (isP) {
+    $('#dreset').addEventListener('click', e => busy(e.target, $('#cerr'), async () => showReset(await post('/v1/admin/reset-link', { email: A.email }), $('#dresetout'))));
+    $('#dstaff').addEventListener('click', e => {
+      if (!confirm(A.staff ? 'Count this account in the numbers again?' : 'Mark this as one of our own test accounts? It will be left out of the numbers.')) return;
+      busy(e.target, $('#cerr'), async () => { await post('/v1/admin/staff', { email: A.email, staff: !A.staff }); await openAccount(A.id); loaded.accounts && loadAccounts(); });
+    });
+  }
+}
+function childHtml(c) {
+  const totalMin = c.play.reduce((s, p) => s + (p.minutes || 0), 0);
+  return `<div class="child"><div class="row" style="justify-content:space-between"><h4>${esc(c.first_name)}${c.username ? ` <span class="small muted">@${esc(c.username)}</span>` : ''}</h4>
+    <span class="small muted">${c.play.length ? `${n(totalMin)} min played · last ${ago(c.play.map(p => p.last_at).sort().pop())}` : 'Hasn’t played yet'}</span></div>
+    <dl class="kv">
+      <div><dt>School</dt><dd>${esc(c.school || '—')}${c.town ? ` <span class="muted small">${esc(c.town)}</span>` : ''}</dd></div>
+      <div><dt>Class</dt><dd>${esc(c.class_label || '—')}</dd></div>
+      <div><dt>Class code</dt><dd><code>${esc(c.class_code || '—')}</code></dd></div>
+      <div><dt>Added</dt><dd>${day(c.created_at)} <span class="muted small">by ${esc(c.added_by)}</span></dd></div>
+      ${c.added_by === 'self' ? `<div><dt>Parent said yes</dt><dd>${c.approved_at ? day(c.approved_at) : c.parent_id ? 'Yes' : `<span class="pl awaiting_parent">Waiting</span>${c.requested_at ? ` <span class="small muted">asked ${day(c.requested_at)}</span>` : ''}`}</dd></div>` : ''}
+      ${c.parent_email || c.parent_phone ? `<div><dt>Parent named</dt><dd>${esc([c.parent_email, c.parent_phone].filter(Boolean).join(' · '))}</dd></div>` : ''}
+      ${c.pilot_until ? `<div><dt>School free until</dt><dd>${day(c.pilot_until)}</dd></div>` : ''}
+      ${c.class_paid_until ? `<div><dt>Class paid until</dt><dd>${day(c.class_paid_until)}</dd></div>` : ''}
+      ${c.locked_until && Date.parse(c.locked_until) > Date.now() ? `<div><dt>PIN</dt><dd class="err">Locked until ${dt(c.locked_until)}</dd></div>` : ''}
+    </dl>
+    <div><div class="small muted" style="margin-bottom:4px">Games</div>${c.games.length ? c.games.map(g => `<span class="gname" style="display:inline-flex;margin:0 12px 4px 0">${gameOf(g.game_id) ? gameIcon(gameOf(g.game_id), 20) : ''}${esc(g.name)} <span class="muted small">${STATUS[g.status] && g.status !== 'live' ? '(' + STATUS[g.status] + ')' : ''}</span></span>`).join('') : '<span class="muted small">None chosen</span>'}</div>
+    ${c.play.length ? `<div class="scroll"><table><thead><tr><th>Game</th><th class="num">Minutes</th><th class="num">Days</th><th class="num">Answers</th><th class="num">Right</th><th class="num">Skills mastered</th><th>Last played</th><th>On</th></tr></thead><tbody>
+      ${c.play.map(p => `<tr><td>${gname(p.game_id)}</td><td class="num">${n(p.minutes)}</td><td class="num">${n(p.days)}</td><td class="num">${n(p.answers)}</td><td class="num">${p.answers ? pct(p.correct, p.answers) : '—'}</td><td class="num">${n(p.mastered)}</td><td>${ago(p.last_at)}</td><td class="small muted">${esc(p.platforms || '')}</td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${c.milestones.length ? `<details><summary class="small">Latest milestones (${c.milestones.length})</summary><div class="tl">${c.milestones.map(m => `<div class="e"><time>${day(m.at).replace(/ \d{4}$/, '')}</time><span>${esc(gameOf(m.game_id)?.name || m.game_id)}: ${esc(msLabel(m))}</span></div>`).join('')}</div></details>` : ''}
+    ${c.saves.length ? `<p class="small muted">Cloud saves: ${c.saves.map(s => `${esc(gameOf(s.game_id)?.name || s.game_id)} (${(s.bytes / 1024).toFixed(1)} KB, ${ago(s.updated_at)})`).join(', ')}</p>` : ''}
+  </div>`;
+}
+function timeline(rows) {
+  if (!rows.length) return '<p class="muted small">Nothing recorded.</p>';
+  let last = '', out = '';
+  for (const f of rows) {
+    const d = day(f.at);
+    if (d !== last) { out += `<div class="d">${d}</div>`; last = d; }
+    out += `<div class="e"><time>${new Date(f.at).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })}</time><span>${f.who !== 'parent' ? `<span class="muted">${esc(f.who)}:</span> ` : ''}${evText(f)}${f.src ? ` <span class="muted small">· ${esc(f.src)}</span>` : ''}</span></div>`;
+  }
+  return out;
+}
+
+// ======================================================================== SCHOOLS
+let SCHOOLS = [], CLASSES = [];
+async function loadSchools() {
+  const [s, c, sh] = await Promise.all([get('/v1/admin/schools'), get('/v1/admin/classes'), get('/v1/admin/school-shares')]);
+  SCHOOLS = s.schools; CLASSES = c.classes;
+  drawClasses(); drawSchools();
+  $('#shares').innerHTML = sh.schools.map(x => `<tr><td>${esc(x.name)}, ${esc(x.town)}</td><td class="num">${cedis(x.amount)}</td><td class="num">${cedis(x.share)}</td></tr>`).join('') || empty(3, 'No partner payments in the last month.');
+}
+function drawClasses() {
+  const q = $('#clq').value.trim().toLowerCase();
+  const later = (a, b) => (!a ? b : !b ? a : a > b ? a : b);
+  $('#classlist').innerHTML = CLASSES.filter(k => !q || [k.school, k.town, k.code, k.class_label].join(' ').toLowerCase().includes(q)).map(k => {
+    const cov = later(k.paid_until, k.pilot_until);
+    return `<tr><td>${esc(k.school)} <span class="muted small">· ${esc(k.town)}</span></td><td>${esc(k.class_label)}</td><td><code>${esc(k.code)}</code></td><td class="num">${n(k.pupils)}</td><td class="num">${n(k.linked)}</td><td class="num">${n(k.active_week)}</td>
+      <td>${cov && Date.parse(cov) > Date.now() ? (k.paid_until === cov ? 'School paid · ' : 'Free · ') + day(cov) : '<span class="muted">Parents pay</span>'}</td></tr>`;
+  }).join('') || empty(7, 'No classes yet.');
+}
+function drawSchools() {
+  const q = $('#scq').value.trim().toLowerCase();
+  $('#schoollist').innerHTML = SCHOOLS.filter(s => !q || [s.name, s.town, s.region].join(' ').toLowerCase().includes(q)).slice(0, 300).map(s => `<tr><td>${esc(s.name)}</td><td>${esc(s.town)}</td><td>${esc(s.region || '')}</td><td>${s.partner ? 'Yes' : ''}</td><td>${s.pilot_until ? day(s.pilot_until) : ''}</td><td>${s.verified ? 'Yes' : '<span class="muted">Added by a parent</span>'}</td><td><button class="btn ghost small" type="button" data-school="${esc(s.id)}">Edit</button></td></tr>`).join('') || empty(7, 'No schools match.');
+}
+$('#clq').addEventListener('input', drawClasses); $('#scq').addEventListener('input', drawSchools);
+$('#schoollist').addEventListener('click', e => {
+  const b = e.target.closest('[data-school]'); if (!b) return;
+  const s = SCHOOLS.find(x => x.id === b.dataset.school), f = $('#schoolform');
+  f.elements.id.value = s.id; f.elements.name.value = s.name; f.elements.town.value = s.town; f.elements.region.value = s.region || '';
+  f.elements.pilot_until.value = s.pilot_until ? s.pilot_until.slice(0, 10) : ''; f.elements.partner.checked = !!s.partner;
+  f.scrollIntoView({ behavior: 'smooth', block: 'center' });
+});
+$('#schoolform').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  busy(e.submitter, $('#se'), async () => {
+    await post('/v1/admin/schools', { id: f.get('id') || undefined, name: f.get('name'), town: f.get('town'), region: f.get('region'), partner: !!f.get('partner'), pilot_until: f.get('pilot_until') ? new Date(f.get('pilot_until') + 'T23:59:59Z').toISOString() : null });
+    toast('School saved.'); e.target.reset(); loadSchools();
+  });
+});
+
+// ======================================================================== MESSAGES
+let CONTACTS = [];
+async function loadMessages() {
+  $('#testtoshow').textContent = TESTTO() || 'not set';
+  $('#tpllist').innerHTML = Object.entries(TPL).filter(([k]) => k !== 'custom').map(([, t]) => `<div><b>${esc(t.name)}</b><details><summary>Subject: ${esc(t.subject)}</summary><pre>${esc(t.text)}</pre></details></div>`).join('');
+  const [c, rem] = await Promise.all([get('/v1/admin/contacts?limit=300'), get('/v1/admin/reminders')]);
+  CONTACTS = c.contacts; drawContacts();
+  const gameName = id => gameOf(id)?.name || id;
+  const link = SITE + '/account.html';
+  const text = r => { const hi = `Hi ${r.name.split(' ')[0]}, this is MindsPlay.`; return r.kind === 'game_live' ? `${hi} ${gameName(r.due_for)} is ready to play! You added it for your child while we were making it. See how to start: ${link}`
+    : r.kind === 'school_ending' ? `${hi} The free MindsPlay games from your child's school end on ${day(r.due_for)}. One payment keeps every game going, with their progress kept. Pay with Mobile Money here: ${link}`
+    : r.kind === 'trial_ending' ? `${hi} Your child's free week of MindsPlay games ends soon. One payment keeps every game going, with their progress kept: ${link}`
+    : r.kind === 'expiring' ? `${hi} Your child's MindsPlay games end on ${day(r.due_for)}. Renew with Mobile Money in a minute to keep every game going: ${link}`
+    : `${hi} Your child's MindsPlay games have ended. Renew here to pick up where they left off: ${link}`; };
+  $('#reminders').innerHTML = rem.reminders.map(r => `<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--edge);padding-bottom:8px"><span><a href="#account/${esc(r.parent_id)}">${esc(r.name)}</a> <span class="muted small">· ${esc(r.kind.replace('_', ' '))} · ${r.kind === 'game_live' ? esc(gameName(r.due_for)) : day(r.due_for)}</span></span><span class="row">${r.phone ? `<a class="btn small ghost" target="_blank" rel="noopener" href="${waLink(r.phone, text(r))}">WhatsApp</a>` : `<a class="btn small ghost" href="${mailLink(r.email, 'MindsPlay', text(r))}">Email</a>`}<button class="btn small" data-done="${r.id}" data-pid="${esc(r.parent_id)}" data-ch="${r.phone ? 'whatsapp' : 'email_app'}" type="button">Sent</button></span></div>`).join('') || '<p class="muted">Nothing to send.</p>';
+  $('#nb-msg').textContent = rem.reminders.length; $('#nb-msg').hidden = !rem.reminders.length;
+  remText = text; REM = rem.reminders;
+  try {
+    const o = await get('/v1/admin/outreach'), E = o.emails;
+    $('#outsum').textContent = E.length ? `${n(E.filter(r => r.status === 'sent').length)} of ${n(E.length)} sent${E.some(r => r.status === 'failed') ? `, ${E.filter(r => r.status === 'failed').length} failed` : ''}.${o.can_mail ? '' : ' Email sending is not set up on the API.'}` : 'No school emails loaded yet.';
+    $('#outreach').innerHTML = E.map(r => `<tr><td>${esc(r.school)}</td><td class="small">${esc(r.to_email)}</td>
+      <td>${r.status === 'sent' ? `<span class="live">Sent</span> <span class="muted small">${day(r.sent_at)}${r.sends > 1 ? ` (${r.sends}×)` : ''}</span>` : r.status === 'failed' ? `<span class="err">Failed</span> <span class="muted small">${esc(r.error || '')}</span>` : '<span class="muted">Not sent</span>'}${r.tests ? ` <span class="muted small">· ${r.tests} test${r.tests > 1 ? 's' : ''}</span>` : ''}</td>
+      <td style="white-space:nowrap"><button class="btn ghost small" type="button" data-prev="${r.id}">Preview</button> <button class="btn ghost small" type="button" data-test="${r.id}">Test to me</button> <button class="btn small" type="button" data-send="${r.id}" data-school="${esc(r.school)}" data-to="${esc(r.to_email)}" data-again="${r.status === 'sent' ? 1 : ''}">${r.status === 'sent' ? 'Send again' : 'Send'}</button></td></tr>`).join('') || empty(4, 'No school emails loaded yet.');
+  } catch (e) { $('#outsum').textContent = 'School emails could not be loaded: ' + e.message; }
+}
+let remText = null, REM = [];
+function drawContacts() {
+  const ch = $('#chf').value;
+  $('#contacts').innerHTML = CONTACTS.filter(c => !ch || c.channel === ch).map(c => `<tr><td class="small" style="white-space:nowrap">${dt(c.created_at)}</td><td><a href="#account/${esc(c.parent_id || c.child_id)}">${esc(c.name || '—')}</a><div class="small muted">${esc(c.to_addr || '')}</div></td>
+    <td class="small">${esc(CH[c.channel] || c.channel)}${c.status === 'failed' ? ` <span class="err">failed</span>` : ''}</td><td class="small">${c.subject ? `<b>${esc(c.subject)}</b><br>` : ''}<span class="muted">${esc(String(c.body || '').slice(0, 140))}${String(c.body || '').length > 140 ? '…' : ''}</span></td><td class="small">${esc(c.by_name || '')}</td></tr>`).join('') || empty(5, 'No messages logged yet.');
+}
+$('#chf').addEventListener('change', drawContacts);
+$('#msgrefresh').addEventListener('click', e => busy(e.target, null, loadMessages));
+$('#reminders').addEventListener('click', e => {
+  const b = e.target.closest('[data-done]'); if (!b) return;
+  const r = REM.find(x => String(x.id) === b.dataset.done);
+  busy(b, null, async () => {
+    await post('/v1/admin/reminders/done', { id: +b.dataset.done });
+    await post('/v1/admin/contacts', { id: b.dataset.pid, channel: b.dataset.ch, template: 'reminder_' + r.kind, body: remText(r), by: ME() }).catch(() => {});
+    loadMessages();
+  });
+});
 $('#outreach').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   if (b.dataset.prev) {
     const w = window.open('', '_blank');
     get('/v1/admin/outreach/' + b.dataset.prev).then(r => { w.location = URL.createObjectURL(new Blob([r.html], { type: 'text/html' })); }).catch(err => { w.close(); toast(err.message); });
   } else if (b.dataset.test) {
-    const to = $('#testto').value.trim();
-    if (!to) { $('#testto').focus(); return toast('Enter the address to send tests to.'); }
-    busy(b, null, async () => { await api(`/v1/admin/outreach/${b.dataset.test}/send`, { method: 'POST', admin: token, body: { test_to: to } }); toast('Test sent to ' + to + '.'); load(); });
+    const to = TESTTO();
+    if (!to) { location.hash = 'settings'; return toast('Add the address to send tests to in Settings.'); }
+    busy(b, null, async () => { await post(`/v1/admin/outreach/${b.dataset.test}/send`, { test_to: to }); toast('Test sent to ' + to + '.'); loadMessages(); });
   } else if (b.dataset.send) {
     const again = !!b.dataset.again;
     if (!confirm(`${again ? 'Send the email again' : 'Send the email'} to ${b.dataset.school} at ${b.dataset.to}? It goes to the school now.`)) return;
-    busy(b, null, async () => { await api(`/v1/admin/outreach/${b.dataset.send}/send`, { method: 'POST', admin: token, body: { again } }); toast('Sent to ' + b.dataset.school + '.'); load(); });
+    busy(b, null, async () => { await post(`/v1/admin/outreach/${b.dataset.send}/send`, { again }); toast('Sent to ' + b.dataset.school + '.'); loadMessages(); });
   }
 });
-$('#reminders').addEventListener('click', e => { const b = e.target.closest('[data-done]'); if (b) busy(b, null, async () => { await api('/v1/admin/reminders/done', { method: 'POST', admin: token, body: { id: +b.dataset.done } }); load(); }); });
+
+// ======================================================================== SETTINGS
+async function loadSettings() {
+  const f = $('#meform'); f.elements.me.value = ME(); f.elements.testto.value = TESTTO();
+  const [st, cp] = await Promise.all([get('/v1/admin/staff'), get('/v1/admin/competitions')]);
+  showStaff(st);
+  $('#compgame').innerHTML = '<option value="">Any game</option>' + catalogue.map(g => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  $('#comps').innerHTML = cp.competitions.map(c => `<tr><td><b>${esc(c.title)}</b>${c.details ? `<div class="small muted">${esc(c.details)}</div>` : ''}</td><td>${c.game_id ? gname(c.game_id) : 'Any'}</td><td class="small">${day(c.starts_at)} – ${day(c.ends_at)}${Date.parse(c.ends_at) < Date.now() ? ' <span class="muted">(ended)</span>' : ''}</td><td class="small">${c.ages_min || c.ages_max ? `${c.ages_min ?? ''}–${c.ages_max ?? ''}` : 'All'}</td><td><button class="btn ghost small" type="button" data-delcomp="${esc(c.id)}">Delete</button></td></tr>`).join('') || empty(5, 'No competitions yet.');
+  $('#csv').innerHTML = ['parents', 'children', 'schools', 'payments', 'funnel', 'games', 'child_games'].map(k => `<button class="btn ghost small" data-csv="${k}" type="button">${k}</button>`).join('');
+}
+$('#meform').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = new FormData(e.target);
+  localStorage.setItem('xed.admin.me', String(f.get('me') || '').trim()); localStorage.setItem('xed.admin.testto', String(f.get('testto') || '').trim());
+  $('#whoami').textContent = ME() ? 'Signed as ' + ME() : 'Add your name in Settings';
+  toast('Saved on this browser.');
+});
+function showStaff(st) {
+  const me = anon(), mine = st.browsers.some(b => b.anon === me);
+  $('#meid').textContent = mine ? 'This browser is marked as ours.' : 'This browser: ' + me;
+  $('#markme').hidden = mine;
+  $('#stafflist').innerHTML = [
+    ...st.parents.map(p => `<div class="row" style="justify-content:space-between"><span><a href="#account/${esc(p.id)}">${esc(p.name)}</a> <span class="muted small">${esc(p.email)}</span></span><button class="btn ghost small" type="button" data-unstaff-email="${esc(p.email)}">Remove</button></div>`),
+    ...st.browsers.map(b => `<div class="row" style="justify-content:space-between"><span>Browser ${esc(b.anon)} <span class="muted small">${esc(b.note || '')} · ${day(b.added_at)}</span></span><button class="btn ghost small" type="button" data-unstaff-anon="${esc(b.anon)}">Remove</button></div>`),
+  ].join('') || '<p class="muted small">Nothing marked yet.</p>';
+}
+const setStaff = body => post('/v1/admin/staff', body);
+$('#markme').addEventListener('click', e => busy(e.target, $('#sfe'), async () => {
+  const note = prompt('Which device is this? (e.g. "Office laptop")', '') || '';
+  showStaff(await setStaff({ anon: anon(), note, staff: true })); toast('This browser is marked as ours.');
+}));
+$('#staffform').addEventListener('submit', e => {
+  e.preventDefault();
+  const email = new FormData(e.target).get('email');
+  busy(e.submitter, $('#sfe'), async () => { showStaff(await setStaff({ email, staff: true })); e.target.reset(); toast('Marked as a test account.'); loaded.accounts = false; });
+});
+$('#stafflist').addEventListener('click', e => {
+  const b = e.target.closest('[data-unstaff-email],[data-unstaff-anon]'); if (!b) return;
+  busy(b, $('#sfe'), async () => { showStaff(await setStaff(b.dataset.unstaffEmail ? { email: b.dataset.unstaffEmail, staff: false } : { anon: b.dataset.unstaffAnon, staff: false })); loaded.accounts = false; });
+});
+$('#comps').addEventListener('click', e => {
+  const b = e.target.closest('[data-delcomp]'); if (!b || !confirm('Delete this competition?')) return;
+  busy(b, null, async () => { await post('/v1/admin/competitions/' + b.dataset.delcomp, undefined, 'DELETE'); loadSettings(); });
+});
+$('#compform').addEventListener('submit', e => {
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target));
+  f.starts_at = f.starts_at + 'T00:00:00Z'; f.ends_at = f.ends_at + 'T23:59:59Z';
+  busy(e.submitter, $('#cfe'), async () => { await post('/v1/admin/competitions', f); e.target.reset(); toast('Competition added.'); loadSettings(); });
+});
 $('#csv').addEventListener('click', async e => {
   const b = e.target.closest('[data-csv]'); if (!b) return;
   const res = await fetch(API + `/v1/admin/export/${b.dataset.csv}.csv`, { headers: { authorization: 'Bearer ' + token } });
@@ -348,40 +1180,34 @@ $('#csv').addEventListener('click', async e => {
   Object.assign(document.createElement('a'), { href: url, download: `mindsplay-${b.dataset.csv}.csv` }).click();
   URL.revokeObjectURL(url);
 });
-$('#schoolform').addEventListener('submit', e => {
-  e.preventDefault();
-  const f = new FormData(e.target);
-  busy(e.submitter, $('#se'), async () => {
-    await api('/v1/admin/schools', { method: 'POST', admin: token, body: { id: f.get('id') || undefined, name: f.get('name'), town: f.get('town'), region: f.get('region'), partner: !!f.get('partner'), pilot_until: f.get('pilot_until') ? new Date(f.get('pilot_until') + 'T23:59:59Z').toISOString() : null } });
-    toast('School saved.'); e.target.reset(); load();
-  });
-});
+function showReset(r, out) {
+  const first = r.name.split(/\s+/)[0];
+  const msg = `Hi ${first}, this is MindsPlay. Here is your link to choose a new password for your MindsPlay account. It works once, until ${new Date(r.expires_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}:\n${r.url}`;
+  const phone = r.phone ? intl(r.phone) : '';
+  out.hidden = false;
+  out.innerHTML = `<p class="small">Link for <b>${esc(r.name)}</b> (${esc(r.email)}${r.phone ? ', ' + esc(r.phone) : ''}):</p>
+    <input readonly value="${esc(r.url)}" onclick="this.select()">
+    <div class="row">${phone ? `<a class="btn small" target="_blank" rel="noopener" href="${waLink(r.phone, msg)}">WhatsApp ${esc(first)}</a>` : ''}<button class="btn small ghost" type="button" data-copy>Copy message</button></div>
+    ${phone ? '' : '<p class="small muted">No phone number on this account. Copy the message and send it to the number they messaged you from.</p>'}`;
+  out.querySelector('[data-copy]').addEventListener('click', () => navigator.clipboard.writeText(msg).then(() => toast('Message copied.'), () => alert(msg)));
+}
 $('#resetform').addEventListener('submit', e => {
   e.preventDefault();
   const email = String(new FormData(e.target).get('email') || '').trim();
-  busy(e.submitter, $('#rle'), async () => {
-    const r = await api('/v1/admin/reset-link', { method: 'POST', admin: token, body: { email } });
-    const first = r.name.split(/\s+/)[0];
-    const msg = `Hi ${first}, this is MindsPlay. Here is your link to choose a new password for your MindsPlay account. It works once, until ${new Date(r.expires_at).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })}:\n${r.url}`;
-    const phone = (r.phone || '').replace(/^\+/, '').replace(/^0/, '233').replace(/\D/g, '');
-    const out = $('#resetout');
-    out.hidden = false;
-    out.innerHTML = `<p class="small">Link for <b>${esc(r.name)}</b> (${esc(r.email)}${r.phone ? ', ' + esc(r.phone) : ''}):</p>
-      <input readonly value="${esc(r.url)}" onclick="this.select()">
-      <div class="row">${phone ? `<a class="btn small" target="_blank" rel="noopener" href="https://wa.me/${phone}?text=${encodeURIComponent(msg)}">WhatsApp ${esc(first)}</a>` : ''}<button class="btn small ghost" type="button" id="copyreset">Copy message</button></div>
-      ${phone ? '' : '<p class="small muted">No phone number on this account. Copy the message and send it to the number they messaged you from.</p>'}`;
-    $('#copyreset').addEventListener('click', () => navigator.clipboard.writeText(msg).then(() => toast('Message copied.'), () => alert(msg)));
-  });
+  busy(e.submitter, $('#rle'), async () => showReset(await post('/v1/admin/reset-link', { email }), $('#resetout')));
 });
-// Refresh every 2 minutes while the tab is open and nobody is typing in a form; at once on coming back to the tab.
-let loading = false, lastLoad = 0;
+
+const LOADERS = { overview: loadOverview, accounts: loadAccounts, schools: loadSchools, messages: loadMessages, settings: loadSettings };
+
+// Refresh the open tab every 2 minutes while nobody is typing or looking at an account; at once on coming back to the tab.
+let refreshing = false, lastLoad = Date.now();
 const autoLoad = () => {
-  if (!token || $('#board').hidden || document.hidden || loading || document.activeElement?.closest('form')) return;
-  loading = true; load().then(() => { lastLoad = Date.now(); }).catch(() => {}).finally(() => { loading = false; });
+  if (!token || $('#side').hidden || document.hidden || refreshing || !$('#drawer').hidden || document.querySelector('dialog[open]') || document.activeElement?.closest('form, .filters') || selected.size) return;
+  refreshing = true; LOADERS[current]().then(() => { lastLoad = Date.now(); }).catch(() => {}).finally(() => { refreshing = false; });
 };
 setInterval(autoLoad, 120000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && Date.now() - lastLoad > 120000) autoLoad(); });
-if (token) load().catch(() => { sessionStorage.removeItem('xed.admin'); token = null; });
+if (token) boot().catch(() => { sessionStorage.removeItem('xed.admin'); token = null; });
 </script>
 </body>
 </html>

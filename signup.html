@@ -87,9 +87,14 @@ main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen alre
     <span class="tag" id="s0tag">Free 14 Dec – 4 Jan</span>
     <h1 id="s0title">Play free this Christmas</h1>
     <p class="lead" id="s0lead">Every MindsPlay game is free from 14 December to 4 January: maths, reading, science, engineering and Bible stories. Who is signing up?</p>
+    <a class="btn ghost small" href="#trydemo" style="justify-self:start">▶ Or try a game first, no sign-up</a>
     <div class="choice">
       <button type="button" id="iamparent"><b>I’m a parent or guardian</b><span class="muted">Make a family account and add my child. It takes about two minutes.</span><span class="go">Sign up my child →</span></button>
       <a id="iamplayer" href="player.html#new"><b>I’m a player</b><span class="muted">Make my own account, pick my games and ask my parent to say yes.</span><span class="go">Make my account →</span></a>
+    </div>
+    <div class="card stack" id="trydemo" style="gap:12px">
+      <div class="stack" style="gap:4px"><h2 style="margin:0">Try a game first</h2><p class="muted" style="margin:0">No sign-up needed. Pick a demo and play right now in your browser, on a phone or a computer.</p></div>
+      <div id="demos0"></div>
     </div>
     <p class="small muted" id="s0bonus">Parents: answer a few short surveys and one short interview, and your child gets 4 more months free.</p>
     <p class="small muted">Already signed up? <a href="account.html">Parents log in</a> · <a href="player.html#signin">Players sign in</a></p>
@@ -108,6 +113,10 @@ main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen alre
         <button class="btn small" type="submit">Find my child</button>
       </form>
       <p class="err" id="se" role="alert"></p>
+    </details>
+    <details class="card" id="demosnot">
+      <summary style="cursor:pointer;font-weight:600">Not ready yet? Try a game first, no sign-up needed</summary>
+      <div id="demos1" style="margin-top:12px"></div>
     </details>
     <form id="parent" class="card" novalidate>
       <label>Your name <input name="name" autocomplete="name" required></label>
@@ -166,10 +175,12 @@ main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen alre
       <div class="stack" style="gap:6px"><span class="px small muted">Picture PIN</span><span id="kidpin"></span></div>
       <p class="small muted" id="pinnote">Write these down for your child: we keep the pictures secret, so they can’t be shown again (you can choose new ones in your account). Classmates use the same class code with their own name and pictures.</p>
     </div>
-    <div class="grid2">
-      <a class="card" href="index.html#games" style="text-decoration:none;color:inherit"><h3>Get the games</h3><p class="muted">Play in the browser or download for Windows and Mac.</p></a>
-      <a class="card" href="account.html#pay" style="text-decoration:none;color:inherit"><h3>Your account</h3><p class="muted">Add games or another child, see what they learn, and choose a plan when free play ends.</p></a>
+    <div class="card gold stack" style="gap:12px">
+      <div class="stack" style="gap:4px"><h2 style="margin:0">Try the games now</h2><p class="muted" style="margin:0">Play a demo together right here in your browser. Each one takes a few minutes and shows what your child will learn. From 14 December the full games are free.</p></div>
+      <div id="demos3"></div>
+      <p class="small muted" style="margin:0">Want them on a computer? <a href="index.html#games">Download the games for Windows and Mac</a>.</p>
     </div>
+    <a class="card" href="account.html" style="text-decoration:none;color:inherit"><h3>Your account</h3><p class="muted">Add games or another child, see what they learn, and choose a plan when free play ends.</p></a>
     <div class="card follow">
       <h3>Stay in the loop</h3>
       <p class="muted">We’ll message you on WhatsApp and by email. Follow MindsPlay too, so you see new games, tips and news first.</p>
@@ -188,6 +199,18 @@ main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen alre
 topBar('<a href="index.html#games" class="hide-sm">All games</a><a href="player.html">Players</a><a href="account.html">Log in</a>', 'Sign up');
 const from = new URLSearchParams(location.search).get('from') || document.referrer.replace(/^https?:\/\/([^/]+).*/, '$1') || 'direct';
 let school = null, pin = [], claim = null;
+// Free demos: on the start screen, under the parent form, and after sign-up (the games the parent picked come first).
+$('#demos0').innerHTML = demoGrid('signup-' + from);
+$('#demos1').innerHTML = demoGrid('signup-' + from);
+$$('#demos0 a, #demos1 a').forEach(a => a.addEventListener('click', () => track('signup_demo_click', a.dataset.game)));
+function showDoneDemos(picked) {
+  const ids = (picked || []).filter(id => DEMOS.some(d => d.id === id));
+  const order = [...ids, ...DEMOS.map(d => d.id).filter(i => !ids.includes(i))];
+  $('#demos3').innerHTML = demoGrid('after-signup');
+  const g = $('#demos3 .demos');
+  order.forEach(id => { const a = g.querySelector(`[data-game="${id}"]`); if (a) g.appendChild(a); });
+  $$('#demos3 a').forEach(a => a.addEventListener('click', () => track('after_signup_demo', a.dataset.game)));
+}
 
 // Step 0 asks who is signing up: a parent carries on here, a player goes to their own sign-up (player.html), keeping the ad's name.
 function step(n) {
@@ -241,6 +264,7 @@ async function linkSlip() {
   $('#kidname').textContent = r.child.first_name;
   $('#kidpin').innerHTML = r.pin ? pinHtml(r.pin) : '<span class="muted">The pictures you chose in your account.</span>';
   $('#pinnote').textContent = r.pin ? 'These are the pictures on the school slip. You can choose new ones in your account at any time.' : 'Classmates use the same class code with their own name and pictures.';
+  showDoneDemos(r.child.games || claim.games);
   $('#donetitle').textContent = claim.from === 'child' ? `You said yes! ${r.child.first_name} can play now.` : `${r.child.first_name} is linked to your account!`;
   step(3);
 }
@@ -307,6 +331,7 @@ $('#child').addEventListener('submit', e => {
     $('#kidname').textContent = r.child.first_name;
     $('#kidpin').innerHTML = pinHtml(pin);
     $('#donetitle').textContent = `${r.child.first_name} is ready to play!`;
+    showDoneDemos(f.getAll('games'));
     step(3);
   });
 });

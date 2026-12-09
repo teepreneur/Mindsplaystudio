@@ -211,3 +211,14 @@ html:has(body.studio) { background:#0B0B10 }
 /* The December pilot notice (see pilotBanner in app.js). */
 .pilotnote { display:grid; gap:4px; padding:14px 18px; border-radius:14px; border:2px solid #FF2E88; background:rgba(255,46,136,.12); font-size:15px; line-height:1.45 }
 .pilotnote b { font-size:17px }
+
+/* Demo picker: the six free demos as big, tappable cards (sign-up page, after sign-up, family account). */
+.demos { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px }
+@media (max-width:760px) { .demos { grid-template-columns:repeat(2,minmax(0,1fr)) } }
+.demo { display:grid; background:var(--deep); border:2px solid var(--edge); border-radius:14px; overflow:hidden; text-decoration:none; color:var(--text); min-width:0; transition:border-color .12s, transform .12s }
+.demo:hover, .demo:focus-visible { border-color:var(--gold); transform:translateY(-2px) }
+.demo img { width:100%; aspect-ratio:1200/630; object-fit:cover; display:block }
+.demo span { display:grid; gap:3px; padding:10px 12px 12px }
+.demo b { font:800 16px/1.15 var(--display) }
+.demo small { color:var(--dim); font-size:13px; line-height:1.3 }
+.demo em { font:700 13px/1 var(--display); font-style:normal; color:var(--gold); margin-top:4px }

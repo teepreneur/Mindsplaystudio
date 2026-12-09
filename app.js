@@ -163,3 +163,19 @@ function pilotBanner() {
     <span>Every MindsPlay game is free for students from 14 December to 4 January. Sign up now so your player is ready. After 4 January the first week is free, then from GH₵30 a game a month.</span></div>`);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', pilotBanner); else pilotBanner();
+
+/** The six free demos, playable in the browser with no account. Ads, the sign-up page and the parent's account link
+ *  straight here so a family can try a game first. `from` tags the visit so the admin page shows where players came from. */
+const DEMOS = [
+  { id: 'xed', name: 'Xed', what: 'Maths adventure', ages: '6–12', url: 'play.html', img: 'img/og-xed.jpg' },
+  { id: 'graned', name: 'GranED Prix', what: 'Maths kart racing', ages: '6–14', url: 'graned-play.html', img: 'img/og-graned.jpg' },
+  { id: 'lamplight', name: 'Lamplight', what: 'Bible stories', ages: '6–12', url: 'lamplight-play.html', img: 'img/og-lamplight.jpg' },
+  { id: 'inkbound', name: 'Inkbound', what: 'Reading and writing', ages: '7–11', url: 'inkbound-play.html', img: 'img/og-inkbound.jpg' },
+  { id: 'sworld', name: 'Sworld', what: 'Science action', ages: '11–16', url: 'sworld-play.html', img: 'img/og-sworld.jpg' },
+  { id: 'brightside', name: 'Brightside', what: 'Engineering', ages: '13–17', url: 'brightside-play.html', img: 'img/og-brightside.jpg' },
+];
+function demoGrid(from, only) {
+  const list = only && only.length ? DEMOS.filter(d => only.includes(d.id)) : DEMOS;
+  return `<div class="demos">${list.map(d => `<a class="demo" href="${d.url}?from=${encodeURIComponent(from || 'site')}" data-game="${d.id}">
+    <img src="${d.img}" alt="" loading="lazy"><span><b>${esc(d.name)}</b><small>${esc(d.what)} · ages ${d.ages}</small><em>Play the demo ▶</em></span></a>`).join('')}</div>`;
+}
