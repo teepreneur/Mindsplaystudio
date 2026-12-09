@@ -1270,7 +1270,7 @@ const STATE = { done: 'Done', due: 'Due now', planned: 'Planned', failed: 'Faile
 const HOW = { email: 'Email', sms: 'Text', whatsapp: 'WhatsApp (staff)' };
 /** The 09:00 (Ghana, UTC) run that sends a message due at this time. */
 const runAt = iso => { const d = new Date(iso); if (d.getUTCHours() > 9 || (d.getUTCHours() === 9 && d.getUTCMinutes() > 0)) d.setUTCDate(d.getUTCDate() + 1); d.setUTCHours(9, 0, 0, 0); return day(d.toISOString()) + ', 09:00'; };
-const meFill = t => String(t).replaceAll('{me}', ME() || 'the MindsPlay team');
+const meFill = t => ME() ? String(t).replaceAll('{me}', ME()) : String(t).replaceAll('{me} from MindsPlay Studios', 'the MindsPlay Studios team').replaceAll('{me} from MindsPlay', 'the MindsPlay team').replaceAll('{me}', 'the MindsPlay team');
 function setJourney(j) {
   JOURNEY = j; JR = Object.fromEntries(j.accounts.map(a => [a.id, a]));
   $('#nb-jr').textContent = j.todo.length; $('#nb-jr').hidden = !j.todo.length;
