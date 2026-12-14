@@ -92,6 +92,7 @@
       </ol>
     </div>
   </div>
+  <div id="installguide" data-zip="Sworld" data-exe="Sworld" data-app="Sworld"></div>
   <div class="card">
     <h3>How to play</h3>
     <p class="muted">Move with <b>WASD</b>, attack with <b>left click</b> or <b>J</b>, dodge with <b>Space</b>, and switch your blade between acid and alkali with <b>Q</b>. A gamepad works too. Read each monster’s colour, coat your blade with the opposite, and bring it to green.</p>
@@ -106,5 +107,6 @@ $('#win').href = API + '/download/Sworld-Windows.zip';
 $('#mac').href = API + '/download/Sworld-Mac.zip';
 if (/Mac/.test(navigator.platform) && !/iPhone|iPad/.test(navigator.userAgent)) $('#mac').closest('.card').parentNode.prepend($('#mac').closest('.card'));
 </script>
+<script src="install-guide.js"></script>
 </body>
 </html>

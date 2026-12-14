@@ -92,6 +92,7 @@
       </ol>
     </div>
   </div>
+  <div id="installguide" data-zip="GranEDPrix" data-exe="GranEDPrix" data-app="GranED Prix"></div>
   <div class="card">
     <h3>How to play</h3>
     <p class="muted">Drive with <b>WASD</b> or the arrow keys, hold <b>Space</b> or <b>Shift</b> to drift, press <b>E</b> for items and <b>Q</b> for Double-or-Nothing. Answer by steering into the right lane. Two players can share one keyboard, and gamepads work too.</p>
@@ -106,5 +107,6 @@ $('#win').href = API + '/download/GranEDPrix-Windows.zip';
 $('#mac').href = API + '/download/GranEDPrix-Mac.zip';
 if (/Mac/.test(navigator.platform) && !/iPhone|iPad/.test(navigator.userAgent)) $('#mac').closest('.card').parentNode.prepend($('#mac').closest('.card'));
 </script>
+<script src="install-guide.js"></script>
 </body>
 </html>

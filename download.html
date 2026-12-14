@@ -92,6 +92,7 @@
       </ol>
     </div>
   </div>
+  <div id="installguide" data-zip="XedQuest" data-exe="XedQuest" data-app="XedQuest" data-icon="img/icons/xed.svg" data-name="Xed"></div>
   <div class="card">
     <h3>Then sign in</h3>
     <p class="muted">On the title screen, press <b>Sign in with class code</b>, type the class code (like XED-K7P4), tap your child’s name, then their 4 secret pictures. Brothers and sisters can each sign in on the same computer.</p>
@@ -106,5 +107,6 @@ $('#win').href = API + '/download/XedQuest-Windows.zip';
 $('#mac').href = API + '/download/XedQuest-Mac.zip';
 if (/Mac/.test(navigator.platform) && !/iPhone|iPad/.test(navigator.userAgent)) $('#mac').closest('.card').parentNode.prepend($('#mac').closest('.card'));
 </script>
+<script src="install-guide.js"></script>
 </body>
 </html>

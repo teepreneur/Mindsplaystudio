@@ -92,6 +92,7 @@
       </ol>
     </div>
   </div>
+  <div id="installguide" data-zip="Inkbound" data-exe="Inkbound" data-app="Inkbound"></div>
   <div class="card">
     <h3>How to play</h3>
     <p class="muted">Walk with <b>WASD</b> or the arrow keys, hold a mouse button and drag to look, and press <b>Space</b> to jump. Press <b>E</b> or <b>Enter</b> to write when a prompt appears, then choose a word with <b>1</b>, <b>2</b>, <b>3</b> or a click. <b>Esc</b> pauses.</p>
@@ -106,5 +107,6 @@ $('#win').href = API + '/download/Inkbound-Windows.zip';
 $('#mac').href = API + '/download/Inkbound-Mac.zip';
 if (/Mac/.test(navigator.platform) && !/iPhone|iPad/.test(navigator.userAgent)) $('#mac').closest('.card').parentNode.prepend($('#mac').closest('.card'));
 </script>
+<script src="install-guide.js"></script>
 </body>
 </html>
