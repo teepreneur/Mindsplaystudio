@@ -21,7 +21,17 @@
 .gamepick label:has(input:checked) { border-color:var(--pulse) }
 .gamepick input { width:20px; height:20px; flex:none; accent-color:var(--pulse) }
 .gamepick span { display:grid; line-height:1.3 } .gamepick b { font:700 15px var(--display) } .gamepick small { color:var(--dim); font-size:13px }
-main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen already says it */
+main:has(#s0:not([hidden])) .pilotnote, main:has(#s1:not([hidden])) .pilotnote { display:none } /* these screens already say it */
+/* Parent screen: two ways to start, then the demos in the open (a swipeable row on phones, so the form stays close). */
+.start2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+.start2 .btn { text-align:center; justify-content:center }
+#s1, #demosnot { grid-template-columns:minmax(0,1fr) } #demosnot > *, #demos1 { min-width:0 }
+#demosnot, #parent, #slipentry { scroll-margin-top:84px }
+@media (max-width:420px) { .start2 { grid-template-columns:1fr; gap:10px } }
+@media (max-width:640px) {
+  #demos1 .demos { display:flex; overflow-x:auto; scroll-snap-type:x proximity; gap:12px; margin-inline:-22px; padding:2px 22px 10px; -webkit-overflow-scrolling:touch }
+  #demos1 .demo { flex:0 0 min(62%,230px); scroll-snap-align:center }
+}
 .soontag { font:500 10px var(--pixel); letter-spacing:.1em; text-transform:uppercase; color:var(--pulse) }
 </style>
 <link rel="canonical" href="https://mindsplaystudiogh.com/signup.html">
@@ -103,9 +113,14 @@ main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen alre
   <!-- Step 1: the parent -->
   <section id="s1" class="stack" hidden>
     <span class="tag" id="s1tag">Free this Christmas</span>
-    <h1 id="s1title">Set up your child’s MindsPlay account</h1>
-    <p class="lead" id="s1lead">Create your parent account, then add your child with their school and class. They get a class code and secret pictures to sign in to every MindsPlay game.</p>
+    <h1 id="s1title">Try a game, or sign up your child</h1>
+    <p class="lead" id="s1lead">All six MindsPlay games are free until 4 January. Play a demo first, or sign up now for the full games.</p>
+    <div class="start2" id="start2"><a class="btn ghost" href="#demosnot">▶ Try a free demo</a><a class="btn" href="#parent">Sign up my child</a></div>
     <div class="card gold" id="slipcard" hidden></div>
+    <div class="card stack" id="demosnot" style="gap:12px">
+      <div class="stack" style="gap:4px"><h2 style="margin:0">Try a free demo</h2><p class="muted" style="margin:0">No sign-up needed. Tap a game and it plays in your browser, on a phone or a computer.</p></div>
+      <div id="demos1"></div>
+    </div>
     <details class="card" id="slipentry">
       <summary style="cursor:pointer;font-weight:600">Got a slip from your child’s school? Enter the parent code</summary>
       <form id="slipform" class="row" style="align-items:end" novalidate>
@@ -114,11 +129,8 @@ main:has(#s0:not([hidden])) .pilotnote { display:none } /* the start screen alre
       </form>
       <p class="err" id="se" role="alert"></p>
     </details>
-    <details class="card" id="demosnot">
-      <summary style="cursor:pointer;font-weight:600">Not ready yet? Try a game first, no sign-up needed</summary>
-      <div id="demos1" style="margin-top:12px"></div>
-    </details>
     <form id="parent" class="card" novalidate>
+      <div class="stack" style="gap:4px" id="formhead"><h2 style="margin:0">Sign up my child</h2><p class="muted" style="margin:0">Make your parent account, then add your child. It takes about two minutes. After 4 January the first week is free, then from GH₵30 a game a month.</p></div>
       <label>Your name <input name="name" autocomplete="name" required></label>
       <label>Email <input name="email" type="email" autocomplete="email" required></label>
       <label>WhatsApp number <span class="hint">We send game news, updates and reminders here. If WhatsApp can’t reach you, we send an SMS.</span><input name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="024 000 0000" required></label>
@@ -228,6 +240,8 @@ if (Date.now() > Date.parse('2027-01-05T00:00:00Z')) {
   $('#s0title').textContent = 'Sign up for MindsPlay';
   $('#s0lead').textContent = 'Educational games made in Accra: maths, reading, science, engineering and Bible stories. The first week is free. Who is signing up?';
   $('#s0bonus').hidden = true;
+  $('#s1lead').textContent = 'Play a demo first, or sign up now for the full games. The first week is free.';
+  $('#formhead p').textContent = 'Make your parent account, then add your child. It takes about two minutes. The first week is free, then from GH₵30 a game a month.';
 }
 // The games a parent can add for their child. Everything is ticked to start with; Xed always comes with the account.
 let gamesLoaded = false;
@@ -244,7 +258,7 @@ async function findSlip(code) {
   const r = await api('/v1/claim/' + encodeURIComponent(code));
   if (r.claimed) throw new Error(`${r.child.first_name} is already linked to a parent account. If that’s you, log in to see them. If not, WhatsApp us on +233 54 419 8026.`);
   claim = { code, ...r.child, from: r.from };
-  $('#slipentry').hidden = true;
+  $('#slipentry').hidden = $('#demosnot').hidden = $('#start2').hidden = $('#formhead').hidden = true;
   $('#slipcard').hidden = false;
   const asked = r.from === 'child', list = (r.child.games || []).join(' and ');
   $('#slipcard').innerHTML = `<p class="px small muted">${asked ? 'Asked by your child' : 'From the school slip'}</p><h3>${esc(claim.first_name)}</h3><p class="muted">${esc(claim.class_label)} · ${esc(claim.school)}, ${esc(claim.town)}</p>${asked && list ? `<p class="small">Wants to play: ${esc(list)}</p>` : ''}`;
@@ -276,7 +290,7 @@ $('#slipform').addEventListener('submit', e => {
 const slipParam = new URLSearchParams(location.search).get('claim');
 const who = new URLSearchParams(location.search).get('who');
 if (auth.token && !slipParam) step(2); else { step(slipParam || who === 'parent' ? 1 : 0); track('signup_view', slipParam ? 'slip' : from); }
-if (slipParam) findSlip(slipParam).catch(err => { $('#slipentry').open = true; $('#se').textContent = err.message; });
+if (slipParam) findSlip(slipParam).catch(err => { $('#slipentry').open = true; $('#se').textContent = err.message; $('#slipentry').scrollIntoView(); });
 
 $('#parent').addEventListener('submit', e => {
   e.preventDefault();
