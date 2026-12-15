@@ -139,6 +139,17 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
 .walist { display:grid; gap:6px; max-height:55vh; overflow:auto }
 .walist > div { display:flex; flex-wrap:wrap; gap:8px; align-items:center; justify-content:space-between; border-bottom:1px solid var(--line); padding:6px 0 }
 .hintline { font-size:12px; color:var(--dim) }
+/* ---------- School calls */
+.lst { font:500 11px var(--pixel); letter-spacing:.06em; text-transform:uppercase; padding:3px 7px; border-radius:6px; border:1px solid var(--line); white-space:nowrap; display:inline-block }
+.lst.interested, .lst.sharing, .lst.visit { border-color:var(--pulse); color:var(--pulse) } .lst.partner { background:var(--paper); color:var(--night); border-color:var(--paper) }
+.lst.call_back, .lst.no_answer, .lst.later { color:var(--gold) } .lst.not_interested, .lst.wrong_number { color:var(--dim); border-style:dashed }
+.due { color:var(--pulse); font-weight:700 }
+.outs { display:flex; flex-wrap:wrap; gap:6px } .outs label { display:inline-flex; align-items:center; gap:6px; border:1px solid var(--line); border-radius:99px; padding:6px 12px; font-size:14px; cursor:pointer; font-weight:500 }
+.outs input { width:16px; height:16px; margin:0; accent-color:var(--pulse) } .outs label:has(input:checked) { border-color:var(--pulse); background:rgba(255,46,136,.1) }
+dialog.guide { width:min(820px,calc(100vw - 24px)) } .guide h3 { margin:14px 0 4px } .guide h4 { margin:12px 0 2px; font-size:15px } .guide p, .guide li { font-size:15px; line-height:1.55 }
+.guide .say { border-left:3px solid var(--pulse); padding:6px 12px; margin:6px 0; background:rgba(255,255,255,.03); border-radius:0 8px 8px 0 }
+.guide ul { margin:4px 0; padding-left:20px } .guide pre { white-space:pre-wrap; font:inherit; font-size:14px; margin:6px 0; padding:10px 12px; border:1px solid var(--line); border-radius:10px }
+@media (max-width:760px) { #calltable thead { display:none } #calltable, #calltable tbody { display:block } #calltable tr { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:4px 10px; padding:12px 4px; border-bottom:1px solid var(--line) } #calltable td { border:0; padding:0 } #calltable td.c-st { grid-column:2; grid-row:1; text-align:right } #calltable td.c-city, #calltable td.c-who, #calltable td.c-ph, #calltable td.c-next, #calltable td.c-note { grid-column:1 / -1; font-size:13px } #calltable td.c-city { display:none } #calltable td.c-note:empty, #calltable td.c-next:empty { display:none } }
 /* ---------- Customer journey */
 .stages { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px }
 .stage { text-align:left; background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:14px; color:var(--text); cursor:pointer; display:grid; gap:4px; font:inherit }
@@ -172,6 +183,7 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
     <a href="#accounts" data-tab="accounts"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-6 7-6s7 2 7 6M17 11a3 3 0 1 0 0-6M22 21c0-3-2-5-5-5.5"/></svg>Accounts<span class="badge" id="nb-acc" hidden></span></a>
     <a href="#journey" data-tab="journey"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="18" r="2"/><path d="M7 6h7a4 4 0 0 1 0 8H10a4 4 0 0 0 0 8h7"/></svg>Journey<span class="badge" id="nb-jr" hidden></span></a>
     <a href="#schools" data-tab="schools"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v10h14V10M10 20v-5h4v5"/></svg>Schools &amp; classes</a>
+    <a href="#calls" data-tab="calls"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>School calls<span class="badge" id="nb-calls" hidden></span></a>
     <a href="#messages" data-tab="messages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>Messages<span class="badge" id="nb-msg" hidden></span></a>
     <a href="#settings" data-tab="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Settings &amp; staff</a>
     <div class="foot"><span id="whoami"></span><button class="btn ghost small" type="button" id="signout">Close admin</button></div>
@@ -336,6 +348,30 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
       <div class="scroll" style="max-height:520px"><table><thead><tr><th>School</th><th>Town</th><th>Region</th><th>Partner</th><th>Free until</th><th>Checked</th><th></th></tr></thead><tbody id="schoollist"></tbody></table></div></div>
   </section>
 
+  <!-- ================================================================ SCHOOL CALLS -->
+  <section class="view" id="v-calls" hidden>
+    <div class="vhead"><h1>School calls</h1><div class="row"><button class="btn small" type="button" id="guidebtn">Call guide</button><button class="btn ghost small" type="button" id="callsrefresh">Refresh</button></div></div>
+    <p class="small muted" style="margin:-8px 0 0">Schools that got our introduction letter by hand. Tap a school to call it, then log what happened and when to call next. Read the call guide before your first call.</p>
+    <div class="stats" id="callstats"></div>
+    <div class="card">
+      <div class="filters" id="callfilters">
+        <label>Find <input id="cq" type="search" placeholder="School, area or contact" autocomplete="off"></label>
+        <label>City <select id="ccity"><option value="">All cities</option></select></label>
+        <label>Who delivered the letter <select id="csrc"><option value="">Everyone</option></select></label>
+      </div>
+      <div class="chips" id="cchips" style="margin-top:12px"></div>
+      <div class="scroll" style="max-height:640px;margin-top:12px"><table class="acc" id="calltable"><thead><tr><th>School</th><th>City</th><th>Ask for</th><th>Phone</th><th>Status</th><th>Next</th><th>Last note</th></tr></thead><tbody id="calllist"></tbody></table></div>
+    </div>
+    <details class="card"><summary><b>Add a school to call</b></summary>
+      <form id="leadform" class="stack" style="margin-top:12px">
+        <div class="grid2"><label>School <input name="school" required></label><label>City <input name="city" required list="citylist" placeholder="Accra, Kumasi, Takoradi…"></label>
+        <label>Area <input name="area"></label><label>Ask for <input name="contact" placeholder="Name and role"></label>
+        <label>Phone <input name="phone" inputmode="tel"></label><label>Who delivered the letter <input name="source"></label></div>
+        <label>Note <input name="note"></label><datalist id="citylist"></datalist>
+        <p class="err" id="lfe"></p><button class="btn small" type="submit" style="justify-self:start">Add school</button>
+      </form></details>
+  </section>
+
   <!-- ================================================================ MESSAGES -->
   <section class="view" id="v-messages" hidden>
     <div class="vhead"><h1>Messages</h1><div class="row"><button class="btn ghost small" type="button" id="msgrefresh">Refresh</button></div></div>
@@ -402,6 +438,80 @@ dialog.modal > form, dialog.modal > div { padding:22px; display:grid; gap:14px }
   <header><div><div class="kind" id="dkind"></div><h2 id="dtitle"></h2></div><button class="btn ghost small x" type="button" id="dclose">Close</button></header>
   <div class="body" id="dbody"></div>
 </aside>
+
+<aside class="drawer" id="ldrawer" hidden aria-labelledby="ltitle" role="dialog" aria-modal="true">
+  <header><div><div class="kind" id="lkind"></div><h2 id="ltitle"></h2></div><button class="btn ghost small x" type="button" id="lclose">Close</button></header>
+  <div class="body" id="lbody"></div>
+</aside>
+<dialog class="modal guide" id="guide"><div>
+  <h2 style="margin:0">Call guide: following up our letter</h2>
+  <p class="small muted">For calls to schools that got the MindsPlay introduction letter by hand. Be warm and brief, and listen more than you talk. The aim of each call is one clear next step.</p>
+
+  <h3>Before you call</h3>
+  <ul>
+    <li>Open the school and read <b>Ask for</b> and the visit note. Ask for that person by name.</li>
+    <li>Good times: weekdays 9–11 am and 2–4 pm. Schools are on holiday now, but heads and proprietors still take calls.</li>
+    <li>Have the letter and the <i>MindsPlay for Schools</i> brochure on your phone, ready to send on WhatsApp.</li>
+  </ul>
+
+  <h3>1. Opening</h3>
+  <p class="say">Good morning. My name is Nora, and I’m calling from MindsPlay Studios in Accra. Last week our team dropped off a letter from our director, Triumph Tetteh. May I speak with [the person to ask for / the head teacher or proprietor], please?</p>
+  <p>If they aren’t available, ask when is best to call back and for a direct number. Log <b>Call back</b> with the date.</p>
+
+  <h3>2. With the head or proprietor</h3>
+  <p class="say">Thank you. I’m calling to follow up on our letter. Did it reach you?</p>
+  <h4>If yes</h4>
+  <p class="say">Wonderful. In short, MindsPlay makes educational games for Class 1 to SHS: maths, reading, science, engineering and Bible stories. All six of our games are free for every family until 4 January. We’d love your pupils to play over the holidays and tell us what they think.</p>
+  <h4>If no, or they can’t find it</h4>
+  <p class="say">No problem, I can send it to you on WhatsApp right after this call. Is this the best number?</p>
+  <p>Give the short version above, then carry on.</p>
+
+  <h3>3. The ask: start small</h3>
+  <p class="say">Would you be happy to share a short message about the free games with your parents, maybe in your parents’ WhatsApp group? We’ll send you the message, ready to forward.</p>
+  <p>If they are keen, offer the partnership:</p>
+  <p class="say">We are also looking for partner schools. A partner school gets all our games free on its school computers for a year if they’re set up in your ICT lab, a listing as a MindsPlay partner, and 5% of what parents from your school pay later. Can our director come and see you, or call you, to talk it through?</p>
+
+  <h3>4. Where the call can go, and what to log</h3>
+  <ul>
+    <li><b>“Yes, send it to me.”</b> Send the letter, brochure and parents’ message on WhatsApp straight after the call. Log <b>Interested</b>, next date in 2–3 days to check they got it.</li>
+    <li><b>“We’ll share it with our parents.”</b> Send the parents’ message (below). Log <b>Sharing with parents</b>. Call back in a week to thank them and ask how parents responded.</li>
+    <li><b>“Come and see us.”</b> Agree a day and time and who they’ll meet. Log <b>Visit booked</b> with the date in Next, and tell Triumph the same day.</li>
+    <li><b>“We want to be a partner.”</b> Log <b>Partner: yes</b>, write who agreed, and tell Triumph the same day.</li>
+    <li><b>“Call me back” / “I’m busy now.”</b> Ask for a day and time. Log <b>Call back</b> with that date.</li>
+    <li><b>“We’re on holiday, call in January.”</b> Thank them. Log <b>Try in January</b>, Next on 5 or 6 January.</li>
+    <li><b>“We need to discuss it with the board or management.”</b> Offer to send the documents for that. Log <b>Interested</b>, Next in a week.</li>
+    <li><b>“Not interested.”</b> Thank them politely and ask if you may keep them informed about new games. Log <b>Not interested</b> with the reason they gave.</li>
+    <li><b>No answer or switched off.</b> Log <b>No answer</b>. Try again another day at a different time. After three tries, send a WhatsApp (below) and wait for a reply.</li>
+    <li><b>Wrong number.</b> Log <b>Wrong number</b>. If they gave a better number, type it in the Phone box when you log.</li>
+  </ul>
+
+  <h3>5. Questions they may ask</h3>
+  <ul>
+    <li><b>How much does it cost?</b> “Nothing for the school. Families play free until 4 January. As a partner, your ICT lab gets the games free for a year.” If they press about later prices for parents: “Our director will take you through it.”</li>
+    <li><b>Which ages?</b> “Class 1 to SHS. Lamplight (Bible stories) and Xed (maths) are for ages 6–12, GranED Prix (maths racing) for 6–14, Inkbound (reading and writing) for 7–11, Sworld (science) for 11–16, and Brightside (engineering) for JHS and SHS.”</li>
+    <li><b>What do the children need?</b> “A phone or a computer. Children can try every game in a web browser at mindsplaystudiogh.com, and we help set up the full games.”</li>
+    <li><b>Is it safe?</b> “There are no ads and nothing to buy inside the games. We keep only the child’s first name and progress, and parents approve every child.”</li>
+    <li><b>Who are you and how did you get our number?</b> “Our team visited your school last week and left our director’s letter, with these contact details.”</li>
+    <li><b>Can I speak to someone senior?</b> “Of course. Our director, Triumph Tetteh, is on 024 893 2204, call or WhatsApp.”</li>
+  </ul>
+
+  <h3>6. Closing</h3>
+  <p class="say">Thank you so much for your time. I’ll send [what you promised] on WhatsApp now. My name is Nora, and if anything comes up you can reach our director, Triumph, on 024 893 2204.</p>
+  <p>Then log the call right away: who you spoke to, what they said, and the next step with its date.</p>
+
+  <h3>WhatsApp after the call</h3>
+  <pre>Good [morning/afternoon], this is Nora from MindsPlay Studios. Thank you for your time on the phone today. As promised, here are our letter and our brochure.
+
+All six of our educational games are free for every family until 4 January: https://mindsplaystudiogh.com
+
+For a partnership or a visit, our director Triumph Tetteh is on 024 893 2204. Thank you!</pre>
+  <h3>WhatsApp when there’s no answer</h3>
+  <pre>Good [morning/afternoon], this is Nora from MindsPlay Studios. Our team dropped off a letter from our director last week about our educational games for Class 1 to SHS, which are free for every family until 4 January. When is a good time to call you for two minutes? Thank you!</pre>
+  <h3>Message for the school to forward to parents</h3>
+  <p class="small muted">Each school gets its own link, so we can see how many families came from it. Open the school and use the <b>Copy parents’ message</b> button.</p>
+
+  <div class="row"><button class="btn small" type="button" id="guideclose">Close</button></div>
+</div></dialog>
 
 <!-- Bulk email -->
 <dialog class="modal" id="bulkmail"><form method="dialog" id="bulkform">
@@ -497,7 +607,7 @@ function fill(text, a) {
 }
 
 // ======================================================================== shell, tabs and sign-in
-const TABS = ['overview', 'accounts', 'journey', 'schools', 'messages', 'settings'];
+const TABS = ['overview', 'accounts', 'journey', 'schools', 'calls', 'messages', 'settings'];
 const loaded = {};
 let current = null;
 function route() {
@@ -532,6 +642,7 @@ $('#signout').addEventListener('click', () => { sessionStorage.removeItem('xed.a
 async function badges() {
   try { const r = await get('/v1/admin/reminders'); $('#nb-msg').textContent = r.reminders.length; $('#nb-msg').hidden = !r.reminders.length; } catch {}
   try { setJourney(await get('/v1/admin/journey')); } catch {}
+  try { setCallBadge((await get('/v1/admin/leads')).leads); } catch {}
 }
 
 let catalogue = [], gameRows = [], editing = null;
@@ -1130,6 +1241,97 @@ $('#schoolform').addEventListener('submit', e => {
   });
 });
 
+// ======================================================================== SCHOOL CALLS
+const LST = { to_call: 'To call', no_answer: 'No answer', call_back: 'Call back', interested: 'Interested', sharing: 'Sharing with parents',
+  visit: 'Visit booked', partner: 'Partner: yes', later: 'Try in January', not_interested: 'Not interested', wrong_number: 'Wrong number' };
+const OPEN_ST = ['to_call', 'no_answer', 'call_back', 'interested', 'sharing', 'visit', 'later'];
+let LEADS = [], lchip = 'due', LEAD = null;
+const today = () => new Date().toISOString().slice(0, 10);
+const isDue = l => OPEN_ST.includes(l.status) && (l.status === 'to_call' || !l.next_at || l.next_at <= today());
+const lst = s => `<span class="lst ${esc(s)}">${esc(LST[s] || s)}</span>`;
+const parentMsg = l => `Dear parents, all six MindsPlay educational games are free this Christmas, until 4 January: maths, reading and writing, science, engineering and Bible stories, for Class 1 to SHS. No ads and nothing to buy. Try a game or sign up your child here: ${SITE}/signup.html?who=parent&from=school-${l.id}`;
+function setCallBadge(L) { const d = L.filter(isDue).length; $('#nb-calls').textContent = d; $('#nb-calls').hidden = !d; }
+async function loadCalls() {
+  LEADS = (await get('/v1/admin/leads')).leads;
+  setCallBadge(LEADS);
+  const opts = (sel, vals, first) => { const v = $(sel).value; $(sel).innerHTML = `<option value="">${first}</option>` + vals.map(x => `<option${x === v ? ' selected' : ''}>${esc(x)}</option>`).join(''); };
+  const cities = [...new Set(LEADS.map(l => l.city))].sort();
+  opts('#ccity', cities, 'All cities'); opts('#csrc', [...new Set(LEADS.map(l => l.source).filter(Boolean))].sort(), 'Everyone');
+  $('#citylist').innerHTML = cities.map(c => `<option value="${esc(c)}">`).join('');
+  const c = s => LEADS.filter(l => l.status === s).length;
+  stats('#callstats', [[n(LEADS.length), 'schools'], [n(LEADS.filter(isDue).length), 'to call today'], [n(LEADS.filter(l => l.calls > 0).length), 'reached or tried'],
+    [n(c('interested') + c('sharing')), 'interested or sharing'], [n(c('visit')), 'visits booked'], [n(c('partner')), 'partners']]);
+  drawCalls();
+}
+function drawCalls() {
+  const q = $('#cq').value.trim().toLowerCase(), city = $('#ccity').value, src = $('#csrc').value;
+  const base = LEADS.filter(l => (!city || l.city === city) && (!src || l.source === src) && (!q || [l.school, l.area, l.contact, l.phone, l.city].join(' ').toLowerCase().includes(q)));
+  const chips = [['due', 'Due today', base.filter(isDue).length], ['all', 'All', base.length], ...Object.entries(LST).map(([k, v]) => [k, v, base.filter(l => l.status === k).length]).filter(x => x[2])];
+  if (!chips.some(x => x[0] === lchip)) lchip = 'all';
+  $('#cchips').innerHTML = chips.map(([k, v, m]) => `<button class="chip" type="button" data-lchip="${k}" aria-pressed="${k === lchip}">${esc(v)} <b>${m}</b></button>`).join('');
+  const rows = base.filter(l => lchip === 'all' ? true : lchip === 'due' ? isDue(l) : l.status === lchip)
+    .sort((a, b) => (a.next_at || '0') < (b.next_at || '0') ? -1 : (a.next_at || '0') > (b.next_at || '0') ? 1 : a.city.localeCompare(b.city) || a.school.localeCompare(b.school));
+  $('#calllist').innerHTML = rows.map(l => `<tr data-lead="${esc(l.id)}"><td class="who c-sch"><b>${esc(l.school)}</b><span>${esc([l.area, l.note].filter(Boolean).join(' · '))}</span></td>
+    <td class="c-city">${esc(l.city)}</td><td class="c-who">${esc(l.contact || '')}</td><td class="c-ph"><a href="tel:${esc(l.phone || '')}">${esc(l.phone || '')}</a></td>
+    <td class="c-st">${lst(l.status)}</td><td class="c-next">${l.next_at ? `<span class="${l.next_at <= today() && OPEN_ST.includes(l.status) ? 'due' : ''}">${day(l.next_at)}</span>` : ''}</td>
+    <td class="c-note small muted">${esc((l.last_note || '').slice(0, 90))}</td></tr>`).join('') || empty(7, lchip === 'due' ? 'Nobody to call today. Choose All to see every school.' : 'No schools here.');
+}
+['#cq', '#ccity', '#csrc'].forEach(s => $(s).addEventListener(s === '#cq' ? 'input' : 'change', drawCalls));
+$('#cchips').addEventListener('click', e => { const b = e.target.closest('[data-lchip]'); if (b) { lchip = b.dataset.lchip; drawCalls(); } });
+$('#callsrefresh').addEventListener('click', e => busy(e.target, null, loadCalls));
+$('#guidebtn').addEventListener('click', () => $('#guide').showModal());
+$('#guideclose').addEventListener('click', () => $('#guide').close());
+$('#calllist').addEventListener('click', e => { if (e.target.closest('a')) return; const tr = e.target.closest('[data-lead]'); if (tr) openLead(tr.dataset.lead); });
+function closeLead() { $('#ldrawer').hidden = true; $('#scrim').hidden = true; document.body.style.overflow = ''; }
+$('#lclose').addEventListener('click', closeLead);
+$('#scrim').addEventListener('click', () => { if (!$('#ldrawer').hidden) closeLead(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#ldrawer').hidden && !document.querySelector('dialog[open]')) closeLead(); });
+async function openLead(lid) {
+  $('#ldrawer').hidden = false; $('#scrim').hidden = false; document.body.style.overflow = 'hidden';
+  $('#ltitle').textContent = 'Loading…'; $('#lkind').textContent = ''; $('#lbody').innerHTML = '';
+  try { LEAD = await get('/v1/admin/leads/' + lid); } catch (err) { $('#ltitle').textContent = 'Couldn’t open this school'; $('#lbody').innerHTML = `<p class="err">${esc(err.message)}</p>`; return; }
+  drawLead();
+}
+function drawLead() {
+  const l = LEAD.lead, ph = l.phone || '';
+  $('#lkind').textContent = [l.city, l.area].filter(Boolean).join(' · ');
+  $('#ltitle').textContent = l.school;
+  const sorry = `Good ${new Date().getHours() < 12 ? 'morning' : 'afternoon'}, this is ${ME() || 'Nora'} from MindsPlay Studios. Our team dropped off a letter from our director last week about our educational games for Class 1 to SHS, which are free for every family until 4 January. When is a good time to call you for two minutes? Thank you!`;
+  $('#lbody').innerHTML = `
+    <dl class="kv"><div><dt>Ask for</dt><dd>${esc(l.contact || '—')}</dd></div><div><dt>Phone</dt><dd>${esc(ph || '—')}</dd></div>
+      <div><dt>Status</dt><dd>${lst(l.status)}</dd></div><div><dt>Next</dt><dd>${l.next_at ? day(l.next_at) : '—'}</dd></div>
+      <div><dt>Letter delivered by</dt><dd>${esc(l.source || '—')}${l.visited_on ? ' on ' + day(l.visited_on) : ''}</dd></div><div><dt>Calls so far</dt><dd>${n(l.calls)}</dd></div>
+      ${l.note ? `<div style="grid-column:1/-1"><dt>Visit note</dt><dd>${esc(l.note)}</dd></div>` : ''}</dl>
+    <div class="actions">${ph ? `<a class="btn small" href="tel:${esc(ph)}">Call ${esc(ph)}</a><a class="btn ghost small" href="${waLink(ph)}" target="_blank" rel="noopener">WhatsApp</a>
+      <a class="btn ghost small" href="${waLink(ph, sorry)}" target="_blank" rel="noopener">WhatsApp: no answer</a>` : ''}
+      <button class="btn ghost small" type="button" id="copypm">Copy parents’ message</button><button class="btn ghost small" type="button" id="guide2">Call guide</button></div>
+    <form id="logform" class="card stack"><h3 style="margin:0">Log this call</h3>
+      <div class="outs">${Object.entries(LST).filter(([k]) => k !== 'to_call').map(([k, v]) => `<label><input type="radio" name="status" value="${k}" required>${esc(v)}</label>`).join('')}</div>
+      <label>What happened <textarea name="note" style="min-height:90px" placeholder="Who you spoke to, what they said, what you promised"></textarea></label>
+      <div class="grid2"><label>Next call or step on <input type="date" name="next_at" min="${today()}"></label>
+        <label>Ask for next time <input name="contact" value="${esc(l.contact || '')}"></label><label>Better phone number <input name="phone" inputmode="tel" placeholder="Only if it changed"></label></div>
+      <p class="hintline">Saved as ${esc(ME() || 'no name: add yours in Settings')}.</p>
+      <p class="err" id="lge"></p><button class="btn small" type="submit" style="justify-self:start">Save call</button></form>
+    <div><h3>Call history</h3><div class="log">${LEAD.log.map(x => `<div><div class="h">${lst(x.status)}<span>${ago(x.created_at)}</span>${x.by_name ? `<span>by ${esc(x.by_name)}</span>` : ''}${x.next_at ? `<span>next ${day(x.next_at)}</span>` : ''}</div>${x.note ? `<pre>${esc(x.note)}</pre>` : ''}</div>`).join('') || '<p class="muted small">No calls yet.</p>'}</div></div>`;
+  $('#guide2').addEventListener('click', () => $('#guide').showModal());
+  $('#copypm').addEventListener('click', async e => { const t = parentMsg(l); try { await navigator.clipboard.writeText(t); toast('Copied. Paste it in WhatsApp for the school.'); } catch { prompt('Copy this message', t); } });
+  const f = $('#logform');
+  f.addEventListener('change', e => { if (e.target.name !== 'status') return; const d = { no_answer: 2, call_back: 1, interested: 3, sharing: 7, later: null }[e.target.value];
+    if (e.target.value === 'later') f.elements.next_at.value = '2027-01-05'; else if (d) f.elements.next_at.value = new Date(Date.now() + d * 864e5).toISOString().slice(0, 10); });
+  f.addEventListener('submit', e => {
+    e.preventDefault(); const d = new FormData(f);
+    busy(e.submitter, $('#lge'), async () => {
+      LEAD = await post('/v1/admin/leads/' + l.id, { status: d.get('status'), note: d.get('note'), next_at: d.get('next_at') || null, contact: d.get('contact') !== (l.contact || '') ? d.get('contact') : null, phone: d.get('phone') || null, by: ME() });
+      const i = LEADS.findIndex(x => x.id === l.id); if (i >= 0) LEADS[i] = LEAD.lead;
+      toast('Call saved.'); drawLead(); drawCalls(); setCallBadge(LEADS);
+    });
+  });
+}
+$('#leadform').addEventListener('submit', e => {
+  e.preventDefault(); const d = Object.fromEntries(new FormData(e.target));
+  busy(e.submitter, $('#lfe'), async () => { await post('/v1/admin/leads', d); toast('School added.'); e.target.reset(); await loadCalls(); });
+});
+
 // ======================================================================== MESSAGES
 let CONTACTS = [];
 async function loadMessages() {
@@ -1342,7 +1544,7 @@ $('#jtodo').addEventListener('click', e => {
   busy(b, null, async () => { await post('/v1/admin/contacts', { id: t.id, channel: 'whatsapp', template: t.step, body: meFill(t.text), by: ME() }); await loadJourney(); toast('Marked done.'); });
 });
 
-const LOADERS = { overview: loadOverview, accounts: loadAccounts, journey: loadJourney, schools: loadSchools, messages: loadMessages, settings: loadSettings };
+const LOADERS = { overview: loadOverview, accounts: loadAccounts, journey: loadJourney, schools: loadSchools, calls: loadCalls, messages: loadMessages, settings: loadSettings };
 
 // Refresh the open tab every 2 minutes while nobody is typing or looking at an account; at once on coming back to the tab.
 let refreshing = false, lastLoad = Date.now();
