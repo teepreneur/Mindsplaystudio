@@ -558,6 +558,8 @@ const EV = {
   page_view: f => `opened ${esc(pageName(f.detail))}`, signup_view: f => `opened sign-up${f.detail ? ` <span class="muted">(${esc(f.detail)})</span>` : ''}`, play_load_start: f => `pressed Play on ${gn(f.game_id)}`,
   play_loaded: f => `${gn(f.game_id)} demo loaded${f.detail ? ' in ' + esc(f.detail) + ' s' : ''}`, play_load_quit: f => `gave up loading ${gn(f.game_id)}`, demo_again: f => `played ${gn(f.game_id)} again`,
   demo_prompt: f => `saw the sign-up prompt in ${gn(f.game_id)}`, demo_signin_click: f => `pressed “I have a class code” in ${gn(f.game_id)}`, demo_download_click: f => `pressed download in ${gn(f.game_id)}`,
+  // The sign-up page sends the game in detail, not game_id.
+  signup_demo_click: f => `tried the ${gn(f.game_id || f.detail)} demo from sign-up`, after_signup_demo: f => `tried the ${gn(f.game_id || f.detail)} demo after signing up`,
 };
 const gn = id => esc(gameOf(id)?.name || id || 'a');
 const secs = d => { const m = String(d || '').match(/,(\d+)s/); return m ? ` (${Math.round(m[1] / 60 * 10) / 10} min)` : ''; };
