@@ -204,5 +204,8 @@ const MPDemo = (() => {
   }
   function setDevice(kind) { device = kind; sendDevice(); }
 
-  return { attach(u) { inst = u; if (loadAt && !loadedAt) { loadedAt = now(); log('play_loaded', Math.round(loadedAt - loadAt)); } sendDevice(); }, fullscreen, device: setDevice, _debug: () => ({ state, active, asked, fails, ended }), _ask: ask, _game: onGame };
+  // The game's receiver only exists once its first scene has started, a moment after it attaches, so say it again then.
+  const resendDevice = () => { deviceSent = null; sendDevice(); };
+
+  return { attach(u) { inst = u; if (loadAt && !loadedAt) { loadedAt = now(); log('play_loaded', Math.round(loadedAt - loadAt)); } sendDevice(); [1500, 4000, 9000].forEach(t => setTimeout(resendDevice, t)); }, fullscreen, device: setDevice, _debug: () => ({ state, active, asked, fails, ended }), _ask: ask, _game: onGame };
 })();
