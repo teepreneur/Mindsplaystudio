@@ -237,5 +237,12 @@ body.mp-maxed{overflow:hidden}
   if (ct) ct.before(el('div', 'mp-tilt-mini', '<div class="mp-phone mini"></div>Turn your phone sideways'));
   if (ct && !forced) ct.textContent = 'On a phone or tablet, buttons appear on the game: the stick on the left moves, the buttons on the right act. Turn your phone sideways. The game is a big download, so Wi-Fi is best.';
 
+  // Tell the game which hints to show: the phone buttons ("Tap Attack"), or the keyboard once a real key is pressed
+  // (a tablet with a keyboard). The buttons' own key presses are made up (not trusted), so they don't count.
+  const tell = kind => { if (window.MPDemo && MPDemo.device) MPDemo.device(kind); };
+  layer.addEventListener('pointerdown', () => tell('touch'), true);
+  addEventListener('keydown', e => { if (e.isTrusted) tell('keyboard'); }, true);
+  if (cover) new MutationObserver(() => { if (cover.hidden) tell('touch'); }).observe(cover, { attributes: true, attributeFilter: ['hidden'] });
+
   window.MPTouch = { layout: L, tap, down, up, show: start, maxed, quiet };
 })();

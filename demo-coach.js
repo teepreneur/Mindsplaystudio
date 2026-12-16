@@ -194,5 +194,15 @@ const MPDemo = (() => {
 .stage:-webkit-full-screen{width:100vw;height:100vh;max-height:none;border:0;border-radius:0}`;
   document.head.append(css);
 
-  return { attach(u) { inst = u; if (loadAt && !loadedAt) { loadedAt = now(); log('play_loaded', Math.round(loadedAt - loadAt)); } }, fullscreen, _debug: () => ({ state, active, asked, fails, ended }), _ask: ask, _game: onGame };
+  // Which device the player is using, for games with the control prompts kit (MP_DEMO.prompts): the phone buttons
+  // press keyboard keys, so the game can't tell by itself. "touch" when a phone button is used, "keyboard" for a real
+  // key. Sent only when it changes, and once the game is ready if it came earlier.
+  let device = null, deviceSent = null;
+  function sendDevice() {
+    if (!cfg.prompts || !inst || !device || device === deviceSent) return;
+    try { inst.SendMessage('MindsPlayControls', 'Device', device); deviceSent = device; } catch {}
+  }
+  function setDevice(kind) { device = kind; sendDevice(); }
+
+  return { attach(u) { inst = u; if (loadAt && !loadedAt) { loadedAt = now(); log('play_loaded', Math.round(loadedAt - loadAt)); } sendDevice(); }, fullscreen, device: setDevice, _debug: () => ({ state, active, asked, fails, ended }), _ask: ask, _game: onGame };
 })();
