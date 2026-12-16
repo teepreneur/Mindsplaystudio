@@ -118,7 +118,7 @@
 </main>
 <script src="app.js"></script>
 <script>window.MP_DEMO = {"game": "sworld", "name": "Sworld", "full": "all sixteen rooms, four worlds and four guardians", "signin": true, "prompts": true};</script>
-<script src="demo-coach.js"></script>
+<script src="demo-coach.js?v=3"></script>
 <script>
 topBar('<a href="sworld.html" class="hide-sm">About Sworld</a><a href="sworld-download.html?from=play">Download</a><a href="index.html#games">All games</a>', 'Sworld');
 const BUILD = API + '/play/sworld/Build/';
@@ -150,6 +150,6 @@ $('#fs').addEventListener('click', () => MPDemo.fullscreen());
 // Tab is a game key (swap). Without this the browser would move the focus out of the game instead.
 $('#unity').addEventListener('keydown', e => { if (e.key === 'Tab') e.preventDefault(); });
 </script>
-<script src="touch-controls.js?v=2"></script>
+<script src="touch-controls.js?v=3"></script>
 </body>
 </html>
