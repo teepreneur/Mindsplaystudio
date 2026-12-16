@@ -239,7 +239,8 @@ body.mp-maxed{overflow:hidden}
 
   // Tell the game which hints to show: the phone buttons ("Tap Attack"), or the keyboard once a real key is pressed
   // (a tablet with a keyboard). The buttons' own key presses are made up (not trusted), so they don't count.
-  const tell = kind => { if (window.MPDemo && MPDemo.device) MPDemo.device(kind); };
+  // MPDemo is a top-level const in demo-coach.js: shared by name between scripts, but not a property of window.
+  const tell = kind => { const d = typeof MPDemo !== 'undefined' ? MPDemo : window.MPDemo; if (d && d.device) d.device(kind); };
   layer.addEventListener('pointerdown', () => tell('touch'), true);
   addEventListener('keydown', e => { if (e.isTrusted) tell('keyboard'); }, true);
   if (cover) new MutationObserver(() => { if (cover.hidden) tell('touch'); }).observe(cover, { attributes: true, attributeFilter: ['hidden'] });
