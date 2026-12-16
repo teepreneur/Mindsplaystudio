@@ -105,13 +105,13 @@
   </div>
 </main>
 <script src="app.js"></script>
-<script>window.MP_DEMO = {"game": "xed", "name": "Xed", "full": "6 worlds, boss battles and 288 maths skills, from Class 1 to 6", "signin": false};</script>
-<script src="demo-coach.js"></script>
+<script>window.MP_DEMO = {"game": "xed", "name": "Xed", "full": "6 worlds, boss battles and 288 maths skills, from Class 1 to 6", "signin": false, "prompts": true};</script>
+<script src="demo-coach.js?v=3"></script>
 <script>
 topBar('<a href="xed.html" class="hide-sm">About Xed</a><a href="signup.html?from=play">Sign up</a><a href="account.html">Log in</a>');
 const BUILD = API + '/play/Build/';
 // Changes with every new build so browsers never reuse an old copy of the game files.
-const V = '?v=202611301930';
+const V = '?v=202612161400';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if (mobile) $('#covertext').textContent = 'Xed is made for computers. On a phone the demo may be slow or need a keyboard. For the best adventure, open this page on a laptop or desktop.';
 
@@ -140,6 +140,6 @@ $('#start').addEventListener('click', () => {
 });
 $('#fs').addEventListener('click', () => MPDemo.fullscreen());
 </script>
-<script src="touch-controls.js?v=2"></script>
+<script src="touch-controls.js?v=3"></script>
 </body>
 </html>
