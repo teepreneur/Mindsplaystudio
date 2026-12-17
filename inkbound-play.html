@@ -16,7 +16,8 @@
 .cover p { max-width:48ch; color:#DADAF5 }
 .meter { width:min(420px, 80vw); height:14px; background:var(--deep); border:2px solid var(--edge); border-radius:999px; overflow:hidden }
 .meter i { display:block; height:100%; width:0; background:linear-gradient(90deg,#46E0FF,#7CFFB2); transition:width .3s }
-.full { position:absolute; right:10px; top:10px; z-index:2; opacity:.85 }
+.full { display:block; margin:8px 0 0 auto }
+.full[hidden] { display:none }
 .keys { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin:0; padding:0; list-style:none }
 .keys li { padding:10px 12px; border:2px solid var(--edge); border-radius:12px; font-size:14px }
 .keys b { display:block; font-size:15px }
@@ -99,8 +100,8 @@
       <button class="btn" id="start" type="button">▶ Play the free demo</button>
       <p class="err" id="err" role="alert"></p>
     </div>
-    <button class="btn ghost small full" id="fs" type="button" hidden>Full screen</button>
   </div>
+  <button class="btn ghost small full" id="fs" type="button" hidden>Full screen</button>
   <ul class="keys">
     <li><b>Walk</b>WASD or arrow keys</li>
     <li><b>Look</b>Hold a mouse button and drag</li>
