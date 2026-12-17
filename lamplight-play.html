@@ -102,12 +102,17 @@
     <button class="btn ghost small full" id="fs" type="button" hidden>Full screen</button>
   </div>
   <ul class="keys">
-    <li><b>Move</b>WASD or arrow keys</li>
-    <li><b>Look</b>Move the mouse</li>
-    <li><b>Talk and use</b>E or click</li>
+    <li><b>Move</b>W A S D or arrow keys</li>
+    <li><b>Run</b>Shift</li>
     <li><b>Jump</b>Space</li>
+    <li><b>Talk and use</b>E or click</li>
+    <li><b>Turn the view</b>Q / R or the mouse</li>
+    <li><b>Look up and down</b>T / G</li>
+    <li><b>Zoom</b>Z / X</li>
+    <li><b>Face ahead</b>Tab</li>
     <li><b>Answer Lumi’s questions</b>1, 2 or 3</li>
     <li><b>Pause</b>P</li>
+    <li><b>Menus</b>Arrow keys or Tab, then Enter</li>
   </ul>
   <div class="grid2">
     <a class="card" href="signup.html?from=lamplight-play" style="text-decoration:none;color:inherit"><h3>Unlock the full game</h3><p class="muted">Ask a grown-up to sign you up: all fifteen Bible stories, with a sticker and a memory verse for each. Every game is free from 14 December to 4 January; after that the first week is free.</p></a>
@@ -123,7 +128,7 @@
 topBar('<a href="lamplight.html" class="hide-sm">About Lamplight</a><a href="lamplight-download.html?from=play">Download</a><a href="index.html#games">All games</a>', 'Lamplight');
 const BUILD = API + '/play/lamplight/Build/';
 // Changes with every new build so browsers never reuse an old copy of the game files.
-const V = '?v=202612162130';
+const V = '?v=202612170050';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
 if (mobile) $('#covertext').textContent = 'Lamplight is made for computers. On a phone the demo may be slow and needs a keyboard. For the best time, open this page on a laptop or desktop.';
 
