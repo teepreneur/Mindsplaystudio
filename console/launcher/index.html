@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindsPlay console home screen</title>
+<meta name="claude:search" content="A working prototype of the home screen for a children's learning game console. Pick a player, browse six learning games as large cover cards, see today's play time, and open a PIN-locked parents area with daily limits and a learning report. Dark screen with one pink accent, driven by touch, keyboard arrows or a game controller. Also called a console launcher or dashboard.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="launcher.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- Status bar: who is playing, time left today, connection, battery, clock -->
+  <header class="bar">
+    <div class="brand">
+      <svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="28" fill="#FFFFFF"/><path d="M46.84 41.96 A28 28 0 0 1 78.08 60.00 A28 28 0 0 1 46.84 78.04 A28 28 0 0 1 46.84 41.96Z" fill="#FF2E88"/><g fill="none" stroke="#0B0B10" stroke-width="5.5"><circle cx="68.25" cy="60.00" r="28"/><circle cx="51.75" cy="69.53" r="28"/><circle cx="51.75" cy="50.47" r="28"/></g></svg>
+      <span>MINDSPLAY</span>
+    </div>
+    <div class="status">
+      <span class="stat" id="stat-time" hidden></span>
+      <span class="stat" id="stat-sync" title="Progress is saved on the console and sent to the parent dashboard when Wi-Fi is available">Saved · syncs on Wi-Fi</span>
+      <span class="stat batt" aria-label="Battery 82 percent"><i><b style="width:82%"></b></i>82%</span>
+      <span class="stat" id="clock"></span>
+    </div>
+  </header>
+
+  <!-- Screen 1: who is playing -->
+  <main class="screen" id="s-profiles">
+    <h1>Who is playing?</h1>
+    <div class="profiles" id="profiles"></div>
+    <p class="note">Example players. On the console, a parent adds each child once and the games remember their level.</p>
+    <button class="ghost" data-f id="open-parents-1">Parents</button>
+  </main>
+
+  <!-- Screen 2: the game library -->
+  <main class="screen" id="s-home" hidden>
+    <div class="rail-head">
+      <h1 id="hello"></h1>
+      <div class="rail-nav">
+        <button class="round" id="prev" aria-label="Previous game">‹</button>
+        <button class="round" id="next" aria-label="Next game">›</button>
+      </div>
+    </div>
+    <div class="rail" id="rail"></div>
+    <section class="detail" id="detail" aria-live="polite"></section>
+    <div class="tiles" id="tiles"></div>
+    <div class="row-end">
+      <button class="ghost" data-f id="switch">Switch player</button>
+      <button class="ghost" data-f id="open-parents-2">Parents</button>
+    </div>
+  </main>
+
+  <!-- Parents: PIN, then limits and report -->
+  <div class="sheet" id="s-pin" hidden role="dialog" aria-labelledby="pin-h">
+    <div class="panel pin">
+      <h2 id="pin-h">Parents only</h2>
+      <p class="muted">Enter the parent PIN. For this prototype it is <b>2580</b>.</p>
+      <div class="dots" id="dots" aria-live="polite"></div>
+      <div class="pad" id="pad"></div>
+      <button class="ghost" data-f id="pin-cancel">Back</button>
+    </div>
+  </div>
+
+  <div class="sheet" id="s-parents" hidden role="dialog" aria-labelledby="par-h">
+    <div class="panel wide">
+      <div class="panel-head">
+        <h2 id="par-h">Parents</h2>
+        <button class="ghost" data-f id="par-close">Done</button>
+      </div>
+      <div class="tabs" id="par-kids"></div>
+      <div class="par-grid">
+        <section class="box">
+          <h3>Daily play time</h3>
+          <div class="stepper">
+            <button class="round" data-f id="lim-down" aria-label="15 minutes less">−</button>
+            <output id="lim-out"></output>
+            <button class="round" data-f id="lim-up" aria-label="15 minutes more">+</button>
+          </div>
+          <p class="muted" id="lim-used"></p>
+          <button class="ghost" data-f id="reset-day">Give today's time back</button>
+        </section>
+        <section class="box">
+          <h3>Games allowed</h3>
+          <div class="toggles" id="allowed"></div>
+        </section>
+        <section class="box span">
+          <h3>What they practised this week <span class="tag">sample data</span></h3>
+          <div class="report" id="report"></div>
+          <p class="muted">On the console this is the same report as the parent dashboard on mindsplaystudiogh.com, built from what each game records.</p>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <!-- Launch overlay -->
+  <div class="sheet" id="s-launch" hidden role="dialog" aria-labelledby="launch-h">
+    <div class="panel launch">
+      <h2 id="launch-h"></h2>
+      <p class="muted">On the console the game starts here in about two seconds. In this prototype, open the browser version to play it.</p>
+      <a class="play" data-f id="launch-go" target="_blank" rel="noopener">Open the browser version</a>
+      <button class="ghost" data-f id="launch-back">Back to games</button>
+    </div>
+  </div>
+
+  <footer class="hints" aria-hidden="true">
+    <span><kbd>A</kbd> Select</span><span><kbd>B</kbd> Back</span><span><kbd>✛</kbd> Move</span>
+    <span class="pad-state" id="pad-state">No controller found. Touch and arrow keys work too.</span>
+  </footer>
+</div>
+<script src="games.js"></script>
+<script src="launcher.js"></script>
+</body>
+</html>

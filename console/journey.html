@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MindsPlay console journey</title>
+<meta name="claude:search" content="A step-by-step plan for turning a studio's six learning games into a handheld console for children. It covers the recommended device, three ways to manufacture in Shenzhen, eight stages with exit tests, a trip to China, cost estimates per console and for the first 500, approvals, and risks. A long single-column plan with tables, in black, white and one pink.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* layout: one reading column. Answer first, then the device, the route, the eight stages,
+     the trip, the money, the rules, the risks, and what exists today. Studio brand: mono plus one pink. */
+  --bg: #FFFFFF; --fg: #0B0B10; --muted: #5A5A6B; --soft: #F1F1F5; --line: #DCDCE4; --pulse: #E0156F; --ok: #17804A; --warn: #8A5A00;
+  --night: #0B0B10; --pink: #FF2E88;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "Figtree", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg: #0B0B10; --fg: #F4F4F8; --muted: #A3A3B5; --soft: #18181F; --line: #2A2A35; --pulse: #FF4D9B; --ok: #3ECF8E; --warn: #F2C14E; color-scheme: dark; } }
+:root[data-theme="dark"] { --bg: #0B0B10; --fg: #F4F4F8; --muted: #A3A3B5; --soft: #18181F; --line: #2A2A35; --pulse: #FF4D9B; --ok: #3ECF8E; --warn: #F2C14E; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 400 17px/1.6 var(--body); }
+main { max-width: 860px; margin: 0 auto; padding: 36px 18px 72px; display: flex; flex-direction: column; gap: 52px; }
+section, header { display: flex; flex-direction: column; gap: 16px; }
+h1 { font: 800 clamp(28px, 6vw, 44px)/1.08 var(--display); margin: 0; text-wrap: balance; }
+h2 { font: 700 clamp(21px, 4vw, 28px)/1.15 var(--display); margin: 0; text-wrap: balance; }
+h3 { font: 700 17px/1.3 var(--body); margin: 0; }
+p, ul, ol { margin: 0; max-width: 68ch; }
+ul, ol { padding-left: 22px; display: grid; gap: 6px; }
+a { color: inherit; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--pulse); }
+.lead { font-size: 19px; color: var(--muted); }
+.answer { border: 2px solid var(--pulse); border-radius: 18px; padding: 20px; display: grid; gap: 10px; }
+.answer ol { gap: 8px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr)); gap: 14px; }
+.box { border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.box.pick { border: 2px solid var(--pulse); }
+.k { font: 500 11px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+.pill { display: inline-block; font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; border-radius: 999px; padding: 3px 9px; border: 1px solid var(--line); color: var(--muted); white-space: nowrap; }
+.pill.go { border-color: var(--ok); color: var(--ok); }
+.pill.est { border-color: var(--warn); color: var(--warn); }
+.tbl { overflow-x: auto; border: 1px solid var(--line); border-radius: 16px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15.5px; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+tr:last-child td { border-bottom: 0; }
+th { font: 500 11px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tr.sum td { font-weight: 700; background: var(--soft); }
+.note { background: var(--soft); border-radius: 14px; padding: 14px 16px; font-size: 15.5px; }
+.note b { color: var(--pulse); }
+
+/* the device: always dark, because it is a picture of the product */
+.device { background: var(--night); border-radius: 34px; padding: 3.2% 2%; display: grid; grid-template-columns: 15% minmax(0, 1fr) 15%; gap: 1.5%; align-items: center; border: 1px solid #2A2A35; }
+.device img { display: block; width: 100%; height: auto; border-radius: 8px; border: 1px solid #2A2A35; }
+.ctl { display: grid; gap: 14%; justify-items: center; align-content: center; height: 100%; }
+.stick { width: 46%; aspect-ratio: 1; border-radius: 50%; background: #23232D; border: 2px solid #3A3A48; }
+.dpad { width: 58%; aspect-ratio: 1; background:
+  linear-gradient(#3A3A48, #3A3A48) center / 34% 100% no-repeat,
+  linear-gradient(#3A3A48, #3A3A48) center / 100% 34% no-repeat; border-radius: 6px; }
+.abxy { width: 62%; aspect-ratio: 1; position: relative; }
+.abxy i { position: absolute; width: 34%; aspect-ratio: 1; border-radius: 50%; background: #3A3A48; }
+.abxy i:nth-child(1) { left: 33%; top: 0; } .abxy i:nth-child(2) { left: 0; top: 33%; }
+.abxy i:nth-child(3) { right: 0; top: 33%; } .abxy i:nth-child(4) { left: 33%; bottom: 0; background: var(--pink); }
+figure { margin: 0; display: grid; gap: 8px; }
+figcaption { color: var(--muted); font-size: 14.5px; }
+
+/* stages */
+.stages { display: grid; gap: 12px; counter-reset: s -1; }
+.stage { border: 1px solid var(--line); border-radius: 16px; padding: 16px; display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px 14px; counter-increment: s; }
+.stage::before { content: counter(s); font: 800 26px/1 var(--display); color: var(--pulse); grid-row: 1 / span 4; }
+.stage .when { font: 500 12px var(--mono); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; }
+.stage p { font-size: 16px; }
+.stage .exit { color: var(--muted); font-size: 15px; }
+.stage .exit b { color: var(--fg); }
+.bar { display: block; height: 10px; border-radius: 99px; background: var(--pulse); min-width: 2px; }
+.files code, code { font: 500 13.5px var(--mono); background: var(--soft); padding: 2px 6px; border-radius: 6px; overflow-wrap: anywhere; }
+.btn { display: inline-block; background: var(--pink); color: var(--night); text-decoration: none; font: 700 15px/1 var(--display); padding: 14px 22px; border-radius: 999px; justify-self: start; align-self: flex-start; }
+a:focus-visible { outline: 3px solid var(--fg); outline-offset: 3px; }
+.src { font-size: 14px; color: var(--muted); }
+.src li { overflow-wrap: anywhere; }
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <span class="eyebrow">MindsPlay Studios · Console plan · 19 December 2026</span>
+  <h1>From six games to a console a parent can buy</h1>
+  <p class="lead">How we make a MindsPlay handheld, what it costs, where China comes in, and what has already been built. Working name: MP-1.</p>
+  <div class="answer">
+    <h3>The short answer</h3>
+    <ol>
+      <li><b>Build an Android handheld.</b> All six games are Unity projects, Unity exports to Android, and every handheld factory in Shenzhen builds Android devices.</li>
+      <li><b>Do not design a circuit board.</b> Start from a factory's existing handheld and change the software, colours, logo and box. That needs about 500 units and a few thousand dollars of one-time charges, where a board of our own needs six figures and a year.</li>
+      <li><b>Prove it at home first.</b> Buy two retail Android handhelds for about $250 and get the six games running on them in January. That decides the chip and the price before any money goes to a factory.</li>
+      <li><b>Go to China in April, with a tested sample in hand,</b> to choose between three or four factories that have already quoted.</li>
+      <li><b>Aim for 500 consoles on sale in Ghana by November 2027.</b> Budget about $90,000 to get there, most of it the consoles themselves and import taxes.</li>
+    </ol>
+  </div>
+</header>
+
+<section>
+  <span class="eyebrow">What we are making</span>
+  <h2>A handheld that starts straight into MindsPlay</h2>
+  <figure>
+    <div class="device" role="img" aria-label="Concept of the console: a dark handheld with a D-pad and stick on the left, four buttons and a stick on the right, and the MindsPlay home screen on a 6 inch display">
+      <div class="ctl"><span class="stick"></span><span class="dpad"></span></div>
+      <img src="home-screen.jpg" alt="" width="1280" height="720">
+      <div class="ctl"><span class="abxy"><i></i><i></i><i></i><i></i></span><span class="stick"></span></div>
+    </div>
+    <figcaption>Concept layout. The screen is a real capture of the home screen prototype built today, showing the six games.</figcaption>
+  </figure>
+  <a class="btn" href="https://claude.ai/artifact/78FX8KDX5Gega87st3UWQV">Try the home screen</a>
+  <div class="grid">
+    <div class="box"><span class="k">Screen</span><h3>6 inch, 1280 × 720, touch</h3><p>Sharp enough at this size, and cheap for the graphics chip to drive.</p></div>
+    <div class="box"><span class="k">Inside</span><h3>8-core phone chip, 4 GB, 64 GB</h3><p>Helio G99 or Unisoc T820 class. Room for 50+ games. The January test may show a cheaper chip is enough.</p></div>
+    <div class="box"><span class="k">Controls</span><h3>Full controller built in</h3><p>D-pad, four buttons, two sticks that do not drift, four shoulder buttons.</p></div>
+    <div class="box"><span class="k">Battery</span><h3>5,000 mAh, 5+ hours</h3><p>Plays through a power cut. Charges over USB-C.</p></div>
+    <div class="box"><span class="k">Left out on purpose</span><h3>No SIM, camera or microphone</h3><p>Cheaper, fewer approvals, and nothing that records a child.</p></div>
+    <div class="box"><span class="k">Software</span><h3>Android, with only our home screen</h3><p>No app store, no browser, no adverts. Works offline and sends progress to the parent dashboard on Wi-Fi.</p></div>
+  </div>
+  <div class="tbl"><table>
+    <tr><th>Shape we considered</th><th>For</th><th>Against</th><th>Verdict</th></tr>
+    <tr><td><b>Handheld</b></td><td>Has its own screen and battery; one child, anywhere; works in a power cut; easy for schools to hand out</td><td>Costs the most per unit</td><td><span class="pill go">Build first</span></td></tr>
+    <tr><td>TV box with two controllers</td><td>About half the cost; two-player GranED Prix on one screen</td><td>Needs the family TV and mains power; competes with everything else on the TV</td><td><span class="pill">Second product</span></td></tr>
+    <tr><td>Kids' tablet with a clip-on controller</td><td>Cheapest factories; large screen</td><td>Parents already own tablets and phones; no reason to buy ours</td><td><span class="pill">No</span></td></tr>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">How consoles get made</span>
+  <h2>Three routes through a Shenzhen factory</h2>
+  <p>Nearly every small hardware brand uses one of these. They differ in how much of the device is ours.</p>
+  <div class="tbl"><table>
+    <tr><th>Route</th><th>What is ours</th><th class="n">Smallest order</th><th class="n">One-time cost</th><th class="n">Time to first units</th></tr>
+    <tr><td><b>A. Rebrand an existing handheld</b> <span class="pill go">Start here</span></td><td>Software, home screen, logo, colours, box</td><td class="n">300 to 1,000</td><td class="n">$3,000 to $10,000</td><td class="n">2 to 3 months</td></tr>
+    <tr><td><b>B. Our own case</b> on the factory's board</td><td>All of A, plus the shape, buttons and feel</td><td class="n">2,000 to 3,000</td><td class="n">$15,000 to $40,000</td><td class="n">5 to 7 months</td></tr>
+    <tr><td><b>C. Our own board</b></td><td>Everything</td><td class="n">5,000+</td><td class="n">$150,000+</td><td class="n">12+ months</td></tr>
+  </table></div>
+  <p>Take route A for the first 500. Parents judge the games, the home screen and the price, and those are the same on every route. Move to route B once the first batch has sold and we know what children break. Route C is for a company selling tens of thousands a year.</p>
+  <p class="note"><b>Estimates.</b> The costs and order sizes above are planning figures from published factory terms and my own knowledge of this market. Real numbers come from the quotations in stage 3.</p>
+</section>
+
+<section>
+  <span class="eyebrow">The journey</span>
+  <h2>Eight stages, each with a test to pass</h2>
+  <p>Do not start a stage until the one before it has passed its test. Stages 1 to 3 overlap.</p>
+  <div class="stages">
+    <div class="stage"><span class="when">January 2027 · about $300</span><h3>Prove the games on Android</h3><p>Buy one cheap and one mid-priced Android handheld. Make an Android build of each game in Unity and play it with the built-in controls only.</p><p class="exit"><b>Pass when:</b> all six run offline, controller only, at their target frame rate on at least one device. The cheapest device that passes sets the chip.</p></div>
+    <div class="stage"><span class="when">February to March · team time</span><h3>Turn the home screen into an Android app</h3><p>The prototype built today becomes the screen the console boots into: players, play-time limits, parent PIN, offline progress that syncs later.</p><p class="exit"><b>Pass when:</b> a child can switch the device on and reach a game without seeing Android.</p></div>
+    <div class="stage"><span class="when">March · about $1,200</span><h3>Put it in children's hands</h3><p>Load eight retail handhelds and lend them to about 30 children across families and one partner school for two weeks. Ask parents for a refundable deposit on the real console.</p><p class="exit"><b>Pass when:</b> children still play in week two, and at least 100 parents have paid a deposit. If parents will not pay a deposit, stop here and keep selling subscriptions.</p></div>
+    <div class="stage"><span class="when">February to March · about $800</span><h3>Ask factories for quotations and samples</h3><p>Send the request for quotation to eight to ten factories. Buy samples from the best four and run the six games on each. Score them on one sheet.</p><p class="exit"><b>Pass when:</b> three factories have a sample that passes the frame-rate test and a written price under target.</p></div>
+    <div class="stage"><span class="when">Mid-April · about $7,000 for two people</span><h3>Go to Shenzhen</h3><p>Visit the shortlisted factories, see the lines, meet the firmware engineers, agree a price and terms, and sign off one approved sample.</p><p class="exit"><b>Pass when:</b> one factory is chosen, with a signed sample, a written quotation with part numbers, and payment terms of 30% deposit and 70% after inspection.</p></div>
+    <div class="stage"><span class="when">May to July · about $14,000</span><h3>Make it ours and get it approved</h3><p>The factory builds our firmware, colours, logo and box. A test lab issues the safety and radio reports in our name. We apply for approval in Ghana.</p><p class="exit"><b>Pass when:</b> ten pre-production units survive a month with children and every certificate is in hand.</p></div>
+    <div class="stage"><span class="when">August to September · about $57,000</span><h3>Build and ship the first 500</h3><p>Pay the deposit, build, have an independent inspector check the batch before the balance is paid, ship by sea to Tema, clear customs.</p><p class="exit"><b>Pass when:</b> the inspection finds under 2% defects and the consoles are in our store room.</p></div>
+    <div class="stage"><span class="when">October to November 2027</span><h3>Sell them</h3><p>Deposit holders first, then existing subscribers, then partner schools. Sell the console with twelve months of All Access in one price. Keep 15 units as replacements.</p><p class="exit"><b>Pass when:</b> 500 sold, under 5% returned. Then order 2,000 and start route B.</p></div>
+  </div>
+</section>
+
+<section>
+  <span class="eyebrow">China</span>
+  <h2>When to go, where, and what to bring</h2>
+  <p>Go once, in the middle of April, after samples have been tested at home. Going earlier means walking a market with nothing to compare. Mid-April is also when the two big trade fairs run, so every serious factory has its newest models on a stand.</p>
+  <div class="grid">
+    <div class="box"><span class="k">Days 1 to 2</span><h3>Hong Kong Electronics Fair</h3><p>Spring edition. See competing kids' devices and meet factories you have not found online.</p></div>
+    <div class="box"><span class="k">Days 3 to 7</span><h3>Shenzhen factories</h3><p>One factory a day in Bao'an and Longhua. Use the visit checklist in the folder. An afternoon in the Huaqiangbei component market shows what parts cost.</p></div>
+    <div class="box"><span class="k">Days 8 to 9</span><h3>Canton Fair, Guangzhou</h3><p>Phase 1 covers electronics. Useful for packaging, chargers and accessories. An hour from Shenzhen by train.</p></div>
+    <div class="box"><span class="k">Day 10</span><h3>Decide and sign</h3><p>Return to the chosen factory. Sign the sample, the quotation and the terms.</p></div>
+  </div>
+  <h3>Before the flight</h3>
+  <ul>
+    <li><b>File the MindsPlay trademark in China</b> (classes 9 and 28). China awards a trademark to whoever files first, and a factory or agent filing it before us could block our own exports.</li>
+    <li><b>Get a business visa.</b> A factory on the shortlist writes the invitation letter. Check the current rules for Ghanaian passports for both mainland China and Hong Kong.</li>
+    <li><b>Have each factory sign a non-disclosure and non-use agreement</b> in Chinese and English, with the company seal.</li>
+    <li><b>Hire an interpreter or sourcing agent paid by us,</b> by the day. Never one paid a commission by the factory.</li>
+    <li><b>Confirm the fair dates</b> for 2027 on the organisers' sites before booking.</li>
+  </ul>
+</section>
+
+<section>
+  <span class="eyebrow">Money</span>
+  <h2>What one console costs, and what the first 500 cost</h2>
+  <h3>One console at the factory gate <span class="pill est">estimate</span></h3>
+  <div class="tbl"><table>
+    <tr><th>Part</th><th class="n">Planning cost</th><th style="width:40%">Share</th></tr>
+    <tr><td>Processor and power chips</td><td class="n">$16.00</td><td><span class="bar" style="width:100%"></span></td></tr>
+    <tr><td>Memory and storage (4 GB + 64 GB)</td><td class="n">$16.00</td><td><span class="bar" style="width:100%"></span></td></tr>
+    <tr><td>Screen with touch and glass</td><td class="n">$11.00</td><td><span class="bar" style="width:69%"></span></td></tr>
+    <tr><td>Assembly, testing, factory margin</td><td class="n">$8.50</td><td><span class="bar" style="width:53%"></span></td></tr>
+    <tr><td>Main board, Wi-Fi, Bluetooth</td><td class="n">$7.00</td><td><span class="bar" style="width:44%"></span></td></tr>
+    <tr><td>Battery</td><td class="n">$5.00</td><td><span class="bar" style="width:31%"></span></td></tr>
+    <tr><td>Controls</td><td class="n">$4.00</td><td><span class="bar" style="width:25%"></span></td></tr>
+    <tr><td>Body</td><td class="n">$4.00</td><td><span class="bar" style="width:25%"></span></td></tr>
+    <tr><td>Box, cable, printed cards</td><td class="n">$2.50</td><td><span class="bar" style="width:16%"></span></td></tr>
+    <tr><td>Speakers and headphone socket</td><td class="n">$2.00</td><td><span class="bar" style="width:13%"></span></td></tr>
+    <tr class="sum"><td>Total (likely range $62 to $95)</td><td class="n">$76.00</td><td></td></tr>
+  </table></div>
+  <p>A check on that figure: Android handhelds with a slightly older chip sold at retail for $89 to $129 in late 2026, which puts their factory cost in the same region. Memory prices rose all through 2026 and are the line most likely to move.</p>
+
+  <h3>From today to 500 consoles in Accra <span class="pill est">estimate</span></h3>
+  <div class="tbl"><table>
+    <tr><th>What</th><th class="n">Cost</th><th>Depends on</th></tr>
+    <tr><td>Test devices and family trial (stages 0 to 2)</td><td class="n">$1,500</td><td>Ten retail handhelds</td></tr>
+    <tr><td>Factory samples and courier</td><td class="n">$800</td><td>Four factories</td></tr>
+    <tr><td>China trademark and agreements</td><td class="n">$1,500</td><td>Two classes, through an agent</td></tr>
+    <tr><td>China trip</td><td class="n">$7,000</td><td>Two people, ten days</td></tr>
+    <tr><td>Factory one-time charges</td><td class="n">$6,000</td><td>Firmware, colours, logo, box. Range $3,000 to $10,000</td></tr>
+    <tr><td>Test reports and approvals</td><td class="n">$8,000</td><td>Higher if toy-safety testing applies</td></tr>
+    <tr><td>500 consoles at $76</td><td class="n">$38,000</td><td>The chip chosen in stage 0</td></tr>
+    <tr><td>Inspection, sea freight, insurance</td><td class="n">$2,600</td><td>Shenzhen to Tema</td></tr>
+    <tr><td>Ghana import duty and taxes</td><td class="n">$16,000</td><td>Assumed 40% of landed value. <b>Not verified.</b> See below</td></tr>
+    <tr><td>Contingency, about 10%</td><td class="n">$8,000</td><td></td></tr>
+    <tr class="sum"><td>Total (likely range $70,000 to $110,000)</td><td class="n">$89,400</td><td></td></tr>
+  </table></div>
+  <p>Each console in the first batch lands in Accra at roughly $113 before our one-time costs, so a shelf price near $150 covers it with a small margin. The profit is in what the console carries. All Access is GHS 1,200 a year today, and a child with a console on the bedside table is far more likely to stay subscribed than one borrowing a parent's laptop. Price the console with twelve months of All Access included, and treat the hardware as the thing that brings the subscription into the home.</p>
+  <p class="note"><b>Import taxes are the biggest unknown.</b> I have not confirmed Ghana's rate for this product. The rate depends on how customs classifies it: a video game console and a tablet computer fall under different tariff codes with different duties. Ask a licensed clearing agent for the classification and the full list of levies before stage 3, because it changes the shelf price more than the choice of chip does.</p>
+</section>
+
+<section>
+  <span class="eyebrow">Rules</span>
+  <h2>Approvals the console needs</h2>
+  <div class="tbl"><table>
+    <tr><th>Approval</th><th>Why it applies</th><th>Who does it</th></tr>
+    <tr><td><b>Ghana: NCA type approval</b>, and a dealership licence to import and sell</td><td>The console has Wi-Fi and Bluetooth. The NCA requires a type approval certificate before any ICT product goes on sale in Ghana, and importers must notify it before importing.</td><td>We apply through the NCA portal, using the factory's radio test reports</td></tr>
+    <tr><td><b>Battery reports:</b> UN 38.3, IEC 62133, safety data sheet</td><td>No airline or shipping line carries lithium batteries without them</td><td>The battery maker; the factory supplies copies</td></tr>
+    <tr><td><b>Radio and electrical safety:</b> FCC and CE-RED reports</td><td>Ghana's approval leans on these, and they are required to sell in the US or EU later</td><td>The factory usually holds them for the base model; a lab reissues them in our name</td></tr>
+    <tr><td><b>Toy safety:</b> EN 71 or ASTM F963</td><td>A device designed for children may count as a toy. The EU's new toy regulation (2025/2509) covers products designed or intended for play by children, and its treatment of consoles aimed at children needs a lab's reading.</td><td>Ask the test lab in stage 5. Design for it now: no small loose parts, battery behind a screw, headphone volume limit</td></tr>
+    <tr><td><b>Children's data</b></td><td>The console stores each child's name, age and learning record</td><td>Us. Keep the data on the device and in our own account system, collect nothing we do not show the parent, and register with Ghana's Data Protection Commission</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">Risks</span>
+  <h2>What usually goes wrong, and the guard against it</h2>
+  <div class="tbl"><table>
+    <tr><th>Risk</th><th>Guard</th></tr>
+    <tr><td>The games run badly on a cheap chip</td><td>Stage 0 measures this before any factory is contacted</td></tr>
+    <tr><td>Parents like the idea but do not buy</td><td>Refundable deposits in stage 2. No deposits, no factory order</td></tr>
+    <tr><td>The mass-produced units are worse than the sample</td><td>A signed sample both sides keep, an independent inspection before the 70% balance, part numbers in the quotation</td></tr>
+    <tr><td>The factory controls our software</td><td>Our signing keys and our update server are conditions of the order, tested during the visit</td></tr>
+    <tr><td>Our name or design is registered by someone else in China</td><td>Trademark filed before the first email that mentions the brand; signed agreements</td></tr>
+    <tr><td>Memory prices rise again</td><td>Quotations state a validity date; the order is placed inside it</td></tr>
+    <tr><td>Consoles break and there is nobody to fix them</td><td>3% spare units and spare sticks, screens and batteries ordered with the batch; a swap-not-repair warranty for year one</td></tr>
+    <tr><td>Customs holds the shipment</td><td>NCA approval and the tariff classification settled before the goods leave Shenzhen</td></tr>
+  </table></div>
+</section>
+
+<section>
+  <span class="eyebrow">Done today</span>
+  <h2>What is already in the console folder</h2>
+  <div class="tbl files"><table>
+    <tr><th>File</th><th>What it is</th></tr>
+    <tr><td><code>launcher/</code></td><td>A working home screen for the console: pick a player, browse the six games, daily play-time limits, a PIN-locked parents area with a learning report. Works with touch, arrow keys and a game controller. Tested in a browser at console and phone sizes.</td></tr>
+    <tr><td><code>launcher/games.js</code></td><td>The game list the home screen reads. Adding game seven is one entry and one cover image.</td></tr>
+    <tr><td><code>docs/hardware-spec.md</code></td><td>The specification a factory quotes against, with the frame-rate target for each game.</td></tr>
+    <tr><td><code>docs/android-port-checklist.md</code></td><td>Stage 0, step by step, with a results table to fill in.</td></tr>
+    <tr><td><code>docs/bom-estimate.csv</code></td><td>The cost of one console, part by part, with low and high figures.</td></tr>
+    <tr><td><code>factory/rfq-template.md</code></td><td>The request for quotation, ready to send to factories.</td></tr>
+    <tr><td><code>factory/supplier-scorecard.csv</code></td><td>One sheet to score every factory the same way.</td></tr>
+    <tr><td><code>factory/factory-visit-checklist.md</code></td><td>What to check and ask on the factory floor.</td></tr>
+  </table></div>
+  <h3>The next two weeks</h3>
+  <ol>
+    <li>Order the two test handhelds.</li>
+    <li>Make the first Android build. Start with Inkbound, which already has controller support.</li>
+    <li>Ask a clearing agent in Tema for the tariff code and total import charges for the console.</li>
+    <li>Ask a trademark agent for a quotation to file MindsPlay in China.</li>
+  </ol>
+</section>
+
+<section>
+  <span class="eyebrow">Sources</span>
+  <ul class="src">
+    <li>The six games are Unity builds: the MindsPlay website's play pages load each game with Unity's web loader.</li>
+    <li>Retail prices of Android handhelds in 2026 and the memory shortage: <a href="https://www.engadget.com/gaming/best-handheld-gaming-system-140018863.html">Engadget</a>, <a href="https://tech-insider.org/ayaneo-konkr-pocket-advance-launch-2026/">Tech Insider on the KONKR Pocket Advance</a>, <a href="https://tech-insider.org/anbernic-rg-sp-vs-ayaneo-konkr-vs-retroid-pocket-nova-2026/">Tech Insider comparison</a>, <a href="https://androidauthority.com/retroid-pocket-duo-specs-pricing-3710136">Android Authority</a>.</li>
+    <li>Factory one-time costs, order sizes and timelines: <a href="https://www.khadas.com/odm-service">Khadas ODM service</a>, <a href="https://dev.to/china-sourcing-agents/private-label-electronics-china-costs-timelines-ip-risks-5ghb">private-label electronics guide</a>, <a href="https://www.globalsources.com/Handheld-game/Retro-Handheld-Game-Console-1221307467p.htm">Global Sources listing</a>.</li>
+    <li>Ghana type approval: <a href="https://nca.org.gh/type-approval-conformance/">NCA type approval</a>, <a href="https://portal.nca.org.gh">NCA application portal</a>, <a href="https://nca.org.gh/wp-content/uploads/2021/11/Type-Approval-Revised-Guidelines-2015-Final-Revised2.pdf">Type Approval Guidelines 2015</a>.</li>
+    <li>EU toy safety: <a href="https://eur-lex.europa.eu/eli/reg/2025/2509/oj/eng">Regulation (EU) 2025/2509</a>, <a href="https://www.intertek.com/products-retail/insight-bulletins/2025/1504-eu-published-the-regulation-on-the-safety-of-toys/">Intertek summary</a>.</li>
+    <li>Cost figures marked as estimates are planning numbers, not quotations.</li>
+  </ul>
+</section>
+
+</main>
+</body>
+</html>

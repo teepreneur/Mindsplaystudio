@@ -1,0 +1,12 @@
+part,what it is,low_usd,high_usd,planning_usd,note
+Chip set,"8-core processor (Helio G99 / Unisoc T820 class) with power chips",14,20,16,Estimate. Decided by the stage 0 frame-rate test
+Memory and storage,"4 GB RAM + 64 GB storage",12,20,16,Estimate. Prices rose through 2026; ask how long the quote is held
+Screen,"6 inch 1280x720 IPS with touch layer and toughened glass",9,13,11,Estimate
+Battery,"5000 mAh lithium polymer with protection circuit",4,6,5,Estimate. Must come with UN 38.3 and IEC 62133 reports
+Main board,"Circuit board, Wi-Fi and Bluetooth, sockets, small parts",6,9,7,Estimate
+Controls,"Two Hall-effect sticks, D-pad, buttons, triggers",3,5,4,Estimate
+Sound,"Two speakers, headphone socket",1.5,2.5,2,Estimate
+Body,"Two-colour plastic shell, screws, light pipes",3,5,4,Estimate. Uses the factory's existing mould in route A
+Box contents,"Printed box, USB-C cable, quick-start card, leaflets",2,3.5,2.5,Estimate
+"Assembly, testing and factory margin","Assembly line, 4-hour burn-in test, packing, profit",7,11,8.5,Estimate
+Total at the factory gate,,61.5,95,76,Sum of the lines above

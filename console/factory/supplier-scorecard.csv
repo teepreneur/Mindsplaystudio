@@ -1,0 +1,12 @@
+criterion,weight,how to score 0 to 5,factory_1,factory_2,factory_3,factory_4
+Closest existing model meets the specification,15,"5 = meets everything; 3 = one must-have missing; 0 = different product"
+Games reach frame-rate targets on their sample,20,"Run the six games from docs/hardware-spec.md; 5 = all pass; 0 = two or more fail"
+Firmware control,15,"5 = source or build service, our keys, our update server, locked bootloader; 0 = no changes possible"
+Unit price at 1000 units,10,"5 = lowest quote; 0 = more than 25% above lowest"
+One-time charges,5,"5 = lowest; 0 = more than double the lowest"
+Certificates held and transferable to our brand,10,"5 = FCC + CE-RED + battery reports in our name; 0 = none"
+Build quality of sample,10,"Drop test, stick feel, screen, speaker, battery life; score after a week of children using it"
+Communication,5,"Answers within one working day, in clear English, with part numbers"
+Payment terms,5,"5 = 30/70 after inspection accepted; 0 = 100% upfront"
+"Is a real factory, verified on visit",5,"5 = own assembly line seen in person; 2 = trading company with named factory; 0 = cannot visit"
+Total out of 500,100,Sum of weight x score
