@@ -89,13 +89,13 @@
   <div class="stack" style="gap:8px">
     <span class="tag">Free demo · no download</span>
     <h1>Play Inkbound in your browser</h1>
-    <p class="lead">A storybook adventure set inside an open book. You are the Scribe: catch golden words and write them onto the world to repair what the Eraser rubbed out. Two chapters, on adjectives and verb tenses, about 15 to 20 minutes. Chapter One is free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code for the whole book. Best on a laptop or desktop with a keyboard and mouse.</p>
+    <p class="lead">A storybook adventure set inside an open book. You are the Scribe: catch golden words and write them onto the world to repair what the Eraser rubbed out. Two chapters, on adjectives and verb tenses, about 15 to 20 minutes. Chapter One is free for everyone, up to 8 minutes; sign in inside the game with your MindsPlay class code for the whole book. Best on a laptop or desktop with a keyboard and mouse, or a controller; on a phone or tablet, on-screen buttons appear.</p>
   </div>
   <div class="stage" id="stage">
     <canvas id="unity" tabindex="-1" aria-label="Inkbound game"></canvas>
     <div class="cover" id="cover">
       <h1>Write the world back.</h1>
-      <p id="covertext">Walk up to a glowing prompt, press E to write, then choose the word that fixes the page.</p>
+      <p id="covertext">Walk up to a glowing prompt, write, then choose the word that fixes the page. The game shows the right buttons for your keyboard or controller.</p>
       <div class="meter" id="meter" hidden><i></i></div>
       <button class="btn" id="start" type="button">▶ Play the free demo</button>
       <p class="err" id="err" role="alert"></p>
@@ -103,11 +103,12 @@
   </div>
   <button class="btn ghost small full" id="fs" type="button" hidden>Full screen</button>
   <ul class="keys">
-    <li><b>Walk</b>WASD or arrow keys</li>
-    <li><b>Look</b>Hold a mouse button and drag</li>
-    <li><b>Jump</b>Space</li>
-    <li><b>Write</b>E or Enter</li>
-    <li><b>Choose a word</b>1, 2, 3 or click</li>
+    <li><b>Walk</b>WASD, arrow keys or left stick</li>
+    <li><b>Look</b>Hold a mouse button and drag, or right stick</li>
+    <li><b>Jump</b>Space, or A / Cross</li>
+    <li><b>Write</b>E or Enter, or X / Square</li>
+    <li><b>Choose a word</b>1, 2, 3 or click, or left stick and A / Cross</li>
+    <li><b>Pause</b>Esc, or Menu / Options</li>
   </ul>
   <div class="grid2">
     <a class="card" href="signup.html?from=inkbound-play" style="text-decoration:none;color:inherit"><h3>Unlock the full game</h3><p class="muted">Ask a grown-up to sign you up: the whole book, starting with Chapter Two, The Torn Orchard. Every game is free from 14 December to 4 January; after that the first week is free.</p></a>
@@ -123,9 +124,9 @@
 topBar('<a href="inkbound.html" class="hide-sm">About Inkbound</a><a href="inkbound-download.html?from=play">Download</a><a href="index.html#games">All games</a>', 'Inkbound');
 const BUILD = API + '/play/inkbound/Build/';
 // Changes with every new build so browsers never reuse an old copy of the game files.
-const V = '?v=202612162215';
+const V = '?v=202612191106';
 const mobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
-if (mobile) $('#covertext').textContent = 'Inkbound is made for computers. On a phone the demo may be slow and needs a keyboard. For the best time, open this page on a laptop or desktop.';
+if (mobile) $('#covertext').textContent = 'On a phone or tablet you play with on-screen buttons. The demo may be slow here; for the best time, open this page on a laptop or desktop.';
 
 let instance;
 $('#start').addEventListener('click', () => {
