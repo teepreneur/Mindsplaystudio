@@ -162,6 +162,7 @@ dialog.guide { width:min(820px,calc(100vw - 24px)) } .guide h3 { margin:14px 0 4
 .todo > div { border:1px solid var(--line); border-radius:12px; padding:12px 14px; display:grid; gap:8px }
 .todo .h { display:flex; flex-wrap:wrap; gap:8px; align-items:center; font-size:14px } .todo .h .muted { font-size:13px }
 .todo pre { white-space:pre-wrap; font:inherit; font-size:14px; margin:0; color:var(--dim) }
+.todo h4 { margin:10px 0 0; font-size:15px } .todo h4 + p { margin:0; font-size:13px; color:var(--dim) }
 .jsteps { display:grid; gap:0 } .jsteps > div { display:grid; grid-template-columns:22px minmax(0,1fr) auto; gap:4px 10px; padding:8px 0; border-bottom:1px solid var(--line); font-size:14px; align-items:start }
 .jsteps .dot { width:12px; height:12px; border-radius:99px; margin-top:4px; border:2px solid var(--line) }
 .jsteps .done .dot { background:var(--leaf, #2E9E57); border-color:var(--leaf, #2E9E57) } .jsteps .due .dot { background:var(--pulse); border-color:var(--pulse) }
@@ -312,8 +313,10 @@ dialog.guide { width:min(820px,calc(100vw - 24px)) } .guide h3 { margin:14px 0 4
     <p class="small muted" id="jmodenote"></p>
     <div class="stages" id="jstages"></div>
     <div class="grid2">
-      <div class="card"><h3>To do today: WhatsApp</h3>
-        <p class="small muted">Personal messages the journey asks staff to send. Open WhatsApp, send, then mark it done. Undone ones drop off after a while.</p>
+      <div class="card"><h3>Follow-up calls: WhatsApp</h3>
+        <p class="small muted">One message per family, families closest to playing first. Open WhatsApp, send, then press <b>Mark done</b> so nobody messages the same family twice. Put your name in Settings first so the message is signed by you. Undone ones drop off after 7–20 days.</p>
+        <div class="row" style="gap:8px;flex-wrap:wrap;margin:6px 0 10px"><label class="small">Share the list: I take part <select id="jpart"></select> of <select id="jparts"></select></label>
+          <button class="btn ghost small" type="button" id="jcsv">Download call list</button></div>
         <div class="todo" id="jtodo"></div></div>
       <div class="card"><h3>Automatic messages coming up</h3>
         <p class="small muted">Emails and texts the 09:00 run will send in the next 7 days. “Next run” means due now.</p>
@@ -1477,7 +1480,7 @@ const runAt = iso => { const d = new Date(iso); if (d.getUTCHours() > 9 || (d.ge
 const meFill = t => ME() ? String(t).replaceAll('{me}', ME()) : String(t).replaceAll('{me} from MindsPlay Studios', 'the MindsPlay Studios team').replaceAll('{me} from MindsPlay', 'the MindsPlay team').replaceAll('{me}', 'the MindsPlay team');
 function setJourney(j) {
   JOURNEY = j; JR = Object.fromEntries(j.accounts.map(a => [a.id, a]));
-  $('#nb-jr').textContent = j.todo.length; $('#nb-jr').hidden = !j.todo.length;
+  { const fams = new Set(j.todo.map(t => t.id)).size; $('#nb-jr').textContent = fams; $('#nb-jr').hidden = !fams; }
   const sel = $('#fstage'), cur = sel.value;
   sel.innerHTML = '<option value="">Any</option>' + Object.entries(j.stages).map(([k, l]) => `<option value="${k}">${esc(l)} (${j.counts[k] || 0})</option>`).join('');
   sel.value = cur;
@@ -1509,10 +1512,7 @@ function drawJourney() {
   $('#jmodenote').textContent = (J.mode === 'on' ? 'On: the 09:00 run sends the emails and texts below every day.' : J.mode === 'preview' ? 'Preview only: nothing is sent automatically. The 09:00 run records what it would send, so you can check it first.' : 'Off: no automatic emails or texts, and nothing is recorded.')
     + (J.can_mail ? '' : ' Email sending is not set up on the API.') + (J.can_sms ? '' : ' Texts are not set up (no SMS key).');
   $('#jstages').innerHTML = Object.entries(J.stages).map(([k, l]) => `<button class="stage" type="button" data-stage="${k}"><b>${n(J.counts[k] || 0)}</b><span>${esc(l)}</span><span class="arrow">See them →</span></button>`).join('');
-  $('#jtodo').innerHTML = J.todo.map((t, i) => `<div><div class="h"><b>${esc(t.name || '—')}</b><span class="muted">${esc(t.label)} · due ${day(t.due_at)}</span>
-      <span class="row" style="margin-left:auto;gap:6px">${t.phone ? `<a class="btn small" target="_blank" rel="noopener" href="${waLink(t.phone, meFill(t.text))}">${ICON.wa} WhatsApp</a>` : '<span class="small muted">No phone</span>'}
-      <button class="btn ghost small" type="button" data-tdone="${i}">Mark done</button><a class="btn ghost small" href="#account/${esc(t.id)}">Open</a></span></div>
-      <pre>${esc(meFill(t.text))}</pre></div>`).join('') || '<p class="muted small">Nothing to do right now.</p>';
+  drawCalls();
   $('#jup').innerHTML = J.upcoming.map(u => `<tr><td class="small" style="white-space:nowrap">${u.at === 'next run' ? 'Next 09:00 run' : runAt(u.at)}</td><td><a href="#account/${esc(u.id)}">${esc(u.name || '—')}</a></td><td>${esc(u.label)}</td><td class="small">${u.channels.map(c => HOW[c]).join(' + ')}</td></tr>`).join('') || empty(4, 'Nothing in the next 7 days.');
   const words = sm => !sm ? '' : [sm.subject && `<b>Email subject:</b> ${esc(sm.subject)}`, sm.email && `<pre>${esc(sm.email)}</pre>`, sm.sms && `<b>Text (${sm.sms.length} characters):</b><pre>${esc(sm.sms)}</pre>`,
     sm.subject_no_child && `<b>If no child yet:</b> ${esc(sm.subject_no_child)}<pre>${esc(sm.email_no_child)}</pre><pre>${esc(sm.sms_no_child)}</pre>`, sm.wa && `<b>WhatsApp:</b><pre>${esc(meFill(sm.wa))}</pre>`].filter(Boolean).join('');
@@ -1538,10 +1538,64 @@ $('#jstages').addEventListener('click', e => {
   $('#fstage').value = b.dataset.stage; quick = 'all'; location.hash = 'accounts';
   if (loaded.accounts) renderAccounts();
 });
+/* Follow-up calls: the journey's WhatsApp to-dos as one message per family, in the order that gets children playing. */
+const CALLGROUP = [
+  ['first_play_help', 'Child added, not playing yet', 'Closest to playing. Help them find the class code and picture PIN in their account, or offer a quick call.'],
+  ['player_waiting_help', 'A child is waiting for a parent', 'A child signed up and gave this number. The parent only needs to say yes.'],
+  ['add_child_help', 'Signed up, no child added yet', 'Offer to walk them through adding their child (school, class and a picture PIN).'],
+  ['comeback_help', 'Stopped playing', 'Their child has been quiet for 10 days. Ask what is getting in the way.'],
+  ['welcome_wa', 'New sign-ups: welcome', 'A short thank-you from a real person. Send these the same day if you can.']];
+const CALLRANK = Object.fromEntries(CALLGROUP.map(([k], i) => [k, i]));
+const PART = () => +(localStorage.getItem('xed.admin.part') || 1), PARTS = () => +(localStorage.getItem('xed.admin.parts') || 1);
+/** Every family with something to send: its main step, every step the message covers, and one message (a welcome folds into the help message). */
+function callList() {
+  const fam = {};
+  for (const t of JOURNEY?.todo || []) (fam[t.id] ||= []).push(t);
+  return Object.values(fam).map(ts => {
+    ts.sort((a, b) => CALLRANK[a.step] - CALLRANK[b.step]);
+    const main = ts[0], welcome = ts.some(t => t.step === 'welcome_wa') && main.step !== 'welcome_wa';
+    const text = welcome ? main.text.replace(/(from MindsPlay(?: Studios)?(?: in Accra)?\. )/, '$1Thank you for signing up! ') : main.text;
+    return { ...main, text, steps: ts.map(t => t.step), due_at: ts.map(t => t.due_at).sort()[0] };
+  }).sort((a, b) => CALLRANK[a.step] - CALLRANK[b.step] || a.due_at.localeCompare(b.due_at));
+}
+/** Which families are mine when the team shares the list: a fixed split by account id, so it doesn't move as families are done. */
+const mine = c => { const n = PARTS(); if (n <= 1) return true; let h = 0; for (const ch of c.id) h = (h * 31 + ch.charCodeAt(0)) >>> 0; return h % n === PART() - 1; };
+let CALLS = [];
+function drawCalls() {
+  const parts = PARTS(), part = Math.min(PART(), parts);
+  $('#jparts').innerHTML = [1, 2, 3, 4, 5, 6].map(k => `<option value="${k}"${k === parts ? ' selected' : ''}>${k === 1 ? '1 (whole list)' : k}</option>`).join('');
+  $('#jpart').innerHTML = Array.from({ length: parts }, (_, k) => `<option value="${k + 1}"${k + 1 === part ? ' selected' : ''}>${k + 1}</option>`).join('');
+  $('#jpart').disabled = parts === 1;
+  const all = callList(); CALLS = all.filter(mine);
+  const head = parts > 1 ? `<p class="small">Your part: <b>${CALLS.length}</b> of ${all.length} families.</p>` : '';
+  $('#jtodo').innerHTML = head + CALLGROUP.map(([k, title, why]) => {
+    const xs = CALLS.map((c, i) => [c, i]).filter(([c]) => c.step === k);
+    if (!xs.length) return '';
+    return `<h4>${esc(title)} · ${xs.length}</h4><p>${esc(why)}</p>` + xs.map(([t, i]) => `<div><div class="h"><b>${esc(t.name || '—')}</b><span class="muted">${t.steps.length > 1 ? 'Welcome + ' : ''}${esc(STEPNAME[t.step] || t.label)} · due ${day(t.due_at)}</span>
+      <span class="row" style="margin-left:auto;gap:6px">${t.phone ? `<a class="btn small" target="_blank" rel="noopener" href="${waLink(t.phone, meFill(t.text))}">${ICON.wa} WhatsApp</a>` : '<span class="small muted">No phone</span>'}
+      <button class="btn ghost small" type="button" data-tdone="${i}">Mark done</button><a class="btn ghost small" href="#account/${esc(t.id)}">Open</a></span></div>
+      <pre>${esc(meFill(t.text))}</pre></div>`).join('');
+  }).join('') || '<p class="muted small">Nothing to do right now.</p>';
+}
+$('#jparts').addEventListener('change', e => { localStorage.setItem('xed.admin.parts', e.target.value); localStorage.setItem('xed.admin.part', '1'); drawCalls(); });
+$('#jpart').addEventListener('change', e => { localStorage.setItem('xed.admin.part', e.target.value); drawCalls(); });
+$('#jcsv').addEventListener('click', () => {
+  const q = v => { const s = String(v ?? ''); return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s; };
+  const title = Object.fromEntries(CALLGROUP.map(([k, t]) => [k, t]));
+  const rows = CALLS.map(c => [c.name, c.phone, c.phone ? '+' + intl(c.phone) : '', title[c.step], day(c.due_at), meFill(c.text), c.phone ? waLink(c.phone, meFill(c.text)) : '', '', '']);
+  const csv = '\ufeff' + [['name', 'phone', 'whatsapp', 'what they need', 'due', 'message', 'whatsapp link', 'done by', 'what they said'], ...rows].map(r => r.map(q).join(',')).join('\r\n');
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv' }));
+  Object.assign(document.createElement('a'), { href: url, download: `mindsplay-calls${PARTS() > 1 ? `-part${PART()}of${PARTS()}` : ''}-${new Date().toISOString().slice(0, 10)}.csv` }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  toast(`${CALLS.length} famil${CALLS.length === 1 ? 'y' : 'ies'} in the call list.`);
+});
 $('#jtodo').addEventListener('click', e => {
   const b = e.target.closest('[data-tdone]'); if (!b) return;
-  const t = JOURNEY.todo[+b.dataset.tdone];
-  busy(b, null, async () => { await post('/v1/admin/contacts', { id: t.id, channel: 'whatsapp', template: t.step, body: meFill(t.text), by: ME() }); await loadJourney(); toast('Marked done.'); });
+  const c = CALLS[+b.dataset.tdone];
+  busy(b, null, async () => {
+    for (const step of c.steps) await post('/v1/admin/contacts', { id: c.id, channel: 'whatsapp', template: step, body: meFill(c.text), by: ME() });
+    await loadJourney(); toast('Marked done.');
+  });
 });
 
 const LOADERS = { overview: loadOverview, accounts: loadAccounts, journey: loadJourney, schools: loadSchools, calls: loadCalls, messages: loadMessages, settings: loadSettings };
