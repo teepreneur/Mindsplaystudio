@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Help and support · MindsPlay Studios</title>
+<link rel="icon" href="img/mark.svg">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lexend:wght@400;500;600&family=Silkscreen&display=swap">
+<link rel="stylesheet" href="app.css">
+<style>
+.doc h2 { margin-top:16px; text-wrap:balance } .doc p, .doc li { color:#DADAF5; max-width:68ch; text-wrap:pretty }
+.doc ol, .doc ul { margin:0; padding-left:20px; display:grid; gap:6px }
+.reach { display:grid; grid-template-columns:1.3fr 1fr; gap:18px; align-items:start }
+.reach .card p { margin:0 }
+.reach .big { font:800 clamp(22px,3vw,28px)/1.15 var(--display); color:var(--text) }
+.reach .big a { color:inherit; text-decoration:none; border-bottom:2px solid var(--gold) }
+.reach .big a:hover, .reach .big a:focus-visible { color:var(--gold) }
+.faq { display:grid; gap:10px }
+.faq details { background:var(--panel); border:2px solid var(--edge); border-radius:14px; padding:14px 18px }
+.faq summary { cursor:pointer; font-weight:600; color:var(--text); min-height:28px; list-style-position:outside }
+.faq details[open] summary { color:var(--gold); margin-bottom:8px }
+.faq details > *:not(summary) { margin:8px 0 0 }
+.jump { display:flex; flex-wrap:wrap; gap:10px }
+@media (max-width:760px) { .reach { grid-template-columns:1fr } }
+</style>
+<meta name="description" content="Help with installing, signing in to and paying for MindsPlay games, and how to reach us on WhatsApp or by email.">
+<link rel="canonical" href="https://mindsplaystudiogh.com/support.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MindsPlay Studios">
+<meta property="og:url" content="https://mindsplaystudiogh.com/support.html">
+<meta property="og:title" content="Help and support · MindsPlay Studios">
+<meta property="og:description" content="Help with installing, signing in to and paying for MindsPlay games, and how to reach us on WhatsApp or by email.">
+<meta property="og:image" content="https://mindsplaystudiogh.com/img/og-mindsplay.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Help and support · MindsPlay Studios">
+<meta property="og:locale" content="en_GH">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Help and support · MindsPlay Studios">
+<meta name="twitter:description" content="Help with installing, signing in to and paying for MindsPlay games, and how to reach us on WhatsApp or by email.">
+<meta name="twitter:image" content="https://mindsplaystudiogh.com/img/og-mindsplay.jpg">
+<script>!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','1501083491887423');fbq('track','PageView');</script>
+<script>// MindsPlay's own visit counter for the admin page. One random id per browser (no names, no cookies, no other
+// company), where the browser first came from (an ad tag, a campaign link or the site that linked here), and which
+// page was opened. The demo pages, sign-up and hype buttons send their events through MPT.send too.
+(() => {
+  if (window.MPT) return;
+  const API = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && !/[?&]live\b/.test(location.search) ? 'http://localhost:8787' : 'https://api.mindsplaystudiogh.com';
+  const get = k => { try { return localStorage.getItem(k); } catch { return null; } };
+  const set = (k, v) => { try { localStorage.setItem(k, v); } catch {} };
+  let anon = get('xed.anon');
+  if (!anon) { anon = Math.random().toString(36).slice(2, 12); set('xed.anon', anon); }
+
+  // Where they came from. Links inside our own site never change it; a new ad or campaign link does.
+  const q = new URLSearchParams(location.search);
+  let ref = '';
+  try { if (document.referrer) { const h = new URL(document.referrer).hostname; if (h !== location.hostname) ref = h.replace(/^(www|m|l|lm)\./, ''); } } catch {}
+  const outside = !document.referrer || !!ref;
+  const tag = (q.get('utm_campaign') || q.get('utm_source') || (outside ? q.get('from') || q.get('ref') : '') || '').trim().slice(0, 60);
+  const had = get('mp.src');
+  if (tag) set('mp.src', tag);
+  else if (ref && (!had || had === 'direct')) set('mp.src', ref);
+  else if (!had) set('mp.src', 'direct');
+
+  const page = location.pathname.split('/').pop() || 'index.html';
+  const m = page.match(/^(graned|sworld|inkbound|brightside|lamplight|xed)(?:-play|-download|-skills)?\.html$/);
+  const game = m ? m[1] : /^(play|download)\.html$/.test(page) ? 'xed' : null;
+  const bot = navigator.webdriver || /bot|crawl|spider|slurp|preview|facebookexternalhit|lighthouse/i.test(navigator.userAgent);
+
+  function send(type, detail, g = game, beacon = false) {
+    if (bot) return;
+    const body = JSON.stringify({ type, detail: detail == null ? '' : String(detail), anon, src: get('mp.src'), game: g || undefined });
+    // Leaving the page: a beacon still gets there after the tab closes.
+    if (beacon && navigator.sendBeacon) try { if (navigator.sendBeacon(API + '/v1/funnel', new Blob([body], { type: 'text/plain' }))) return; } catch {}
+    try { fetch(API + '/v1/funnel', { method: 'POST', headers: { 'content-type': 'application/json' }, body, keepalive: true }).catch(() => {}); } catch {}
+  }
+  window.MPT = { anon, game, send, src: () => get('mp.src') };
+  send('page_view', page);
+})();</script>
+</head>
+<body>
+<main class="wrap stack doc">
+  <div class="stack" style="gap:8px">
+    <h1>Help and support</h1>
+    <p class="lead">Stuck installing a game, signing in or paying? Most answers are below. If not, message us and a person at MindsPlay Studios replies, usually within two working days.</p>
+  </div>
+
+  <section class="reach" id="contact" aria-label="Contact MindsPlay">
+    <div class="card gold">
+      <h2 style="margin:0">Message us</h2>
+      <p class="big">WhatsApp <a href="https://wa.me/233544198026">+233 54 419 8026</a></p>
+      <p class="big">Email <a href="mailto:hello@mindsplaystudiogh.com">hello@mindsplaystudiogh.com</a></p>
+      <p class="muted small">Tell us the game, your computer (Windows or Mac), what you pressed and what happened. A photo of the screen helps a lot.</p>
+    </div>
+    <div class="card">
+      <h2 style="margin:0">Jump to</h2>
+      <div class="jump">
+        <a class="btn ghost small" href="#install">Installing</a>
+        <a class="btn ghost small" href="#signin">Signing in</a>
+        <a class="btn ghost small" href="#pay">Plans and payment</a>
+        <a class="btn ghost small" href="#account">Your account and data</a>
+        <a class="btn ghost small" href="#schools">Schools</a>
+      </div>
+    </div>
+  </section>
+
+  <h2 id="install">Installing a game</h2>
+  <p>Each game has its own download page with step-by-step pictures: <a href="sworld-download.html">Sworld</a>, <a href="download.html">Xed</a>, <a href="lamplight-download.html">Lamplight</a>, <a href="brightside-download.html">Brightside</a>, <a href="graned-download.html">GranED Prix</a> and <a href="inkbound-download.html">Inkbound</a>. The games run on Windows 10 or 11 (64-bit) and on Macs with macOS 11 or 12 and newer, depending on the game.</p>
+  <div class="faq">
+    <details><summary>Windows says “Windows protected your PC”</summary>
+      <p>Click <b>More info</b>, then <b>Run anyway</b>. Windows shows this for new publishers while we finish setting up signed versions of our games. The download comes straight from mindsplaystudiogh.com.</p></details>
+    <details><summary>My Mac says it can’t check the app or it “can’t be opened”</summary>
+      <ol><li>Click <b>Done</b> on the message.</li><li>Open <b>System Settings</b>, then <b>Privacy &amp; Security</b>.</li><li>Scroll down and click <b>Open Anyway</b> next to the game, then confirm with your Mac password.</li></ol>
+      <p>On macOS 14 or older you can instead right-click the game, choose <b>Open</b>, then <b>Open</b> again. You only do this once.</p></details>
+    <details><summary>Nothing happens when I double-click the zip file on Windows</summary>
+      <p>Right-click the zip and choose <b>Extract all</b> first, then open the new folder and double-click the game.</p></details>
+    <details><summary>Play in the family account doesn’t open the game</summary>
+      <p>Download and install the game first, then press <b>Play</b> again. If your browser asks whether to open the game, choose <b>Open</b>.</p></details>
+    <details><summary>Do the games need the internet?</summary>
+      <p>Only to download and for the first sign-in. After that, a child can play offline on that computer.</p></details>
+  </div>
+
+  <h2 id="signin">Signing in</h2>
+  <div class="faq">
+    <details><summary>How does my child sign in?</summary>
+      <p>On the game’s title screen, press <b>Sign in with class code</b>, type the class code (it looks like XED-K7P4), tap your child’s name, then their 4 secret pictures in order. The game reads each step aloud. You find the class code in your <a href="account.html">family account</a>.</p></details>
+    <details><summary>We’ve forgotten the secret pictures</summary>
+      <p>Log in to your <a href="account.html">family account</a>, find your child and press <b>New picture PIN</b> to choose 4 new pictures. You can print a small card with them to keep by the computer.</p></details>
+    <details><summary>I’ve forgotten my own password</summary>
+      <p>On the <a href="account.html">log-in page</a>, choose <b>Forgot your password?</b> and we’ll send you a link to set a new one.</p></details>
+    <details><summary>Can brothers and sisters share one computer?</summary>
+      <p>Yes. Each child signs in with their own name and pictures, and each keeps their own progress. One family account can have up to 6 children.</p></details>
+  </div>
+
+  <h2 id="pay">Plans and payment</h2>
+  <div class="faq">
+    <details><summary>What does it cost?</summary>
+      <p>Every new account gets 7 days free. After that, choose a plan in your <a href="account.html">family account</a>. The current prices are on our <a href="terms.html">terms page</a>, and each plan covers all the children in the family.</p></details>
+    <details><summary>How can I pay?</summary>
+      <p>By Mobile Money or card, through Paystack. We never see your full card number or your Mobile Money PIN.</p></details>
+    <details><summary>How do I stop automatic renewal?</summary>
+      <p>In your <a href="account.html">family account</a>, switch off <b>Automatic renewal</b>. It takes effect from your next period. Mobile Money payments never renew by themselves.</p></details>
+    <details><summary>I paid but the game is still locked</summary>
+      <p>Log out of the family account and back in, then sign the child in to the game again. If it is still locked, send us your phone number and the payment date on WhatsApp or by email. Payment problems reported within 14 days are put right.</p></details>
+  </div>
+
+  <h2 id="account">Your account and data</h2>
+  <div class="faq">
+    <details><summary>How do I remove a child or delete my account?</summary>
+      <p>Remove a child, with all their progress, from your <a href="account.html">family account</a> at any time. To delete your whole account, email <a href="mailto:hello@mindsplaystudiogh.com">hello@mindsplaystudiogh.com</a> from the address you signed up with.</p></details>
+    <details><summary>What do you keep about my child?</summary>
+      <p>Only their first name, school, class, picture PIN and game progress. We never show ads and never sell data. The full details are in our <a href="terms.html">terms and privacy</a>.</p></details>
+  </div>
+
+  <h2 id="schools">Schools</h2>
+  <p>Teachers and heads who want MindsPlay games for a class can message us on <a href="https://wa.me/233544198026">WhatsApp</a> or email <a href="mailto:hello@mindsplaystudiogh.com">hello@mindsplaystudiogh.com</a>. We register the class and give each pupil a slip with their picture PIN to take home.</p>
+
+  <p class="small muted">MindsPlay Studios Ltd, Tema, Greater Accra, Ghana.</p>
+</main>
+<footer><div class="wrap">MindsPlay Studios · Accra · <a href="mailto:hello@mindsplaystudiogh.com">hello@mindsplaystudiogh.com</a> · WhatsApp <a href="https://wa.me/233544198026">+233 54 419 8026</a> · <a href="terms.html">Terms &amp; privacy</a></div></footer>
+<script src="app.js"></script>
+<script>topBar('<a href="index.html#games">All games</a><a href="account.html">Log in</a>', 'Help');</script>
+</body>
+</html>
